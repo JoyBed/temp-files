@@ -1,0 +1,379 @@
+diff --git a/common/kernel/command.cc b/common/kernel/command.cc
+index 749b25a1..f5202f80 100644
+--- a/common/kernel/command.cc
++++ b/common/kernel/command.cc
+@@ -390,6 +390,8 @@ po::options_description CommandHandler::getGeneralOptions()
+     general.add_options()("parallel-refine", "use new experimental parallelised engine for placement refinement");
+ #endif
+ 
++    general.add_options()("router2-checkpoint", po::value<std::string>(),
++                          "save router2 state here after every iteration and resume from it if present");
+     general.add_options()("router2-heatmap", po::value<std::string>(),
+                           "prefix for router2 resource congestion heatmaps");
+ 
+@@ -565,6 +567,8 @@ void CommandHandler::setupContext(Context *ctx)
+     if (vm.count("parallel-refine"))
+         ctx->settings[ctx->id("placerHeap/parallelRefine")] = true;
+ 
++    if (vm.count("router2-checkpoint"))
++        ctx->settings[ctx->id("router2/checkpoint")] = vm["router2-checkpoint"].as<std::string>();
+     if (vm.count("router2-heatmap"))
+         ctx->settings[ctx->id("router2/heatmap")] = vm["router2-heatmap"].as<std::string>();
+     if (vm.count("tmg-ripup") || vm.count("router2-tmg-ripup"))
+diff --git a/common/route/router2.cc b/common/route/router2.cc
+index e2e132d7..4a6d5cdb 100644
+--- a/common/route/router2.cc
++++ b/common/route/router2.cc
+@@ -1654,6 +1654,263 @@ struct Router2
+             out << u.first.c_str(ctx) << "," << u.second << std::endl;
+     }
+ 
++    // ---- Checkpoint / resume --------------------------------------------------
++    // Saved at the end of every iteration (atomic rename), keyed by net NAME so the
++    // net numbering of a new process does not matter.  Loaded right before the main loop.
++    void save_checkpoint(int next_iter)
++    {
++        if (cfg.checkpoint.empty())
++            return;
++        auto t0 = std::chrono::steady_clock::now();
++        const std::string tmp = cfg.checkpoint + ".tmp";
++        std::ofstream f(tmp, std::ios::binary);
++        if (!f) {
++            log_warning("router2 checkpoint: cannot write %s\n", tmp.c_str());
++            return;
++        }
++        auto wr = [&](const void *p, size_t n) { f.write(reinterpret_cast<const char *>(p), n); };
++        auto wi = [&](int32_t v) { wr(&v, sizeof(v)); };
++        wi(0x52324b50);
++        wi(1);
++        wi(sizeof(WireId));
++        wi(sizeof(PipId));
++        wi(next_iter);
++        double w1 = curr_cong_weight, w2 = hist_cong_weight;
++        wr(&w1, sizeof(w1));
++        wr(&w2, sizeof(w2));
++        wi(int32_t(nets_by_udata.size()));
++        for (size_t i = 0; i < nets_by_udata.size(); i++) {
++            const auto &nd = nets.at(i);
++            std::string name = nets_by_udata.at(i)->name.str(ctx);
++            wi(int32_t(name.size()));
++            wr(name.data(), name.size());
++            wi(failed_nets.count(int(i)) ? 1 : 0);
++            wi(nd.bb.x0);
++            wi(nd.bb.y0);
++            wi(nd.bb.x1);
++            wi(nd.bb.y1);
++            wi(nd.bb_expansions);
++            wi(nd.fail_count);
++            wi(int32_t(nd.wires.size()));
++            for (auto &w : nd.wires) {
++                wr(&w.first, sizeof(WireId));
++                wr(&w.second.first, sizeof(PipId));
++                wi(w.second.second);
++            }
++            wi(int32_t(nd.arcs.size()));
++            for (auto &u : nd.arcs) {
++                wi(int32_t(u.size()));
++                for (auto &a : u) {
++                    char fl = (a.routed ? 1 : 0) | (a.pre_routed ? 2 : 0);
++                    wr(&fl, 1);
++                }
++            }
++        }
++        int32_t nh = 0;
++        for (auto &wd : flat_wires)
++            if (wd.hist_cong_cost != 1.0f)
++                ++nh;
++        wi(nh);
++        for (auto &wd : flat_wires)
++            if (wd.hist_cong_cost != 1.0f) {
++                wr(&wd.w, sizeof(WireId));
++                wr(&wd.hist_cong_cost, sizeof(float));
++            }
++        f.close();
++        if (std::rename(tmp.c_str(), cfg.checkpoint.c_str()) != 0)
++            log_warning("router2 checkpoint: rename failed\n");
++        else
++            log_info("        [ckpt] saved %s (next iter %d) in %.1fs\n", cfg.checkpoint.c_str(), next_iter,
++                     std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
++    }
++
++    bool load_checkpoint(int &iter)
++    {
++        if (cfg.checkpoint.empty())
++            return false;
++        std::ifstream f(cfg.checkpoint, std::ios::binary);
++        if (!f)
++            return false;
++        bool ok = true;
++        auto rd = [&](void *p, size_t n) {
++            f.read(reinterpret_cast<char *>(p), n);
++            if (!f)
++                ok = false;
++        };
++        auto ri = [&]() {
++            int32_t v = 0;
++            rd(&v, sizeof(v));
++            return v;
++        };
++        if (ri() != 0x52324b50 || ri() != 1 || ri() != int32_t(sizeof(WireId)) || ri() != int32_t(sizeof(PipId))) {
++            log_warning("router2 checkpoint %s: format mismatch, ignoring\n", cfg.checkpoint.c_str());
++            return false;
++        }
++        int next_iter = ri();
++        double w1 = 0, w2 = 0;
++        rd(&w1, sizeof(w1));
++        rd(&w2, sizeof(w2));
++        int nn = ri();
++        dict<std::string, int> by_name;
++        for (size_t i = 0; i < nets_by_udata.size(); i++)
++            by_name[nets_by_udata.at(i)->name.str(ctx)] = int(i);
++        std::set<int> seen, failed;
++        int restored = 0;
++        for (int n = 0; n < nn && ok; n++) {
++            int len = ri();
++            if (len < 0 || len > (1 << 20)) {
++                ok = false;
++                break;
++            }
++            std::string name(len, '\0');
++            rd(&name[0], len);
++            int isfail = ri();
++            BoundingBox bb;
++            bb.x0 = ri();
++            bb.y0 = ri();
++            bb.x1 = ri();
++            bb.y1 = ri();
++            int bbexp = ri(), failc = ri();
++            int nw = ri();
++            std::vector<std::tuple<WireId, PipId, int>> ws;
++            for (int k = 0; k < nw && ok; k++) {
++                WireId w;
++                PipId pp;
++                rd(&w, sizeof(w));
++                rd(&pp, sizeof(pp));
++                int c = ri();
++                ws.emplace_back(w, pp, c);
++            }
++            int nu = ri();
++            std::vector<std::vector<char>> fl(std::max(nu, 0));
++            for (int u = 0; u < nu && ok; u++) {
++                int na = ri();
++                fl[u].resize(std::max(na, 0));
++                for (int j = 0; j < na && ok; j++)
++                    rd(&fl[u][j], 1);
++            }
++            if (!ok)
++                break;
++            auto it = by_name.find(name);
++            if (it == by_name.end())
++                continue;
++            int idx = it->second;
++            auto &nd = nets.at(idx);
++            NetInfo *net = nets_by_udata.at(idx);
++            if (int(nd.arcs.size()) != nu)
++                continue;
++            bool shape = true;
++            for (int u = 0; u < nu; u++)
++                if (nd.arcs.at(u).size() != fl[u].size())
++                    shape = false;
++            if (!shape)
++                continue;
++            // unwind whatever setup bound (pre-routed arcs), then rebind exactly
++            for (auto usr : net->users.enumerate())
++                for (size_t j = 0; j < nd.arcs.at(usr.index.idx()).size(); j++)
++                    ripup_arc(net, usr.index, j);
++            {
++                // (begin() on a hash dict that keeps shrinking is quadratic for big nets such as GND)
++                std::vector<std::pair<WireId, int>> old;
++                for (auto &w : nd.wires)
++                    old.emplace_back(w.first, w.second.second);
++                for (auto &o : old)
++                    for (int k = 0; k < o.second; k++)
++                        unbind_pip_internal(nd, store_index<PortRef>(), o.first);
++            }
++            for (auto &w : ws)
++                for (int k = 0; k < std::get<2>(w); k++)
++                    bind_pip_internal(nd, store_index<PortRef>(), wire_to_idx.at(std::get<0>(w)), std::get<1>(w));
++            for (int u = 0; u < nu; u++)
++                for (size_t j = 0; j < fl[u].size(); j++) {
++                    nd.arcs.at(u).at(j).routed = fl[u][j] & 1;
++                    nd.arcs.at(u).at(j).pre_routed = (fl[u][j] & 2) != 0;
++                }
++            nd.bb = bb;
++            nd.bb_expansions = bbexp;
++            nd.fail_count = failc;
++            seen.insert(idx);
++            if (isfail)
++                failed.insert(idx);
++            ++restored;
++        }
++        int nh = ok ? ri() : 0;
++        for (int k = 0; k < nh && ok; k++) {
++            WireId w;
++            float v;
++            rd(&w, sizeof(w));
++            rd(&v, sizeof(v));
++            auto it = wire_to_idx.find(w);
++            if (ok && it != wire_to_idx.end())
++                flat_wires.at(it->second).hist_cong_cost = v;
++        }
++        if (!ok) {
++            log_error("router2 checkpoint %s is truncated or corrupt; delete it to start fresh\n",
++                      cfg.checkpoint.c_str());
++        }
++        iter = next_iter;
++        curr_cong_weight = w1;
++        hist_cong_weight = w2;
++        route_queue.clear();
++        for (size_t i = 0; i < nets_by_udata.size(); i++)
++            if (!seen.count(int(i)) || failed.count(int(i)))
++                route_queue.push_back(int(i));
++        log_info("Resumed router2 from %s: %d nets restored, next iter %d, %d nets queued\n", cfg.checkpoint.c_str(),
++                 restored, iter, int(route_queue.size()));
++        return true;
++    }
++
++    // Progress / bottleneck report: what is the router fighting with right now
++    void print_diagnostics(int iter, size_t rerouted_next, double iter_secs)
++    {
++        dict<IdString, int> cong_by_type;
++        std::map<std::pair<int, int>, int> cong_by_tile;
++        int max_cong = 0;
++        for (auto &wd : flat_wires) {
++            if (wd.curr_cong > 1) {
++                cong_by_type[ctx->getWireType(wd.w)] += wd.curr_cong - 1;
++                cong_by_tile[std::make_pair(wd.x / 4 * 4, wd.y / 4 * 4)] += wd.curr_cong - 1;
++                max_cong = std::max<int>(max_cong, wd.curr_cong);
++            }
++        }
++        dict<IdString, int> cong_by_net;
++        for (size_t i = 0; i < nets_by_udata.size(); i++) {
++            int c = 0;
++            for (const auto &wire : nets.at(i).wires) {
++                const auto &wd = flat_wires.at(wire_to_idx.at(wire.first));
++                if (wd.curr_cong > 1)
++                    c += (wd.curr_cong - 1);
++            }
++            if (c > 0)
++                cong_by_net[nets_by_udata.at(i)->name] = c;
++        }
++        auto top = [](auto &d, size_t n) {
++            std::vector<std::pair<int, typename std::remove_reference<decltype(d)>::type::key_type>> v;
++            for (auto &kv : d)
++                v.emplace_back(kv.second, kv.first);
++            std::sort(v.begin(), v.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
++            if (v.size() > n)
++                v.resize(n);
++            return v;
++        };
++        log_info("        [diag] iter %d took %.0fs, %d nets queued for next iter, worst wire shared by %d nets\n", iter,
++                 iter_secs, int(rerouted_next), max_cong);
++        std::string s;
++        for (auto &t : top(cong_by_type, 5))
++            s += stringf(" %s=%d", t.second.c_str(ctx), t.first);
++        log_info("        [diag] overuse by wire type:%s\n", s.c_str());
++        s.clear();
++        for (auto &t : top(cong_by_tile, 5))
++            s += stringf(" (x%d..%d,y%d..%d)=%d", t.second.first, t.second.first + 3, t.second.second,
++                         t.second.second + 3, t.first);
++        log_info("        [diag] hottest 4x4 tile blocks:%s\n", s.c_str());
++        int shown = 0;
++        for (auto &t : top(cong_by_net, 5)) {
++            log_info("        [diag] hog net #%d: %s (overuse %d, %d sinks)\n", ++shown, t.second.c_str(ctx), t.first,
++                     int(ctx->nets.at(t.second)->users.entries()));
++        }
++    }
++
+     int mid_x = 0, mid_y = 0;
+ 
+     void partition_nets()
+@@ -1813,12 +2070,39 @@ struct Router2
+ #endif
+         // Singlethreaded part of routing - nets that cross partitions
+         // or don't fit within bounding box
+-        for (auto st_net : tcs.at(N).route_nets)
+-            route_net(tcs.at(N), st_net, false);
+-        // Failed nets
+-        for (int i = 0; i < N; i++)
+-            for (auto fail : tcs.at(i).failed_nets)
+-                route_net(tcs.at(N), fail, false);
++        {
++            size_t nfail = 0;
++            for (int i = 0; i < N; i++)
++                nfail += tcs.at(i).failed_nets.size();
++            const size_t total = tcs.at(N).route_nets.size() + nfail;
++            log_info("        [diag] multithreaded part done; single-threaded part: %d cross-partition + %d failed nets\n",
++                     int(tcs.at(N).route_nets.size()), int(nfail));
++            auto t0 = std::chrono::steady_clock::now();
++            size_t done = 0, next_report = std::max<size_t>(total / 10, 1);
++            double slowest = 0;
++            IdString slowest_name;
++            auto one = [&](NetInfo *n) {
++                auto a = std::chrono::steady_clock::now();
++                route_net(tcs.at(N), n, false);
++                double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count();
++                if (ms > slowest) {
++                    slowest = ms;
++                    slowest_name = n->name;
++                }
++                if (++done >= next_report) {
++                    next_report += std::max<size_t>(total / 10, 1);
++                    double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
++                    log_info("        [diag] single-threaded: %d/%d nets, %.0fs elapsed, slowest net so far %s (%.0f ms)\n",
++                             int(done), int(total), el, slowest_name.c_str(ctx), slowest);
++                }
++            };
++            for (auto st_net : tcs.at(N).route_nets)
++                one(st_net);
++            // Failed nets
++            for (int i = 0; i < N; i++)
++                for (auto fail : tcs.at(i).failed_nets)
++                    one(fail);
++        }
+     }
+ 
+     delay_t get_route_delay(int net, store_index<PortRef> usr_idx, int phys_idx)
+@@ -2336,7 +2620,10 @@ struct Router2
+         log_info("Running main router loop...\n");
+         if (timing_driven)
+             tmg.run(true);
++        if (load_checkpoint(iter))
++            update_route_delays();
+         do {
++            auto iter_start = std::chrono::steady_clock::now();
+             ctx->sorted_shuffle(route_queue);
+ 
+             if (timing_driven && int(route_queue.size()) >= 30) {
+@@ -2452,6 +2739,9 @@ struct Router2
+                 log_info("    iter=%d wires=%d overused=%d overuse=%d %sarchfail=%s\n", iter, total_wire_use,
+                          overused_wires, total_wire_overuse, resource_str.c_str(),
+                          (overused_wires > 0 || tmgfail > 0) ? "NA" : std::to_string(arch_fail).c_str());
++            save_checkpoint(iter + 1);
++            print_diagnostics(iter, failed_nets.size(),
++                              std::chrono::duration<double>(std::chrono::steady_clock::now() - iter_start).count());
+             ++iter;
+             if (curr_cong_weight < 1e9)
+                 curr_cong_weight += cfg.curr_cong_mult;
+@@ -2569,6 +2859,8 @@ Router2Cfg::Router2Cfg(Context *ctx)
+     // finds the one that helps.
+     smooth_stagnant = ctx->setting<int>("router2/smoothStagnant", 0);
+     perf_profile = ctx->setting<bool>("router2/perfProfile", false);
++    if (ctx->settings.count(ctx->id("router2/checkpoint")))
++        checkpoint = ctx->settings.at(ctx->id("router2/checkpoint")).as_string();
+     if (ctx->settings.count(ctx->id("router2/heatmap")))
+         heatmap = ctx->settings.at(ctx->id("router2/heatmap")).as_string();
+     else
+diff --git a/common/route/router2.h b/common/route/router2.h
+index f39d738b..f86e387c 100644
+--- a/common/route/router2.h
++++ b/common/route/router2.h
+@@ -86,6 +86,8 @@ struct Router2Cfg
+     bool perf_profile = false;
+ 
+     std::string heatmap;
++    // File to save the routing state to after every iteration, and resume from if it exists
++    std::string checkpoint;
+     std::function<float(Context *ctx, WireId wire, PipId pip, float crit_weight)> get_base_cost = default_base_cost;
+ };
+ 
