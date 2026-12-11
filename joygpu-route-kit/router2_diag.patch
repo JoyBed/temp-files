@@ -1,0 +1,125 @@
+diff --git a/common/route/router2.cc b/common/route/router2.cc
+index e2e132d7..c6787bd8 100644
+--- a/common/route/router2.cc
++++ b/common/route/router2.cc
+@@ -1654,6 +1654,57 @@ struct Router2
+             out << u.first.c_str(ctx) << "," << u.second << std::endl;
+     }
+ 
++    // Progress / bottleneck report: what is the router fighting with right now
++    void print_diagnostics(int iter, size_t rerouted_next, double iter_secs)
++    {
++        dict<IdString, int> cong_by_type;
++        std::map<std::pair<int, int>, int> cong_by_tile;
++        int max_cong = 0;
++        for (auto &wd : flat_wires) {
++            if (wd.curr_cong > 1) {
++                cong_by_type[ctx->getWireType(wd.w)] += wd.curr_cong - 1;
++                cong_by_tile[std::make_pair(wd.x / 4 * 4, wd.y / 4 * 4)] += wd.curr_cong - 1;
++                max_cong = std::max<int>(max_cong, wd.curr_cong);
++            }
++        }
++        dict<IdString, int> cong_by_net;
++        for (size_t i = 0; i < nets_by_udata.size(); i++) {
++            int c = 0;
++            for (const auto &wire : nets.at(i).wires) {
++                const auto &wd = flat_wires.at(wire_to_idx.at(wire.first));
++                if (wd.curr_cong > 1)
++                    c += (wd.curr_cong - 1);
++            }
++            if (c > 0)
++                cong_by_net[nets_by_udata.at(i)->name] = c;
++        }
++        auto top = [](auto &d, size_t n) {
++            std::vector<std::pair<int, typename std::remove_reference<decltype(d)>::type::key_type>> v;
++            for (auto &kv : d)
++                v.emplace_back(kv.second, kv.first);
++            std::sort(v.begin(), v.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
++            if (v.size() > n)
++                v.resize(n);
++            return v;
++        };
++        log_info("        [diag] iter %d took %.0fs, %d nets queued for next iter, worst wire shared by %d nets\n", iter,
++                 iter_secs, int(rerouted_next), max_cong);
++        std::string s;
++        for (auto &t : top(cong_by_type, 5))
++            s += stringf(" %s=%d", t.second.c_str(ctx), t.first);
++        log_info("        [diag] overuse by wire type:%s\n", s.c_str());
++        s.clear();
++        for (auto &t : top(cong_by_tile, 5))
++            s += stringf(" (x%d..%d,y%d..%d)=%d", t.second.first, t.second.first + 3, t.second.second,
++                         t.second.second + 3, t.first);
++        log_info("        [diag] hottest 4x4 tile blocks:%s\n", s.c_str());
++        int shown = 0;
++        for (auto &t : top(cong_by_net, 5)) {
++            log_info("        [diag] hog net #%d: %s (overuse %d, %d sinks)\n", ++shown, t.second.c_str(ctx), t.first,
++                     int(ctx->nets.at(t.second)->users.entries()));
++        }
++    }
++
+     int mid_x = 0, mid_y = 0;
+ 
+     void partition_nets()
+@@ -1813,12 +1864,39 @@ struct Router2
+ #endif
+         // Singlethreaded part of routing - nets that cross partitions
+         // or don't fit within bounding box
+-        for (auto st_net : tcs.at(N).route_nets)
+-            route_net(tcs.at(N), st_net, false);
+-        // Failed nets
+-        for (int i = 0; i < N; i++)
+-            for (auto fail : tcs.at(i).failed_nets)
+-                route_net(tcs.at(N), fail, false);
++        {
++            size_t nfail = 0;
++            for (int i = 0; i < N; i++)
++                nfail += tcs.at(i).failed_nets.size();
++            const size_t total = tcs.at(N).route_nets.size() + nfail;
++            log_info("        [diag] multithreaded part done; single-threaded part: %d cross-partition + %d failed nets\n",
++                     int(tcs.at(N).route_nets.size()), int(nfail));
++            auto t0 = std::chrono::steady_clock::now();
++            size_t done = 0, next_report = std::max<size_t>(total / 10, 1);
++            double slowest = 0;
++            IdString slowest_name;
++            auto one = [&](NetInfo *n) {
++                auto a = std::chrono::steady_clock::now();
++                route_net(tcs.at(N), n, false);
++                double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count();
++                if (ms > slowest) {
++                    slowest = ms;
++                    slowest_name = n->name;
++                }
++                if (++done >= next_report) {
++                    next_report += std::max<size_t>(total / 10, 1);
++                    double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
++                    log_info("        [diag] single-threaded: %d/%d nets, %.0fs elapsed, slowest net so far %s (%.0f ms)\n",
++                             int(done), int(total), el, slowest_name.c_str(ctx), slowest);
++                }
++            };
++            for (auto st_net : tcs.at(N).route_nets)
++                one(st_net);
++            // Failed nets
++            for (int i = 0; i < N; i++)
++                for (auto fail : tcs.at(i).failed_nets)
++                    one(fail);
++        }
+     }
+ 
+     delay_t get_route_delay(int net, store_index<PortRef> usr_idx, int phys_idx)
+@@ -2337,6 +2415,7 @@ struct Router2
+         if (timing_driven)
+             tmg.run(true);
+         do {
++            auto iter_start = std::chrono::steady_clock::now();
+             ctx->sorted_shuffle(route_queue);
+ 
+             if (timing_driven && int(route_queue.size()) >= 30) {
+@@ -2452,6 +2531,8 @@ struct Router2
+                 log_info("    iter=%d wires=%d overused=%d overuse=%d %sarchfail=%s\n", iter, total_wire_use,
+                          overused_wires, total_wire_overuse, resource_str.c_str(),
+                          (overused_wires > 0 || tmgfail > 0) ? "NA" : std::to_string(arch_fail).c_str());
++            print_diagnostics(iter, failed_nets.size(),
++                              std::chrono::duration<double>(std::chrono::steady_clock::now() - iter_start).count());
+             ++iter;
+             if (curr_cong_weight < 1e9)
+                 curr_cong_weight += cfg.curr_cong_mult;
