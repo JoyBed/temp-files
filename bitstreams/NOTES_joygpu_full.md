@@ -5,3 +5,4 @@ ROUTE: router2 0 overuse at iter 158. Routing was done against a 62.5 MHz target
 FLOW: bj.ys synth (ram_style=block wide FIFOs) -> rep.py LIM128 -> nextpnr (GND feed-through packer patch, beta 0.6) -> fixpl.py -> router2 -> fasm.
 TAIL HACKS: sed stale IN_ONLY name; PUDC_B lines appended by hand; fasm2frames OOMs on 69MB FASM, so run on 6 line chunks and OR-merge frames.
 REV2 (2026-12-15): VSU ucode ROM re-initialised from current gen_ucode (SPEC=0) by patching RAMB36 INIT params; resident ROM matches lib/vsu/firmware + vsu_pages.bin from the same gen_ucode run.
+REV3: ucode/firmware rebuilt for ENABLE_SEPARATE_SPECULAR=1 (RTL param), TMU 2 (gen_ucode 2 1).
