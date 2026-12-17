@@ -1,0 +1,16 @@
+--- /tmp/cells_map.v.orig	2026-12-17 13:28:57.536598596 +0100
++++ /usr/share/yosys/xilinx/cells_map.v	2026-12-17 13:28:57.650104255 +0100
+@@ -178,7 +178,12 @@
+     // If the LSB of B is constant zero (and Y_WIDTH is 1) then
+     //   we can optimise by removing every other entry from A
+     //   and popping the constant zero from B
+-    else if (_TECHMAP_CONSTMSK_B_[0] && !_TECHMAP_CONSTVAL_B_[0]) begin
++    // A one-bit select that is constant zero picks A[0]: popping it below would leave B zero bits wide
++    // ("invalid width range -1" with -widemux; JoyGPU fix 2026-12-17)
++    else if (B_WIDTH == 1 && _TECHMAP_CONSTMSK_B_[0] && !_TECHMAP_CONSTVAL_B_[0]) begin
++      assign Y = A[0];
++    end
++    else if (B_WIDTH > 1 && _TECHMAP_CONSTMSK_B_[0] && !_TECHMAP_CONSTVAL_B_[0]) begin
+       wire [(A_WIDTH+1)/2-1:0] A_i;
+       for (i = 0; i < (A_WIDTH+1)/2; i++)
+         assign A_i[i] = A[i*2];
