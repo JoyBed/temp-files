@@ -1,0 +1,2886 @@
+diff --git a/common/kernel/command.cc b/common/kernel/command.cc
+index 749b25a1..395fdbeb 100644
+--- a/common/kernel/command.cc
++++ b/common/kernel/command.cc
+@@ -390,6 +390,8 @@ po::options_description CommandHandler::getGeneralOptions()
+     general.add_options()("parallel-refine", "use new experimental parallelised engine for placement refinement");
+ #endif
+ 
++    general.add_options()("router2-checkpoint", po::value<std::string>(),
++                          "save router2 state here after every iteration and resume from it if present");
+     general.add_options()("router2-heatmap", po::value<std::string>(),
+                           "prefix for router2 resource congestion heatmaps");
+ 
+@@ -407,6 +409,18 @@ po::options_description CommandHandler::getGeneralOptions()
+     general.add_options()("router2-bb-budget-max", po::value<int>(),
+                           "loosest box margin in tiles, given to a fully-slack net under --router2-bb-budget "
+                           "(default 60)");
++    general.add_options()("placer-heap-stall-limit", po::value<int>(),
++                          "HeAP stops after this many iterations without a real wirelength gain (default 3)");
++    general.add_options()("placer-heap-min-gain", po::value<float>(),
++                          "HeAP: smallest relative legal-wirelength gain that resets the stall count (default 0.003)");
++    general.add_options()("placer-heap-legalise-threads", po::value<int>(),
++                          "threads for HeAP's parallel legalisation of plain LUT/FF cells (default 1 = serial; 0 = one per core, max 8)");
++    general.add_options()("router2-no-par-cross",
++                          "route the leftover cross-partition nets one at a time (default: batches of nets with disjoint boxes in parallel)");
++    general.add_options()("router2-no-arc-bb",
++                          "route high-fanout nets against the whole net box instead of a box around each arc");
++    general.add_options()("router2-no-opt-cut",
++                          "keep the median partition cuts instead of moving them to minimise straddling nets");
+     general.add_options()("router2-cong-mult", po::value<float>(),
+                           "how much the present-congestion weight grows per router iteration "
+                           "(default 2.0; smaller converges more slowly but stops large designs diverging)");
+@@ -565,6 +579,8 @@ void CommandHandler::setupContext(Context *ctx)
+     if (vm.count("parallel-refine"))
+         ctx->settings[ctx->id("placerHeap/parallelRefine")] = true;
+ 
++    if (vm.count("router2-checkpoint"))
++        ctx->settings[ctx->id("router2/checkpoint")] = vm["router2-checkpoint"].as<std::string>();
+     if (vm.count("router2-heatmap"))
+         ctx->settings[ctx->id("router2/heatmap")] = vm["router2-heatmap"].as<std::string>();
+     if (vm.count("tmg-ripup") || vm.count("router2-tmg-ripup"))
+@@ -576,6 +592,18 @@ void CommandHandler::setupContext(Context *ctx)
+         ctx->settings[ctx->id("router2/bbExpandMax")] = vm["router2-bb-expand-max"].as<int>();
+     if (vm.count("router2-bb-budget"))
+         ctx->settings[ctx->id("router2/bbBudget")] = true;
++    if (vm.count("router2-no-arc-bb"))
++        ctx->settings[ctx->id("router2/arcBb")] = false;
++    if (vm.count("router2-no-opt-cut"))
++        ctx->settings[ctx->id("router2/optCut")] = false;
++    if (vm.count("placer-heap-stall-limit"))
++        ctx->settings[ctx->id("placerHeap/stallLimit")] = vm["placer-heap-stall-limit"].as<int>();
++    if (vm.count("placer-heap-min-gain"))
++        ctx->settings[ctx->id("placerHeap/minGain")] = vm["placer-heap-min-gain"].as<float>();
++    if (vm.count("placer-heap-legalise-threads"))
++        ctx->settings[ctx->id("placerHeap/legaliseThreads")] = vm["placer-heap-legalise-threads"].as<int>();
++    if (vm.count("router2-no-par-cross"))
++        ctx->settings[ctx->id("router2/parCross")] = false;
+     if (vm.count("router2-bb-budget-max"))
+         ctx->settings[ctx->id("router2/bbBudgetMax")] = vm["router2-bb-budget-max"].as<int>();
+     if (vm.count("router2-cong-mult"))
+diff --git a/common/place/placer_heap.cc b/common/place/placer_heap.cc
+index 04d00f91..165d4b9e 100644
+--- a/common/place/placer_heap.cc
++++ b/common/place/placer_heap.cc
+@@ -55,6 +55,8 @@
+ #include "util.h"
+ 
+ NEXTPNR_NAMESPACE_BEGIN
++extern thread_local int g_xil_dbg_line __attribute__((weak));
++extern thread_local int g_xil_dbg_aux __attribute__((weak));
+ 
+ namespace {
+ // A simple internal representation for a sparse system of equations Ax = rhs
+@@ -150,8 +152,14 @@ struct ControlSetState
+     }
+     void unbind()
+     {
++        // Control-set tracking only steers the legaliser; isBelLocationValid() is what enforces control sets. An
++        // unbalanced unbind (a cell unbound twice by cluster rip-up) must not abort a multi-hour placement.
++        if (count <= 0) {
++            count = 0;
++            this->ctrl_set = -1;
++            return;
++        }
+         --count;
+-        NPNR_ASSERT(count >= 0);
+         if (count == 0)
+             this->ctrl_set = -1;
+     }
+@@ -248,7 +256,7 @@ class HeAPPlacer
+                      cfg.cell_placement_timeout);
+         else
+             log_info("Running main analytical placer.\n");
+-        while (stalled < 5 && (solved_hpwl <= legal_hpwl * 0.8)) {
++        while (stalled < cfg.stallLimit && (solved_hpwl <= legal_hpwl * 0.8)) {
+             // Alternate between particular bel types and all bels
+             for (auto &run : heap_runs) {
+                 auto run_startt = std::chrono::high_resolution_clock::now();
+@@ -290,8 +298,11 @@ class HeAPPlacer
+                 // Run strict legalisation to find a valid bel for all cells
+                 update_all_chains();
+                 spread_hpwl = total_hpwl();
++                auto leg_startt = std::chrono::high_resolution_clock::now();
+                 legalise_placement_strict();
+                 update_all_chains();
++                double t_leg = std::chrono::duration<double>(std::chrono::high_resolution_clock::now() - leg_startt).count();
++                double t_solve = std::chrono::duration<double>(solve_endt - solve_startt).count();
+ 
+                 legal_hpwl = total_hpwl();
+                 auto run_stopt = std::chrono::high_resolution_clock::now();
+@@ -301,15 +312,23 @@ class HeAPPlacer
+                          iter + 1, (run.size() > 1 ? "ALL" : bucket_name.c_str(ctx)), int(solved_hpwl),
+                          int(spread_hpwl), int(legal_hpwl),
+                          std::chrono::duration<double>(run_stopt - run_startt).count());
++                log_info("        [diag] solve %.1fs, spread %.1fs, legalise %.1fs\n", t_solve,
++                         std::chrono::duration<double>(leg_startt - solve_endt).count(), t_leg);
+             }
+ 
+             // Update timing weights
+             if (cfg.timing_driven)
+                 tmg.run();
+ 
++            // a gain below minGain counts towards the stall limit (the solution is still kept)
++            const bool real_gain = best_hpwl == std::numeric_limits<wirelen_t>::max() ||
++                                   double(best_hpwl - legal_hpwl) > double(best_hpwl) * cfg.minGain;
+             if (legal_hpwl < best_hpwl) {
+                 best_hpwl = legal_hpwl;
+-                stalled = 0;
++                if (real_gain)
++                    stalled = 0;
++                else
++                    ++stalled;
+                 // Save solution
+                 solution.clear();
+                 for (auto &cell : ctx->cells) {
+@@ -1142,11 +1161,136 @@ class HeAPPlacer
+             chain_ripup_radius = std::max(p->max_x, p->max_y); // only ripup chains as last resort
+             total_iters = 0;
+             total_iters_noreset = 0;
++            const int par_threads = p->cfg.legaliseThreads;
++            if (par_threads > 1 && !strip_mode) {
++                // Phase A: the macros (clusters) first, serially, as before
++                drain(true);
++                // Phase B: plain LUT/FF cells in parallel vertical strips
++                run_parallel_strips(par_threads);
++            }
++            drain(false);
++            auto endt = std::chrono::high_resolution_clock::now();
++            p->sl_time += std::chrono::duration<float>(endt - startt).count();
++        }
++
++        // Strip mode: this legaliser places only inside columns [sx0, sx1] and gives a cell up (to the
++        // serial pass) instead of searching the whole device for it.
++        bool strip_mode = false;
++        int sx0 = 0, sx1 = 0;
++        DeterministicRNG srng;
++        std::vector<CellInfo *> gave_up;
++        int rnd(int n) { return strip_mode ? srng.rng(n) : ctx->rng(n); }
++
++        bool par_eligible(CellInfo *ci)
++        {
++            if (ci->cluster != ClusterId() || ci->region != nullptr ||
++                p->cfg.get_cell_legalisation_weight(ctx, ci) != 1)
++                return false;
++            BelBucketId b = ctx->getBelBucketForCellType(ci->type);
++            if (b == p->cfg.ff_bel_bucket)
++                return true;
++            const std::string bn = ctx->getBelBucketName(b).str(ctx);
++            return bn.find("LUT") != std::string::npos;
++        }
++
++        void run_parallel_strips(int nthreads)
++        {
++            std::vector<CellInfo *> plain;
++            std::priority_queue<std::pair<int, IdString>> rest;
+             while (!remaining.empty()) {
+                 auto top = remaining.top();
+                 remaining.pop();
++                CellInfo *ci = ctx->cells.at(top.second).get();
++                if (ci->bel != BelId())
++                    continue;
++                if (par_eligible(ci))
++                    plain.push_back(ci);
++                else
++                    rest.push(top);
++            }
++            remaining = std::move(rest);
++            if (int(plain.size()) < 2000) {
++                for (auto ci : plain)
++                    remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci), ci->name);
++                return;
++            }
++            // lazily built tables must exist before the threads read them (dict inserts are not thread safe)
++            for (auto &c : ctx->cells)
++                p->chain_size[c.first];
++            for (auto ci : plain) {
++                FastBels::FastBelsData *dummy;
++                p->fast_bels.getBelsForCellType(ci->type, &dummy);
++            }
++            // strip boundaries at the quantiles of the cells' x, so the strips carry equal work
++            std::vector<int> xs;
++            for (auto ci : plain)
++                xs.push_back(p->cell_locs.at(ci->name).x);
++            std::sort(xs.begin(), xs.end());
++            std::vector<int> cut{0};
++            for (int k = 1; k < nthreads; k++)
++                cut.push_back(xs.at(xs.size() * k / nthreads));
++            cut.push_back(p->max_x + 1);
++            std::vector<std::unique_ptr<StrictLegaliser>> subs;
++            for (int k = 0; k < nthreads; k++) {
++                auto sub = std::make_unique<StrictLegaliser>(p);
++                sub->strip_mode = true;
++                sub->sx0 = cut[k];
++                sub->sx1 = cut[k + 1] - 1;
++                sub->srng.rngseed(ctx->rng64());
++                sub->ripup_radius = ripup_radius;
++                sub->chain_ripup_radius = chain_ripup_radius;
++                sub->total_iters = 0;
++                sub->total_iters_noreset = 0;
++                subs.push_back(std::move(sub));
++            }
++            int nstrip = 0;
++            for (auto ci : plain) {
++                int x = p->cell_locs.at(ci->name).x;
++                int k = int(std::upper_bound(cut.begin(), cut.end(), x) - cut.begin()) - 1;
++                k = std::max(0, std::min(nthreads - 1, k));
++                if (subs[k]->sx1 < subs[k]->sx0) {
++                    remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci), ci->name);
++                    continue;
++                }
++                subs[k]->remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci),
++                                           ci->name);
++                ++nstrip;
++            }
++            auto t0 = std::chrono::steady_clock::now();
++#ifndef NPNR_DISABLE_THREADS
++            std::vector<boost::thread> th;
++            for (auto &sub : subs)
++                th.emplace_back([&sub]() { sub->drain(false); });
++            for (auto &t : th)
++                t.join();
++#else
++            for (auto &sub : subs)
++                sub->drain(false);
++#endif
++            int ngave = 0;
++            for (auto &sub : subs)
++                for (auto ci : sub->gave_up)
++                    if (ci->bel == BelId()) {
++                        ++ngave;
++                        remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci),
++                                          ci->name);
++                    }
++            if (ctx->verbose || p->iter == 0)
++                log_info("        [diag] parallel legalise: %d cells in %d strips in %.1fs, %d back to the serial pass\n",
++                         nstrip, nthreads,
++                         std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), ngave);
++        }
+ 
++        // Legalise from the queue; with stop_at_plain, stop at the first cell the parallel pass takes
++        void drain(bool stop_at_plain)
++        {
++            while (!remaining.empty()) {
++                auto top = remaining.top();
+                 CellInfo *ci = ctx->cells.at(top.second).get();
++                if (stop_at_plain && ci->bel == BelId() && par_eligible(ci))
++                    break;
++                remaining.pop();
++
+                 // Was now placed, ignore
+                 if (ci->bel != BelId())
+                     continue;
+@@ -1160,14 +1304,13 @@ class HeAPPlacer
+ 
+                 legalise_cell(ci);
+ 
+-                if (ctx->verbose) {
++                if (ctx->verbose && !strip_mode) {
+                     auto ci_endt = std::chrono::high_resolution_clock::now();
+                     p->time_per_cell_type[ci->type] += std::chrono::duration<float>(ci_endt - ci_startt).count();
+                 }
+             }
+-            auto endt = std::chrono::high_resolution_clock::now();
+-            p->sl_time += std::chrono::duration<float>(endt - startt).count();
+         }
++        dict<IdString, int> legalise_count;
+         void legalise_cell(CellInfo *ci)
+         {
+             p->fast_bels.getBelsForCellType(ci->type, &fb);
+@@ -1186,7 +1329,35 @@ class HeAPPlacer
+                 ripup_radius = std::min(std::max(p->max_x, p->max_y), ripup_radius * 2);
+             }
+ 
++            legalise_count[ci->name]++;
+             if (total_iters_noreset > std::max(5000, 8 * int(ctx->cells.size()))) {
++                // Say which cells kept coming back: a thrashing legaliser rips the same clusters out again and again.
++                std::vector<std::pair<int, IdString>> top;
++                for (auto &lc : legalise_count)
++                    top.emplace_back(lc.second, lc.first);
++                std::sort(top.begin(), top.end(), [](const std::pair<int, IdString> &a, const std::pair<int, IdString> &b) {
++                    return a.first > b.first;
++                });
++                dict<std::string, int> by_kind;
++                for (auto &t : top) {
++                    CellInfo *c = ctx->cells.at(t.second).get();
++                    std::string kind = c->type.str(ctx);
++                    if (c->cluster != ClusterId()) {
++                        int n = int(p->cluster2cells.count(c->cluster) ? p->cluster2cells.at(c->cluster).size() : 0);
++                        kind += stringf(" cluster(%d)", n);
++                        if (c->attrs.count(ctx->id("X_LUT_PAIR")))
++                            kind += " lutpair";
++                    }
++                    by_kind[kind] += t.first;
++                }
++                for (auto &k : by_kind)
++                    log_info("    legalise calls by kind: %-40s %d\n", k.first.c_str(), k.second);
++                for (int i = 0; i < std::min<int>(15, top.size()); i++) {
++                    CellInfo *c = ctx->cells.at(top[i].second).get();
++                    log_info("    %6d x %s (%s)%s\n", top[i].first, ctx->nameOf(c), c->type.c_str(ctx),
++                             c->cluster != ClusterId() ? stringf(" cluster of %d",
++                                     int(p->cluster2cells.count(c->cluster) ? p->cluster2cells.at(c->cluster).size() : 0)).c_str() : "");
++                }
+                 log_error("Unable to find legal placement for all cells, design is probably at utilisation limit.\n");
+             }
+ 
+@@ -1209,6 +1380,8 @@ class HeAPPlacer
+                     // ctrl_set,
+                     //    int(p->cell_locs.at(ci->name).x), int(p->cell_locs.at(ci->name).y));
+                     for (auto loc : candidates) {
++                        if (strip_mode && (loc.x < sx0 || loc.x > sx1))
++                            continue;
+ 
+                         if (ci->cluster == ClusterId()) {
+                             try_place_cell(ci, loc.x, loc.y, loc.z);
+@@ -1224,12 +1397,25 @@ class HeAPPlacer
+             }
+ 
+             while (!placed) {
+-                if (p->cfg.cell_placement_timeout > 0 && total_iters_for_cell > p->cfg.cell_placement_timeout)
++                if (strip_mode && (total_iters_for_cell > 400 || radius >= std::max(p->max_x, p->max_y))) {
++                    gave_up.push_back(ci);
++                    return;
++                }
++                if (p->cfg.cell_placement_timeout > 0 && total_iters_for_cell > p->cfg.cell_placement_timeout) {
++                    if (ci->name == diag_cell) {
++                        std::vector<std::pair<int, std::string>> v;
++                        for (auto &w : diag_why)
++                            v.emplace_back(w.second, w.first);
++                        std::sort(v.rbegin(), v.rend());
++                        for (size_t k = 0; k < v.size() && k < 15; k++)
++                            log_info("    rejected %8d x: %s\n", v[k].first, v[k].second.c_str());
++                    }
+                     log_error("Unable to find legal placement for cell '%s' of type '%s' after %d attempts, check "
+                               "constraints and "
+                               "utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of "
+                               "attempts.\n",
+                               ctx->nameOf(ci), ci->type.c_str(ctx), total_iters_for_cell);
++                }
+                 int nx, ny;
+                 std::tie(nx, ny) = pick_random_loc_for_cell(ci);
+ 
+@@ -1314,6 +1500,17 @@ class HeAPPlacer
+         FastBels::FastBelsData *fb;
+ 
+         int radius, iter, iter_at_radius, total_iters_for_cell, need_to_explore;
++        // why try_place_cluster rejected positions for the cell being legalised (printed on timeout)
++        IdString diag_cell;
++        dict<std::string, int> diag_why;
++        void diag_note(CellInfo *ci, const std::string &why)
++        {
++            if (ci->name != diag_cell) {
++                diag_cell = ci->name;
++                diag_why.clear();
++            }
++            ++diag_why[why];
++        }
+         bool placed;
+         BelId bestBel;
+         int best_inp_len;
+@@ -1344,9 +1541,17 @@ class HeAPPlacer
+                     std::swap(y0, y1);
+             }
+ 
++            if (strip_mode) {
++                x0 = std::max(x0, sx0);
++                x1 = std::min(x1, sx1);
++                if (x0 > x1) {
++                    x0 = sx0;
++                    x1 = sx1;
++                }
++            }
+             // Pick a random X and Y location within our search radius / search box
+-            int nx = ctx->rng(x1 - x0 + 1) + x0;
+-            int ny = ctx->rng(y1 - y0 + 1) + y0;
++            int nx = rnd(x1 - x0 + 1) + x0;
++            int ny = rnd(y1 - y0 + 1) + y0;
+             return std::make_pair(nx, ny);
+         }
+ 
+@@ -1362,8 +1567,9 @@ class HeAPPlacer
+                     continue;
+                 // Prefer available bels; unless we are dealing with a wide radius (e.g. difficult control sets)
+                 // or occasionally trigger a tiebreaker
++                // a strip legaliser never rips up: a full strip hands its cells to the serial pass instead of thrashing
+                 if (ctx->checkBelAvail(sz) ||
+-                    (ctrl_set_group == -1 && (radius > ripup_radius || ctx->rng(20000) < 10))) {
++                    (!strip_mode && ctrl_set_group == -1 && (radius > ripup_radius || rnd(20000) < 10))) {
+                     CellInfo *bound = ctx->getBoundBelCell(sz);
+                     if (bound != nullptr) {
+                         // Only rip up cells without constraints
+@@ -1431,11 +1637,17 @@ class HeAPPlacer
+             for (auto sz : fb->at(nx).at(ny)) {
+                 // List of cells and their destination
+                 std::vector<std::pair<CellInfo *, BelId>> targets;
+-                // List of bels we placed things at; and the cell that was there before if applicable
+-                dict<BelId, CellInfo *> moves_made;
+-
+-                if (!ctx->getClusterPlacement(ci->cluster, sz, targets))
++                // Every cell this move unbinds, with the bel it occupied. Kept as a list, not a map keyed by bel:
++                // a bel map lost a ripped cluster cell whenever another target of the same move landed on its bel
++                // (the entry was overwritten with nullptr), so that cell was neither restored on failure nor
++                // released from the control-set count on success.
++                std::vector<std::pair<BelId, CellInfo *>> ripped;
++                std::vector<BelId> bound_targets;
++
++                if (!ctx->getClusterPlacement(ci->cluster, sz, targets)) {
++                    diag_note(ci, "no cluster placement at root bel");
+                     continue;
++                }
+ 
+                 bool ctrl_set_match = false;
+ 
+@@ -1449,12 +1661,20 @@ class HeAPPlacer
+                     CellInfo *bound = ctx->getBoundBelCell(target.second);
+                     // Chains cannot overlap; so if we have to ripup a cell make sure it isn't part of a chain
+                     if (bound != nullptr) {
+-                        if (ctrl_set_group != -1)
++                        if (ctrl_set_group != -1) {
++                            diag_note(ci, "ctrl-set pass, target occupied");
+                             goto fail;
+-                        if (bound->belStrength > (p->cfg.chainRipup ? STRENGTH_STRONG : STRENGTH_WEAK))
++                        }
++                        if (bound->belStrength > (p->cfg.chainRipup ? STRENGTH_STRONG : STRENGTH_WEAK)) {
++                            diag_note(ci, "target held strong by " + std::string(bound->type.c_str(ctx)));
+                             goto fail;
+-                        if (bound->cluster != ClusterId() && (!p->cfg.chainRipup || radius < chain_ripup_radius))
++                        }
++                        if (bound->cluster != ClusterId() && (!p->cfg.chainRipup || radius < chain_ripup_radius)) {
++                            CellInfo *br = ctx->getClusterRootCell(bound->cluster);
++                            diag_note(ci, "target in another cluster (root " + std::string(br->type.c_str(ctx)) + ") for " +
++                                                  std::string(target.first->type.c_str(ctx)));
+                             goto fail;
++                        }
+                     }
+                 }
+ 
+@@ -1468,54 +1688,64 @@ class HeAPPlacer
+                         if (bound->cluster != ClusterId()) {
+                             for (auto cell : p->cluster2cells[bound->cluster]) {
+                                 if (cell->bel != BelId()) {
+-                                    moves_made[cell->bel] = cell;
++                                    ripped.emplace_back(cell->bel, cell);
+                                     ctx->unbindBel(cell->bel);
+                                 }
+                             }
+                         } else {
++                            ripped.emplace_back(target.second, bound);
+                             ctx->unbindBel(target.second);
+                         }
+                     }
+                     ctx->bindBel(target.second, target.first, STRENGTH_STRONG);
+-                    moves_made[target.second] = bound;
++                    bound_targets.push_back(target.second);
+                 }
+                 // Check that the move we have made is legal
+-                for (auto &move : moves_made) {
+-                    if (!ctx->isBelLocationValid(move.first))
++                for (auto bel : bound_targets) {
++                    if (&g_xil_dbg_line)
++                        g_xil_dbg_line = -1;
++                    if (&g_xil_dbg_aux)
++                        g_xil_dbg_aux = -1;
++                    if (!ctx->isBelLocationValid(bel)) {
++                        CellInfo *bc = ctx->getBoundBelCell(bel);
++                        diag_note(ci, "invalid: rule " + std::to_string(&g_xil_dbg_line ? g_xil_dbg_line : -2) +
++                                              " for " + (bc ? std::string(bc->type.c_str(ctx)) : std::string("?")) +
++                                              " z=" + std::to_string(ctx->getBelLocation(bel).z) +
++                                              " aux=" + std::to_string(&g_xil_dbg_aux ? g_xil_dbg_aux : -2));
+                         goto fail;
++                    }
+                 }
++                for (auto &r : ripped)
++                    if (!ctx->isBelLocationValid(r.first)) {
++                        diag_note(ci, "invalid for a ripped cell's bel");
++                        goto fail;
++                    }
+ 
+                 if (false) {
+                 fail:
+                     // If the move turned out to be illegal; revert all the moves we made
+-                    for (auto &move : moves_made) {
+-                        if (ctx->getBoundBelCell(move.first)) {
+-                            ctx->unbindBel(move.first);
+-                        }
+-                        if (move.second != nullptr) {
+-                            ctx->bindBel(move.first, move.second, STRENGTH_WEAK);
+-                        }
+-                    }
++                    for (auto bel : bound_targets)
++                        if (ctx->getBoundBelCell(bel))
++                            ctx->unbindBel(bel);
++                    for (auto &r : ripped)
++                        if (ctx->getBoundBelCell(r.first) == nullptr)
++                            ctx->bindBel(r.first, r.second, STRENGTH_WEAK);
+                     continue;
+                 }
+-                for (auto &move : moves_made) {
+-                    if (move.second)
+-                        p->unbind_ctrl_set(move.first);
+-                }
++                for (auto &r : ripped)
++                    p->unbind_ctrl_set(r.first);
+                 for (auto &target : targets) {
+                     Loc loc = ctx->getBelLocation(target.second);
+                     p->cell_locs[target.first->name].x = loc.x;
+                     p->cell_locs[target.first->name].y = loc.y;
+                     p->bind_ctrl_set(target.second, target.first->name);
+-                    // log_info("%s %d %d %d\n", target.first->name.c_str(ctx), loc.x, loc.y, loc.z);
+                 }
+-                for (auto &move : moves_made) {
++                for (auto &r : ripped) {
+                     // Where we have ripped up cells; add them to the queue
+-                    if (move.second != nullptr && (move.second->cluster == ClusterId() ||
+-                                                   ctx->getClusterRootCell(move.second->cluster) == move.second))
+-                        remaining.emplace(p->chain_size[move.second->name] *
+-                                                  p->cfg.get_cell_legalisation_weight(ctx, move.second),
+-                                          move.second->name);
++                    if (r.second->cluster == ClusterId() || ctx->getClusterRootCell(r.second->cluster) == r.second)
++                        remaining.emplace(p->chain_size[r.second->name] *
++                                                  p->cfg.get_cell_legalisation_weight(ctx, r.second),
++                                          r.second->name);
+                 }
+ 
+                 placed = true;
+@@ -2340,6 +2570,13 @@ PlacerHeapCfg::PlacerHeapCfg(Context *ctx)
+     parallelRefine = ctx->setting<bool>("placerHeap/parallelRefine", false);
+     netShareWeight = ctx->setting<float>("placerHeap/netShareWeight", 0);
+     disableCtrlSet = ctx->setting<bool>("placerHeap/noCtrlSet", false);
++    stallLimit = ctx->setting<int>("placerHeap/stallLimit", 3);
++    // Off by default: measured on the JoyGPU netlist the strip pass was slower (strips fill up, their
++    // leftovers are the hard cells and the serial pass then pays more) -- 0 = one thread per core.
++    legaliseThreads = ctx->setting<int>("placerHeap/legaliseThreads", 1);
++    if (legaliseThreads <= 0)
++        legaliseThreads = std::max(1, std::min(8, int(boost::thread::hardware_concurrency())));
++    minGain = ctx->setting<float>("placerHeap/minGain", 0.003f);
+ 
+     timing_driven = ctx->setting<bool>("timing_driven");
+     solverTolerance = 1e-5;
+diff --git a/common/place/placer_heap.h b/common/place/placer_heap.h
+index 9e6338ff..bf26708b 100644
+--- a/common/place/placer_heap.h
++++ b/common/place/placer_heap.h
+@@ -54,6 +54,12 @@ struct PlacerHeapCfg
+     bool parallelRefine;
+     bool chainRipup;
+     int cell_placement_timeout;
++    // stop the main loop after stallLimit iterations whose legal wirelength is not
++    // at least minGain (fraction) better than the best so far
++    int stallLimit;
++    float minGain;
++    // threads for the strict legaliser's parallel strip pass (1 = serial)
++    int legaliseThreads;
+ 
+     int hpwl_scale_x, hpwl_scale_y;
+     int spread_scale_x, spread_scale_y;
+diff --git a/common/route/router2.cc b/common/route/router2.cc
+index e2e132d7..74581849 100644
+--- a/common/route/router2.cc
++++ b/common/route/router2.cc
+@@ -888,6 +888,14 @@ struct Router2
+         auto &ad = nd.arcs.at(i.idx()).at(phys_pin);
+         auto &usr = net->users.at(i);
+         bool const_mode = is_dedi_const_net(net);
++        // High-fanout nets: search around this arc, not the whole net box (always inside it)
++        BoundingBox rbb = nd.bb;
++        if (is_bb && cfg.arc_bb && int(net->users.entries()) >= cfg.arc_bb_fanout) {
++            rbb.x0 = std::max(nd.bb.x0, ad.bb.x0 - cfg.arc_bb_margin);
++            rbb.y0 = std::max(nd.bb.y0, ad.bb.y0 - cfg.arc_bb_margin);
++            rbb.x1 = std::min(nd.bb.x1, ad.bb.x1 + cfg.arc_bb_margin);
++            rbb.y1 = std::min(nd.bb.y1, ad.bb.y1 + cfg.arc_bb_margin);
++        }
+         ROUTE_LOG_DBG("Routing arc %d of net '%s' (%d, %d) -> (%d, %d)\n", i.idx(), ctx->nameOf(net), ad.bb.x0,
+                       ad.bb.y0, ad.bb.x1, ad.bb.y1);
+         WireId src_wire = ctx->getNetinfoSourceWire(net), dst_wire = ctx->getNetinfoSinkWire(net, usr, phys_pin);
+@@ -1006,7 +1014,7 @@ struct Router2
+                     auto &curr_data = flat_wires.at(curr.wire);
+                     for (PipId dh : ctx->getPipsDownhill(curr_data.w)) {
+                         // Skip pips outside of box in bounding-box mode
+-                        if (is_bb && !hit_test_pip(nd.bb, ctx->getPipLocation(dh)))
++                        if (is_bb && !hit_test_pip(rbb, ctx->getPipLocation(dh)))
+                             continue;
+                         if (!ctx->checkPipAvailForNet(dh, net))
+                             continue;
+@@ -1081,7 +1089,7 @@ struct Router2
+                     for (PipId uh : ctx->getPipsUphill(curr_data.w)) {
+                         if (bound_pip != PipId() && bound_pip != uh)
+                             continue;
+-                        if (is_bb && !hit_test_pip(nd.bb, ctx->getPipLocation(uh)))
++                        if (is_bb && !hit_test_pip(rbb, ctx->getPipLocation(uh)))
+                             continue;
+                         if (!ctx->checkPipAvailForNet(uh, net))
+                             continue;
+@@ -1571,6 +1579,7 @@ struct Router2
+             for (auto usr : net->users.enumerate()) {
+                 for (size_t phys_pin = 0; phys_pin < nets.at(net->udata).arcs.at(usr.index.idx()).size(); phys_pin++) {
+                     if (!bind_and_check(net, usr.index, phys_pin)) {
++                        log_info("ARCHFAIL net %s sink %s.%s\n", ctx->nameOf(net), ctx->nameOf(usr.value.cell), usr.value.port.c_str(ctx));
+                         ++arch_fail;
+                         success = false;
+                     }
+@@ -1654,6 +1663,306 @@ struct Router2
+             out << u.first.c_str(ctx) << "," << u.second << std::endl;
+     }
+ 
++    // ---- Checkpoint / resume --------------------------------------------------
++    // Saved at the end of every iteration (atomic rename), keyed by net NAME so the
++    // net numbering of a new process does not matter.  Loaded right before the main loop.
++    void save_checkpoint(int next_iter)
++    {
++        if (cfg.checkpoint.empty())
++            return;
++        auto t0 = std::chrono::steady_clock::now();
++        const std::string tmp = cfg.checkpoint + ".tmp";
++        std::ofstream f(tmp, std::ios::binary);
++        if (!f) {
++            log_warning("router2 checkpoint: cannot write %s\n", tmp.c_str());
++            return;
++        }
++        auto wr = [&](const void *p, size_t n) { f.write(reinterpret_cast<const char *>(p), n); };
++        auto wi = [&](int32_t v) { wr(&v, sizeof(v)); };
++        wi(0x52324b50);
++        wi(2); // v2: weight saved already advanced for next_iter
++        wi(sizeof(WireId));
++        wi(sizeof(PipId));
++        wi(next_iter);
++        double w1 = curr_cong_weight, w2 = hist_cong_weight;
++        wr(&w1, sizeof(w1));
++        wr(&w2, sizeof(w2));
++        wi(int32_t(nets_by_udata.size()));
++        for (size_t i = 0; i < nets_by_udata.size(); i++) {
++            const auto &nd = nets.at(i);
++            std::string name = nets_by_udata.at(i)->name.str(ctx);
++            wi(int32_t(name.size()));
++            wr(name.data(), name.size());
++            wi(failed_nets.count(int(i)) ? 1 : 0);
++            wi(nd.bb.x0);
++            wi(nd.bb.y0);
++            wi(nd.bb.x1);
++            wi(nd.bb.y1);
++            wi(nd.bb_expansions);
++            wi(nd.fail_count);
++            wi(int32_t(nd.wires.size()));
++            for (auto &w : nd.wires) {
++                wr(&w.first, sizeof(WireId));
++                wr(&w.second.first, sizeof(PipId));
++                wi(w.second.second);
++            }
++            wi(int32_t(nd.arcs.size()));
++            for (auto &u : nd.arcs) {
++                wi(int32_t(u.size()));
++                for (auto &a : u) {
++                    char fl = (a.routed ? 1 : 0) | (a.pre_routed ? 2 : 0);
++                    wr(&fl, 1);
++                }
++            }
++        }
++        int32_t nh = 0;
++        for (auto &wd : flat_wires)
++            if (wd.hist_cong_cost != 1.0f)
++                ++nh;
++        wi(nh);
++        for (auto &wd : flat_wires)
++            if (wd.hist_cong_cost != 1.0f) {
++                wr(&wd.w, sizeof(WireId));
++                wr(&wd.hist_cong_cost, sizeof(float));
++            }
++        f.close();
++        if (std::rename(tmp.c_str(), cfg.checkpoint.c_str()) != 0)
++            log_warning("router2 checkpoint: rename failed\n");
++        else
++            log_info("        [ckpt] saved %s (next iter %d) in %.1fs\n", cfg.checkpoint.c_str(), next_iter,
++                     std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
++    }
++
++    bool load_checkpoint(int &iter)
++    {
++        if (cfg.checkpoint.empty())
++            return false;
++        std::ifstream f(cfg.checkpoint, std::ios::binary);
++        if (!f)
++            return false;
++        bool ok = true;
++        auto rd = [&](void *p, size_t n) {
++            f.read(reinterpret_cast<char *>(p), n);
++            if (!f)
++                ok = false;
++        };
++        auto ri = [&]() {
++            int32_t v = 0;
++            rd(&v, sizeof(v));
++            return v;
++        };
++        int32_t magic = ri(), version = ri();
++        if (magic != 0x52324b50 || (version != 1 && version != 2) || ri() != int32_t(sizeof(WireId)) || ri() != int32_t(sizeof(PipId))) {
++            log_warning("router2 checkpoint %s: format mismatch, ignoring\n", cfg.checkpoint.c_str());
++            return false;
++        }
++        int next_iter = ri();
++        double w1 = 0, w2 = 0;
++        rd(&w1, sizeof(w1));
++        rd(&w2, sizeof(w2));
++        int nn = ri();
++        dict<std::string, int> by_name;
++        for (size_t i = 0; i < nets_by_udata.size(); i++)
++            by_name[nets_by_udata.at(i)->name.str(ctx)] = int(i);
++        std::set<int> seen, failed;
++        int restored = 0;
++        for (int n = 0; n < nn && ok; n++) {
++            int len = ri();
++            if (len < 0 || len > (1 << 20)) {
++                ok = false;
++                break;
++            }
++            std::string name(len, '\0');
++            rd(&name[0], len);
++            int isfail = ri();
++            BoundingBox bb;
++            bb.x0 = ri();
++            bb.y0 = ri();
++            bb.x1 = ri();
++            bb.y1 = ri();
++            int bbexp = ri(), failc = ri();
++            int nw = ri();
++            std::vector<std::tuple<WireId, PipId, int>> ws;
++            for (int k = 0; k < nw && ok; k++) {
++                WireId w;
++                PipId pp;
++                rd(&w, sizeof(w));
++                rd(&pp, sizeof(pp));
++                int c = ri();
++                ws.emplace_back(w, pp, c);
++            }
++            int nu = ri();
++            std::vector<std::vector<char>> fl(std::max(nu, 0));
++            for (int u = 0; u < nu && ok; u++) {
++                int na = ri();
++                fl[u].resize(std::max(na, 0));
++                for (int j = 0; j < na && ok; j++)
++                    rd(&fl[u][j], 1);
++            }
++            if (!ok)
++                break;
++            auto it = by_name.find(name);
++            if (it == by_name.end())
++                continue;
++            int idx = it->second;
++            auto &nd = nets.at(idx);
++            NetInfo *net = nets_by_udata.at(idx);
++            if (int(nd.arcs.size()) != nu)
++                continue;
++            bool shape = true;
++            for (int u = 0; u < nu; u++)
++                if (nd.arcs.at(u).size() != fl[u].size())
++                    shape = false;
++            if (!shape)
++                continue;
++            // unwind whatever setup bound (pre-routed arcs), then rebind exactly
++            for (auto usr : net->users.enumerate())
++                for (size_t j = 0; j < nd.arcs.at(usr.index.idx()).size(); j++)
++                    ripup_arc(net, usr.index, j);
++            {
++                // (begin() on a hash dict that keeps shrinking is quadratic for big nets such as GND)
++                std::vector<std::pair<WireId, int>> old;
++                for (auto &w : nd.wires)
++                    old.emplace_back(w.first, w.second.second);
++                for (auto &o : old)
++                    for (int k = 0; k < o.second; k++)
++                        unbind_pip_internal(nd, store_index<PortRef>(), o.first);
++            }
++            for (auto &w : ws)
++                for (int k = 0; k < std::get<2>(w); k++)
++                    bind_pip_internal(nd, store_index<PortRef>(), wire_to_idx.at(std::get<0>(w)), std::get<1>(w));
++            for (int u = 0; u < nu; u++)
++                for (size_t j = 0; j < fl[u].size(); j++) {
++                    nd.arcs.at(u).at(j).routed = fl[u][j] & 1;
++                    nd.arcs.at(u).at(j).pre_routed = (fl[u][j] & 2) != 0;
++                }
++            nd.bb = bb;
++            nd.bb_expansions = bbexp;
++            nd.fail_count = failc;
++            seen.insert(idx);
++            if (isfail)
++                failed.insert(idx);
++            ++restored;
++        }
++        int nh = ok ? ri() : 0;
++        for (int k = 0; k < nh && ok; k++) {
++            WireId w;
++            float v;
++            rd(&w, sizeof(w));
++            rd(&v, sizeof(v));
++            auto it = wire_to_idx.find(w);
++            if (ok && it != wire_to_idx.end())
++                flat_wires.at(it->second).hist_cong_cost = v;
++        }
++        if (!ok) {
++            log_error("router2 checkpoint %s is truncated or corrupt; delete it to start fresh\n",
++                      cfg.checkpoint.c_str());
++        }
++        iter = next_iter;
++        curr_cong_weight = w1;
++        if (version == 1 && curr_cong_weight < 1e9)
++            curr_cong_weight += cfg.curr_cong_mult; // v1 files stored the weight before the end-of-iteration step
++        hist_cong_weight = w2;
++        route_queue.clear();
++        for (size_t i = 0; i < nets_by_udata.size(); i++)
++            if (!seen.count(int(i)) || failed.count(int(i)))
++                route_queue.push_back(int(i));
++        log_info("Resumed router2 from %s: %d nets restored, next iter %d, %d nets queued\n", cfg.checkpoint.c_str(),
++                 restored, iter, int(route_queue.size()));
++        return true;
++    }
++
++    // Progress / bottleneck report: what is the router fighting with right now
++    void print_diagnostics(int iter, size_t rerouted_next, double iter_secs)
++    {
++        dict<IdString, int> cong_by_type;
++        std::map<std::pair<int, int>, int> cong_by_tile;
++        int max_cong = 0;
++        for (auto &wd : flat_wires) {
++            if (wd.curr_cong > 1) {
++                cong_by_type[ctx->getWireType(wd.w)] += wd.curr_cong - 1;
++                cong_by_tile[std::make_pair(wd.x / 4 * 4, wd.y / 4 * 4)] += wd.curr_cong - 1;
++                max_cong = std::max<int>(max_cong, wd.curr_cong);
++            }
++        }
++        dict<IdString, int> cong_by_net;
++        for (size_t i = 0; i < nets_by_udata.size(); i++) {
++            int c = 0;
++            for (const auto &wire : nets.at(i).wires) {
++                const auto &wd = flat_wires.at(wire_to_idx.at(wire.first));
++                if (wd.curr_cong > 1)
++                    c += (wd.curr_cong - 1);
++            }
++            if (c > 0)
++                cong_by_net[nets_by_udata.at(i)->name] = c;
++        }
++        auto top = [](auto &d, size_t n) {
++            std::vector<std::pair<int, typename std::remove_reference<decltype(d)>::type::key_type>> v;
++            for (auto &kv : d)
++                v.emplace_back(kv.second, kv.first);
++            std::sort(v.begin(), v.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
++            if (v.size() > n)
++                v.resize(n);
++            return v;
++        };
++        log_info("        [diag] iter %d took %.0fs, %d nets queued for next iter, worst wire shared by %d nets\n", iter,
++                 iter_secs, int(rerouted_next), max_cong);
++        std::string s;
++        for (auto &t : top(cong_by_type, 5))
++            s += stringf(" %s=%d", t.second.c_str(ctx), t.first);
++        log_info("        [diag] overuse by wire type:%s\n", s.c_str());
++        s.clear();
++        for (auto &t : top(cong_by_tile, 5))
++            s += stringf(" (x%d..%d,y%d..%d)=%d", t.second.first, t.second.first + 3, t.second.second,
++                         t.second.second + 3, t.first);
++        log_info("        [diag] hottest 4x4 tile blocks:%s\n", s.c_str());
++        {
++            // attribute overuse to RTL hierarchy (first 6 dotted components of a named cell/net)
++            auto hier = [&](NetInfo *n) -> std::string {
++                auto pick = [&](const std::string &nm) -> std::string {
++                    if (nm.rfind("u_", 0) != 0) return "";
++                    size_t pos = 0; int k = 0;
++                    while (k < 6) { size_t q = nm.find('.', pos); if (q == std::string::npos) return nm; pos = q + 1; k++; }
++                    return nm.substr(0, pos - 1);
++                };
++                std::string r = pick(n->name.str(ctx));
++                if (!r.empty()) return r;
++                if (n->driver.cell) { r = pick(n->driver.cell->name.str(ctx)); if (!r.empty()) return r; }
++                for (auto &u : n->users) { r = pick(u.cell->name.str(ctx)); if (!r.empty()) return r; }
++                return "(anon)";
++            };
++            std::vector<std::pair<int, int>> hot;
++            dict<std::string, int> by_h;
++            std::vector<dict<std::string, int>> by_h_blk(3);
++            std::vector<std::pair<int, int>> blks;
++            for (auto &t : top(cong_by_tile, 3)) blks.emplace_back(t.second.first, t.second.second);
++            for (size_t i = 0; i < nets_by_udata.size(); i++) {
++                NetInfo *n = nullptr;
++                n = nets_by_udata.at(i) ? ctx->nets.at(nets_by_udata.at(i)->name).get() : nullptr;
++                if (!n) continue;
++                std::string h; bool have = false;
++                for (const auto &wire : nets.at(i).wires) {
++                    const auto &wd = flat_wires.at(wire_to_idx.at(wire.first));
++                    if (wd.curr_cong <= 1) continue;
++                    if (!have) { h = hier(n); have = true; }
++                    by_h[h] += 1;
++                    for (int b = 0; b < 3 && b < int(blks.size()); b++)
++                        if (wd.x / 4 * 4 == blks[b].first && wd.y / 4 * 4 == blks[b].second) by_h_blk[b][h] += 1;
++                }
++            }
++            for (auto &t : top(by_h, 14))
++                log_info("        [diag] hier overuse-wires %d : %s\n", t.first, t.second.c_str());
++            for (int b = 0; b < 3 && b < int(blks.size()); b++)
++                for (auto &t : top(by_h_blk[b], 6))
++                    log_info("        [diag] block(x%d,y%d) hier %d : %s\n", blks[b].first, blks[b].second, t.first, t.second.c_str());
++        }
++        int shown = 0;
++        for (auto &t : top(cong_by_net, 5)) {
++            log_info("        [diag] hog net #%d: %s (overuse %d, %d sinks)\n", ++shown, t.second.c_str(ctx), t.first,
++                     int(ctx->nets.at(t.second)->users.entries()));
++        }
++    }
++
+     int mid_x = 0, mid_y = 0;
+ 
+     void partition_nets()
+@@ -1679,6 +1988,35 @@ struct Router2
+                 mid_y = p.first;
+             accum_y += p.second;
+         }
++        if (cfg.opt_cut) {
++            // Move the cuts, within a quarter of the device either way, to where the fewest nets straddle both
++            const int dimx = ctx->getGridDimX(), dimy = ctx->getGridDimY();
++            auto crossing = [&](int mx, int my) {
++                int c = 0;
++                for (auto &n : nets)
++                    if (n.bb.x0 <= n.bb.x1 && n.bb.x0 < mx && n.bb.x1 >= mx && n.bb.y0 < my && n.bb.y1 >= my)
++                        ++c;
++                return c;
++            };
++            const int c0 = crossing(mid_x, mid_y);
++            int bx = mid_x, by = mid_y, bc = c0;
++            long bd = 0;
++            for (int mx = std::max(2, mid_x - dimx / 4); mx <= std::min(dimx - 2, mid_x + dimx / 4); mx += 2)
++                for (int my = std::max(2, mid_y - dimy / 4); my <= std::min(dimy - 2, mid_y + dimy / 4); my += 2) {
++                    int c = crossing(mx, my);
++                    long d = std::abs(mx - mid_x) + std::abs(my - mid_y);
++                    if (c < bc || (c == bc && d < bd)) {
++                        bc = c;
++                        bx = mx;
++                        by = my;
++                        bd = d;
++                    }
++                }
++            log_info("    partition cuts moved from (%d, %d) to (%d, %d): nets straddling both %d -> %d\n", mid_x, mid_y,
++                     bx, by, c0, bc);
++            mid_x = bx;
++            mid_y = by;
++        }
+         if (ctx->verbose) {
+             log_info("    x splitpoint: %d\n", mid_x);
+             log_info("    y splitpoint: %d\n", mid_y);
+@@ -1813,12 +2151,134 @@ struct Router2
+ #endif
+         // Singlethreaded part of routing - nets that cross partitions
+         // or don't fit within bounding box
+-        for (auto st_net : tcs.at(N).route_nets)
+-            route_net(tcs.at(N), st_net, false);
+-        // Failed nets
+-        for (int i = 0; i < N; i++)
+-            for (auto fail : tcs.at(i).failed_nets)
+-                route_net(tcs.at(N), fail, false);
++        {
++            size_t nfail = 0;
++            for (int i = 0; i < N; i++)
++                nfail += tcs.at(i).failed_nets.size();
++            const size_t total = tcs.at(N).route_nets.size() + nfail;
++            log_info("        [diag] multithreaded part done; single-threaded part: %d cross-partition + %d failed nets\n",
++                     int(tcs.at(N).route_nets.size()), int(nfail));
++            auto t0 = std::chrono::steady_clock::now();
++            size_t done = 0, next_report = std::max<size_t>(total / 10, 1);
++            double slowest = 0;
++            IdString slowest_name;
++            auto one = [&](NetInfo *n) {
++                auto a = std::chrono::steady_clock::now();
++                route_net(tcs.at(N), n, false);
++                double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count();
++                if (ms > slowest) {
++                    slowest = ms;
++                    slowest_name = n->name;
++                }
++                if (++done >= next_report) {
++                    next_report += std::max<size_t>(total / 10, 1);
++                    double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
++                    log_info("        [diag] single-threaded: %d/%d nets, %.0fs elapsed, slowest net so far %s (%.0f ms)\n",
++                             int(done), int(total), el, slowest_name.c_str(ctx), slowest);
++                }
++            };
++            std::vector<NetInfo *> serial_nets;
++#ifndef NPNR_DISABLE_THREADS
++            if (cfg.par_cross) {
++                // Cross-partition nets whose search box (and every wire they already hold) fit in a box of their
++                // own are routed in parallel, several at a time, as long as their boxes are pairwise disjoint --
++                // the same argument that makes the quadrant split safe.  Nets that failed the threaded pass,
++                // have a huge box or hold wires outside it stay on the serial path.
++                std::vector<NetInfo *> cand;
++                std::vector<BoundingBox> cbb;
++                const int dimx = ctx->getGridDimX(), dimy = ctx->getGridDimY();
++                for (auto n : tcs.at(N).route_nets) {
++                    auto &nd = nets.at(n->udata);
++                    BoundingBox b = nd.bb;
++                    bool ok = !nd.bb_useless && n->driver.cell != nullptr;
++                    if (ok)
++                        for (auto &w : nd.wires) {
++                            auto &wd = flat_wires.at(wire_to_idx.at(w.first));
++                            if (wd.x < b.x0 || wd.x > b.x1 || wd.y < b.y0 || wd.y > b.y1) {
++                                ok = false;
++                                break;
++                            }
++                        }
++                    // boxes spanning most of the device cannot run beside anything else
++                    if (ok && (b.x1 - b.x0) * 2 > dimx && (b.y1 - b.y0) * 2 > dimy)
++                        ok = false;
++                    if (ok) {
++                        cand.push_back(n);
++                        cbb.push_back(b);
++                    } else
++                        serial_nets.push_back(n);
++                }
++                // Greedy batches, in the nets' own order so the result stays deterministic.
++                const int nthreads = N;
++                std::vector<char> taken(cand.size(), 0);
++                size_t remaining = cand.size(), nbatch = 0, npar = 0;
++                std::vector<NetInfo *> retry;
++                for (auto &t : tcs)
++                    t.failed_nets.clear();
++                while (remaining > 0) {
++                    std::vector<size_t> batch;
++                    for (size_t k = 0; k < cand.size() && int(batch.size()) < nthreads; k++) {
++                        if (taken[k])
++                            continue;
++                        bool clash = false;
++                        for (auto j : batch) {
++                            const auto &a = cbb[j];
++                            const auto &b = cbb[k];
++                            if (!(b.x1 < a.x0 || b.x0 > a.x1 || b.y1 < a.y0 || b.y0 > a.y1)) {
++                                clash = true;
++                                break;
++                            }
++                        }
++                        if (!clash)
++                            batch.push_back(k);
++                    }
++                    for (auto k : batch)
++                        taken[k] = 1;
++                    remaining -= batch.size();
++                    ++nbatch;
++                    if (batch.size() == 1) {
++                        one(cand[batch[0]]);
++                        continue;
++                    }
++                    std::vector<char> okres(batch.size(), 1);
++                    std::vector<boost::thread> bt;
++                    for (size_t bi = 0; bi < batch.size(); bi++) {
++                        bt.emplace_back([this, &tcs, &cand, &cbb, &batch, &okres, bi]() {
++                            auto &t = tcs.at(bi);
++                            t.bb = cbb[batch[bi]];
++                            okres[bi] = route_net(t, cand[batch[bi]], true) ? 1 : 0;
++                        });
++                    }
++                    for (auto &t : bt)
++                        t.join();
++                    for (size_t bi = 0; bi < batch.size(); bi++) {
++                        if (okres[bi])
++                            ++npar;
++                        else
++                            retry.push_back(cand[batch[bi]]);
++                    }
++                    done += batch.size();
++                    if (done >= next_report) {
++                        next_report = done + std::max<size_t>(total / 10, 1);
++                        double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
++                        log_info("        [diag] cross-partition: %d/%d nets, %.0fs elapsed (%d batches)\n", int(done),
++                                 int(total), el, int(nbatch));
++                    }
++                }
++                log_info("        [diag] cross-partition: %d nets routed in %d parallel batches, %d to retry serially, %d serial\n",
++                         int(npar), int(nbatch), int(retry.size()), int(serial_nets.size()));
++                for (auto n : retry)
++                    serial_nets.push_back(n);
++            } else
++#endif
++                serial_nets = tcs.at(N).route_nets;
++            for (auto st_net : serial_nets)
++                one(st_net);
++            // Failed nets
++            for (int i = 0; i < N; i++)
++                for (auto fail : tcs.at(i).failed_nets)
++                    one(fail);
++        }
+     }
+ 
+     delay_t get_route_delay(int net, store_index<PortRef> usr_idx, int phys_idx)
+@@ -1828,6 +2288,8 @@ struct Router2
+             return 0;
+         auto &ad = nd.arcs.at(usr_idx.idx()).at(phys_idx);
+         WireId cursor = ad.sink_wire;
++        if (!ad.routed)
++            return 0; // unrouted (e.g. net queued after a checkpoint resume)
+         if (cursor == WireId() || nd.src_wire == WireId())
+             return 0;
+         delay_t delay = 0;
+@@ -2336,7 +2798,41 @@ struct Router2
+         log_info("Running main router loop...\n");
+         if (timing_driven)
+             tmg.run(true);
++        if (load_checkpoint(iter))
++            update_route_delays();
++        if (getenv("R2_DUMP_CONFLICTS")) {
++            dict<int, std::vector<int>> users; // flat wire idx -> net udata
++            for (size_t i = 0; i < nets_by_udata.size(); i++)
++                for (auto &w : nets.at(i).wires) {
++                    int wi = wire_to_idx.at(w.first);
++                    if (flat_wires.at(wi).curr_cong > 1)
++                        users[wi].push_back(int(i));
++                }
++            dict<std::string, int> pairs_by_type;
++            FILE *fo = fopen(getenv("R2_DUMP_CONFLICTS"), "w");
++            for (auto &kv : users) {
++                const auto &wd = flat_wires.at(kv.first);
++                std::string ty = ctx->getWireType(wd.w).str(ctx);
++                fprintf(fo, "W %s %s x%d y%d n%d", ctx->nameOfWire(wd.w), ty.c_str(), wd.x, wd.y, int(kv.second.size()));
++                for (int n : kv.second) {
++                    NetInfo *ni = nets_by_udata.at(n);
++                    // is this wire a sink wire of this net? which cell pin?
++                    std::string sinkinfo = "-";
++                    for (auto &usr : ni->users) {
++                        for (size_t pp = 0; pp < ctx->getNetinfoSinkWireCount(ni, usr); pp++)
++                            if (ctx->getNetinfoSinkWire(ni, usr, pp) == wd.w)
++                                sinkinfo = usr.cell->name.str(ctx) + ":" + usr.port.str(ctx);
++                    }
++                    fprintf(fo, " | %s {%d} %s", ni->name.c_str(ctx), int(ni->users.entries()), sinkinfo.c_str());
++                }
++                fprintf(fo, "\n");
++            }
++            fclose(fo);
++            log_info("dumped %d overused wires\n", int(users.size()));
++            exit(0);
++        }
+         do {
++            auto iter_start = std::chrono::steady_clock::now();
+             ctx->sorted_shuffle(route_queue);
+ 
+             if (timing_driven && int(route_queue.size()) >= 30) {
+@@ -2452,9 +2948,12 @@ struct Router2
+                 log_info("    iter=%d wires=%d overused=%d overuse=%d %sarchfail=%s\n", iter, total_wire_use,
+                          overused_wires, total_wire_overuse, resource_str.c_str(),
+                          (overused_wires > 0 || tmgfail > 0) ? "NA" : std::to_string(arch_fail).c_str());
++            print_diagnostics(iter, failed_nets.size(),
++                              std::chrono::duration<double>(std::chrono::steady_clock::now() - iter_start).count());
+             ++iter;
+             if (curr_cong_weight < 1e9)
+                 curr_cong_weight += cfg.curr_cong_mult;
++            save_checkpoint(iter);
+         } while (!failed_nets.empty());
+ 
+         // Routing is legal here.  Only now is it meaningful to redistribute:
+@@ -2516,6 +3015,11 @@ Router2Cfg::Router2Cfg(Context *ctx)
+     // sizing every slack net's box at the fabric edge would incur.
+     bb_budget = ctx->setting<bool>("router2/bbBudget", false);
+     bb_budget_max = ctx->setting<int>("router2/bbBudgetMax", 60);
++    par_cross = ctx->setting<bool>("router2/parCross", true);
++    arc_bb = ctx->setting<bool>("router2/arcBb", true);
++    arc_bb_fanout = ctx->setting<int>("router2/arcBbFanout", 24);
++    arc_bb_margin = ctx->setting<int>("router2/arcBbMargin", 12);
++    opt_cut = ctx->setting<bool>("router2/optCut", true);
+     ipin_cost_adder = ctx->setting<float>("router2/ipinCostAdder", 0.0f);
+     bias_cost_factor = ctx->setting<float>("router2/biasCostFactor", 0.25f);
+     if (ctx->settings.count(ctx->id("router2/alt-weights"))) {
+@@ -2569,6 +3073,8 @@ Router2Cfg::Router2Cfg(Context *ctx)
+     // finds the one that helps.
+     smooth_stagnant = ctx->setting<int>("router2/smoothStagnant", 0);
+     perf_profile = ctx->setting<bool>("router2/perfProfile", false);
++    if (ctx->settings.count(ctx->id("router2/checkpoint")))
++        checkpoint = ctx->settings.at(ctx->id("router2/checkpoint")).as_string();
+     if (ctx->settings.count(ctx->id("router2/heatmap")))
+         heatmap = ctx->settings.at(ctx->id("router2/heatmap")).as_string();
+     else
+diff --git a/common/route/router2.h b/common/route/router2.h
+index f39d738b..74c1b541 100644
+--- a/common/route/router2.h
++++ b/common/route/router2.h
+@@ -81,11 +81,22 @@ struct Router2Cfg
+     // loosest margin, given to a fully-slack net.
+     bool bb_budget;
+     int bb_budget_max;
++    // route the leftover cross-partition nets in parallel batches of nets with
++    // pairwise-disjoint boxes (default on); off = the old one-thread loop
++    bool par_cross;
++    // high-fanout nets search each arc in a box around that arc (margin tiles) inside
++    // the net's own box, instead of the whole net box; the unbounded retry stays
++    bool arc_bb;
++    int arc_bb_fanout, arc_bb_margin;
++    // pick the partition cuts that leave the fewest nets straddling both of them
++    bool opt_cut;
+ 
+     // Print additional performance profiling information
+     bool perf_profile = false;
+ 
+     std::string heatmap;
++    // File to save the routing state to after every iteration, and resume from if it exists
++    std::string checkpoint;
+     std::function<float(Context *ctx, WireId wire, PipId pip, float crit_weight)> get_base_cost = default_base_cost;
+ };
+ 
+diff --git a/himbaechel/arch.h b/himbaechel/arch.h
+index 2419514b..f50becc1 100644
+--- a/himbaechel/arch.h
++++ b/himbaechel/arch.h
+@@ -716,29 +716,64 @@ struct Arch : BaseArch<ArchRanges>
+ 
+     // ------------------------------------------------
+ 
++    // Bel bindings in a flat per-tile array instead of BaseArch's hash map: the
++    // legaliser binds, checks and unbinds millions of times.
++    std::vector<std::vector<CellInfo *>> fast_bel2cell;
++    CellInfo *&fast_bel_slot(BelId bel)
++    {
++        // sized for every tile on first use, so binds from parallel legaliser threads never resize it
++        if (fast_bel2cell.empty()) {
++            fast_bel2cell.resize(chip_info->tile_insts.ssize());
++            for (int t = 0; t < int(fast_bel2cell.size()); t++)
++                fast_bel2cell[t].resize(chip_tile_info(chip_info, t).bels.ssize(), nullptr);
++        }
++        return fast_bel2cell[bel.tile].at(bel.index);
++    }
++
+     void bindBel(BelId bel, CellInfo *cell, PlaceStrength strength) override
+     {
+         uarch->notifyBelChange(bel, cell);
+-        BaseArch::bindBel(bel, cell, strength); // TODO: faster?
++        NPNR_ASSERT(bel != BelId());
++        auto &entry = fast_bel_slot(bel);
++        NPNR_ASSERT(entry == nullptr);
++        cell->bel = bel;
++        cell->belStrength = strength;
++        entry = cell;
++#ifndef NO_GUI
++        refreshUiBel(bel);
++#endif
+     }
+ 
+     void unbindBel(BelId bel) override
+     {
+         uarch->notifyBelChange(bel, nullptr);
+-        BaseArch::unbindBel(bel); // TODO: faster?
+-        // TODO: fast tile status and bind
++        NPNR_ASSERT(bel != BelId());
++        auto &entry = fast_bel_slot(bel);
++        NPNR_ASSERT(entry != nullptr);
++        entry->bel = BelId();
++        entry->belStrength = STRENGTH_NONE;
++        entry = nullptr;
++#ifndef NO_GUI
++        refreshUiBel(bel);
++#endif
+     }
+ 
++    CellInfo *getBoundBelCell(BelId bel) const override
++    {
++        if (bel.tile < 0 || bel.tile >= int(fast_bel2cell.size()))
++            return nullptr;
++        auto &t = fast_bel2cell[bel.tile];
++        return bel.index < int(t.size()) ? t[bel.index] : nullptr;
++    }
++    CellInfo *getConflictingBelCell(BelId bel) const override { return getBoundBelCell(bel); }
++
+     bool checkBelAvail(BelId bel) const override
+     {
+-        // TODO: fast tile status and bind
+         if (!uarch->checkBelAvail(bel))
+             return false;
+-        return BaseArch::checkBelAvail(bel);
++        return getBoundBelCell(bel) == nullptr;
+     }
+ 
+-    // getBoundBelCell: BaseArch
+-
+     // ------------------------------------------------
+ 
+     BelBucketId getBelBucketForCellType(IdString cell_type) const override
+diff --git a/himbaechel/uarch/xilinx/pack.cc b/himbaechel/uarch/xilinx/pack.cc
+index 119442ff..d3eb46f6 100644
+--- a/himbaechel/uarch/xilinx/pack.cc
++++ b/himbaechel/uarch/xilinx/pack.cc
+@@ -136,6 +136,15 @@ CellInfo *XilinxPacker::feed_through_lut(NetInfo *net, const std::vector<PortRef
+     CellInfo *lut = create_lut(stringf("%s$LUT$%s$%s", net->name.c_str(ctx), first.cell->name.c_str(ctx),
+                                        first.port.c_str(ctx)),
+                                {net}, feedthru_net, Property(2));
++    // A feed-through of GND would route GND into a LUT pin through general
++    // interconnect (7-series has no free tile-local GND when the slice's LUTs
++    // are used). Make it NOT(VCC) instead: VCC comes from the INT tile's
++    // VCC_WIRE, so the constant costs one local IMUX and no long wires.
++    if (net->name == ctx->id("$PACKER_GND_NET")) {
++        lut->disconnectPort(id_I0);
++        lut->connectPort(id_I0, ctx->nets.at(ctx->id("$PACKER_VCC_NET")).get());
++        lut->params[id_INIT] = Property(1);
++    }
+ 
+     for (auto &usr : feed_users) {
+         usr.cell->disconnectPort(usr.port);
+@@ -364,6 +373,413 @@ void XilinxPacker::constrain_lut6_2_pairs(const std::vector<std::pair<IdString,
+     }
+ }
+ 
++// Vivado-style LUT combining.  The placer can already put a LUT on the 5LUT bel
++// of a position whose 6LUT is used (the pair reads at most five distinct nets,
++// fixup_placement() assigns the shared A1..A5 pins and renames O6 to O5), but it
++// only finds such pairs by chance while legalising.  Near full -- where the
++// pairing is what makes the design fit -- that search does not converge.  So
++// pair them here, before placement, as two-LUT clusters: the 6LUT half is the
++// root, the 5LUT half a child at z + (BEL_5LUT - BEL_6LUT).  pack_lutffs() then
++// hangs each half's flip-flop on the same cluster (BEL_FF for the 6LUT, BEL_FF2
++// = the 5FF for the 5LUT, both checked by can_add_ff_to_cluster()).
++//
++// level 1 (default): only pairs that share at least one input net -- related
++// logic that wants to sit together anyway, so the constraint costs no wire.
++// level 2: additionally pairs unrelated small LUTs (union of inputs <= 5).
++// level 0 (-o lutpair=0): off.
++void XilinxPacker::pair_small_luts(int level)
++{
++    if (level <= 0)
++        return;
++    NetInfo *vcc = ctx->nets.count(ctx->id("$PACKER_VCC_NET")) ? ctx->nets.at(ctx->id("$PACKER_VCC_NET")).get() : nullptr;
++    NetInfo *gnd = ctx->nets.count(ctx->id("$PACKER_GND_NET")) ? ctx->nets.at(ctx->id("$PACKER_GND_NET")).get() : nullptr;
++    const IdString in_ports[6] = {id_A1, id_A2, id_A3, id_A4, id_A5, id_A6};
++
++    struct Cand
++    {
++        CellInfo *ci;
++        std::vector<NetInfo *> ins; // distinct input nets
++        bool out_to_ff_only;        // its output has a single flip-flop user (the 5FF keeps it local)
++        std::string ff_ctrl;        // control set of a flip-flop it drives ("" = none): a slice shares CLK/CE/SR
++    };
++    // UG474: CLK, CE and SR are shared by all eight storage elements of a slice. Two LUTs whose flip-flops have
++    // different control sets can still share a position, but then at most one flip-flop joins the cluster and the
++    // other is placed apart -- so such partners are not paired.
++    auto ff_ctrl_key = [&](NetInfo *o) {
++        if (o == nullptr)
++            return std::string();
++        for (auto &usr : o->users) {
++            CellInfo *ff = usr.cell;
++            if (ff == nullptr || usr.port != id_D || !ff->type.in(id_FDRE, id_FDSE, id_FDCE, id_FDPE, id_FDRE_1,
++                                                                   id_FDSE_1, id_FDCE_1, id_FDPE_1))
++                continue;
++            auto net_name = [&](IdString port) {
++                NetInfo *n = ff->getPort(port);
++                return n ? n->name.str(ctx) : std::string("-");
++            };
++            std::string sr = net_name(id_R) + "|" + net_name(id_S) + "|" + net_name(id_CLR) + "|" + net_name(id_PRE);
++            return ff->type.str(ctx) + "|" + net_name(id_C) + "|" + net_name(id_CE) + "|" + sr + "|" +
++                   std::to_string(int_or_default(ff->params, id_IS_C_INVERTED, 0));
++        }
++        return std::string();
++    };
++    std::vector<Cand> cands;
++    dict<IdString, int> cand_of;
++
++    for (auto &cell : ctx->cells) {
++        CellInfo *ci = cell.second.get();
++        if (ci->type != id_SLICE_LUTX)
++            continue;
++        std::string orig = str_or_default(ci->attrs, id_X_ORIG_TYPE, "");
++        const bool plain_lut = orig.size() == 4 && orig.compare(0, 3, "LUT") == 0 && orig[3] >= '1' && orig[3] <= '6';
++        if (!plain_lut)
++            continue;
++        if (bool_or_default(ci->attrs, id_X_LUT_AS_SRL) || bool_or_default(ci->attrs, id_X_LUT_AS_DRAM))
++            continue;
++        if (ci->getPort(id_CLK) != nullptr)
++            continue;
++        const bool constrained = ci->cluster != ClusterId() || !ci->constr_children.empty() || ci->constr_abs_z ||
++                                 ci->attrs.count(id_BEL) || ci->bel != BelId() || uarch->user_bels.count(ci->name);
++        if (constrained)
++            continue;
++        NetInfo *o = ci->getPort(id_O6);
++        if (o == nullptr || ci->getPort(id_O5) != nullptr)
++            continue;
++        bool odd_user = false;
++        int ff_users = 0;
++        for (auto &usr : o->users) {
++            if (usr.cell == nullptr)
++                continue;
++            if (usr.cell->type == id_CARRY4 || usr.cell->type.in(id_MUXF7, id_MUXF8, id_F7MUX, id_F8MUX))
++                odd_user = true;
++            if (usr.cell->type == id_SLICE_FFX && usr.port == id_D)
++                ff_users++;
++        }
++        if (odd_user)
++            continue;
++        std::vector<NetInfo *> ins;
++        int pins = 0;
++        for (auto p : in_ports) {
++            NetInfo *n = ci->getPort(p);
++            if (n == nullptr)
++                continue;
++            ++pins;
++            if (std::find(ins.begin(), ins.end(), n) == ins.end())
++                ins.push_back(n);
++        }
++        // The site check counts connected PINS, not nets: a LUT with six connected pins (even if two carry the same
++        // net) uses the whole LUT, and a 5LUT may not have A6 connected at all. Such a pair is illegal everywhere and
++        // the legaliser gives up ("Unable to find legal placement").
++        if (pins > 5 || ci->getPort(id_A6) != nullptr)
++            continue;
++        cand_of[ci->name] = int(cands.size());
++        cands.push_back(Cand{ci, ins, o->users.entries() == 1 && ff_users == 1, ff_ctrl_key(o)});
++    }
++
++    // net -> candidate LUTs reading it (high fanout nets carry no locality: skip them as a pairing key)
++    dict<IdString, std::vector<int>> readers;
++    for (int i = 0; i < int(cands.size()); i++)
++        for (auto n : cands[i].ins) {
++            if (n == vcc || n == gnd || n->users.entries() > 64)
++                continue;
++            readers[n->name].push_back(i);
++        }
++
++    std::vector<bool> used(cands.size(), false);
++    auto union_size = [&](const Cand &a, const Cand &b, int &shared) {
++        shared = 0;
++        for (auto n : b.ins)
++            if (std::find(a.ins.begin(), a.ins.end(), n) != a.ins.end())
++                shared++;
++        return int(a.ins.size() + b.ins.size()) - shared;
++    };
++
++    // Phase 1: free 5LUTs of carry positions (UG474: the S LUT on the 6LUT, DI through the bypass or absent, so the
++    // 5LUT is unused). The partner always needs the position's [A-D]MUX -- its O5 leaves the position or its 5FF's Q
++    // does -- so only positions whose carry O/CO make no claim on it qualify.
++    int n_carry = 0;
++    {
++        dict<IdString, int> cand_idx;
++        for (int i = 0; i < int(cands.size()); i++)
++            cand_idx[cands[i].ci->name] = i;
++        auto is_ff_type = [&](const CellInfo *c) {
++            return c != nullptr && c->type.in(id_FDRE, id_FDSE, id_FDCE, id_FDPE, id_FDRE_1, id_FDSE_1, id_FDCE_1,
++                                              id_FDPE_1);
++        };
++        for (auto &cell : ctx->cells) {
++            CellInfo *c4 = cell.second.get();
++            if (c4->type != id_CARRY4 || c4->cluster == ClusterId())
++                continue;
++            CellInfo *root = ctx->cells.at(c4->cluster).get();
++            // the cells of this CARRY4's slice inside the chain cluster
++            CellInfo *at6[4] = {nullptr, nullptr, nullptr, nullptr}, *at5[4] = {nullptr, nullptr, nullptr, nullptr};
++            std::vector<CellInfo *> members(root->constr_children.begin(), root->constr_children.end());
++            members.push_back(root);
++            for (CellInfo *m : members) {
++                if (m->type != id_SLICE_LUTX || !m->constr_abs_z || m->constr_y != c4->constr_y ||
++                    m->constr_x != c4->constr_x)
++                    continue;
++                int z = m->constr_z >> 4, b = m->constr_z & 0xF;
++                if (z < 0 || z > 3)
++                    continue;
++                if (b == BEL_6LUT)
++                    at6[z] = m;
++                else if (b == BEL_5LUT)
++                    at5[z] = m;
++            }
++            for (int z = 0; z < 4; z++) {
++                CellInfo *sl = at6[z];
++                if (sl == nullptr || at5[z] != nullptr)
++                    continue;
++                if (sl->getPort(id_A6) != nullptr)
++                    continue;
++                NetInfo *di = c4->getPort(ctx->idf("DI%d", z));
++                // with DI present and not through the bypass (position A) the 5LUT holds its feed; z == 0 only if no DI
++                if (z == 0 && di != nullptr)
++                    continue;
++                // carry claims on the [A-D]MUX at this position
++                bool claim = false;
++                NetInfo *o = c4->getPort(ctx->idf("O%d", z));
++                if (o != nullptr && o->users.entries() > 0) {
++                    const bool single_ff = o->users.entries() == 1 && is_ff_type((*o->users.begin()).cell) &&
++                                           (*o->users.begin()).port == id_D;
++                    if (!single_ff)
++                        claim = true;
++                }
++                NetInfo *co = c4->getPort(ctx->idf("CO%d", z));
++                if (co != nullptr)
++                    for (auto &usr : co->users)
++                        if (!(usr.cell != nullptr && usr.cell->type == id_CARRY4 && usr.port == id_CIN))
++                            claim = true;
++                if (claim)
++                    continue;
++                // the S LUT's nets and pins
++                std::vector<NetInfo *> s_ins;
++                int s_pins = 0;
++                for (auto pt : in_ports) {
++                    NetInfo *n = sl->getPort(pt);
++                    if (n == nullptr)
++                        continue;
++                    ++s_pins;
++                    if (std::find(s_ins.begin(), s_ins.end(), n) == s_ins.end())
++                        s_ins.push_back(n);
++                }
++                if (s_pins > 5)
++                    continue;
++                Cand sc{sl, s_ins, false, std::string()};
++                int best = -1, best_shared = -1, best_union = 99;
++                for (auto n : s_ins) {
++                    auto it = readers.find(n->name);
++                    if (it == readers.end())
++                        continue;
++                    for (int ib : it->second) {
++                        if (used[ib] || cands[ib].ci == sl || cands[ib].ci->region != sl->region)
++                            continue;
++                        int shared;
++                        int u = union_size(sc, cands[ib], shared);
++                        if (u > 5)
++                            continue;
++                        if (shared > best_shared || (shared == best_shared && u < best_union)) {
++                            best = ib;
++                            best_shared = shared;
++                            best_union = u;
++                        }
++                    }
++                }
++                if (best < 0)
++                    continue;
++                CellInfo *pc = cands[best].ci;
++                used[best] = true;
++                pc->cluster = root->name;
++                root->constr_children.push_back(pc);
++                pc->constr_x = c4->constr_x;
++                pc->constr_y = c4->constr_y;
++                pc->constr_abs_z = true;
++                pc->constr_z = (z << 4) | BEL_5LUT;
++                at5[z] = pc;
++                ++n_carry;
++            }
++        }
++    }
++
++    // Phase 1b: free 5LUTs under MUXF7/MUXF8 trees (UG474: F7AMUX leaves on AMUX, F7BMUX on CMUX, F8MUX on BMUX).
++    // The data LUTs sit on the 6LUTs of the slice; a partner on the 5LUT of a data LUT needs that position's
++    // [A-D]MUX for its O5 or 5FF, so only positions whose MUX the tree leaves alone qualify: for a lone F7 the I0
++    // position (B/D; the I1 position's MUX carries the F7 out when it leaves), for an F8 every position but B.
++    int n_muxf = 0;
++    {
++        for (auto &cell : ctx->cells) {
++            CellInfo *root = cell.second.get();
++            if (!root->type.in(id_MUXF7, id_MUXF8) || root->cluster != root->name)
++                continue;
++            const int base_z = root->type == id_MUXF7 ? BEL_F7MUX : BEL_F8MUX;
++            for (CellInfo *dl : std::vector<CellInfo *>(root->constr_children.begin(), root->constr_children.end())) {
++                if (dl->type != id_SLICE_LUTX || dl->constr_abs_z)
++                    continue;
++                const int curr_z = dl->constr_z + base_z;
++                if ((curr_z & 0xF) != BEL_6LUT)
++                    continue;
++                const int pos = curr_z >> 4; // 0..3 relative to the tree
++                const bool mux_free = root->type == id_MUXF7 ? (pos == 1) : (pos != 1);
++                if (!mux_free)
++                    continue;
++                if (dl->getPort(id_A6) != nullptr)
++                    continue;
++                // already a 5LUT child at this position?
++                bool taken = false;
++                for (auto ch : root->constr_children)
++                    if (ch->constr_z == dl->constr_z + (BEL_5LUT - BEL_6LUT) && !ch->constr_abs_z)
++                        taken = true;
++                if (taken)
++                    continue;
++                std::vector<NetInfo *> d_ins;
++                int d_pins = 0;
++                for (auto pt : in_ports) {
++                    NetInfo *n = dl->getPort(pt);
++                    if (n == nullptr)
++                        continue;
++                    ++d_pins;
++                    if (std::find(d_ins.begin(), d_ins.end(), n) == d_ins.end())
++                        d_ins.push_back(n);
++                }
++                if (d_pins > 5)
++                    continue;
++                Cand dc{dl, d_ins, false, std::string()};
++                int best = -1, best_shared = -1, best_union = 99;
++                for (auto n : d_ins) {
++                    auto it = readers.find(n->name);
++                    if (it == readers.end())
++                        continue;
++                    for (int ib : it->second) {
++                        if (used[ib] || cands[ib].ci == dl || cands[ib].ci->region != dl->region)
++                            continue;
++                        int shared;
++                        int u = union_size(dc, cands[ib], shared);
++                        if (u > 5)
++                            continue;
++                        if (shared > best_shared || (shared == best_shared && u < best_union)) {
++                            best = ib;
++                            best_shared = shared;
++                            best_union = u;
++                        }
++                    }
++                }
++                if (best < 0)
++                    continue;
++                CellInfo *pc = cands[best].ci;
++                used[best] = true;
++                pc->cluster = root->name;
++                root->constr_children.push_back(pc);
++                pc->constr_x = dl->constr_x;
++                pc->constr_y = dl->constr_y;
++                pc->constr_abs_z = false;
++                pc->constr_z = dl->constr_z + (BEL_5LUT - BEL_6LUT);
++                ++n_muxf;
++            }
++        }
++    }
++
++    std::vector<int> order(cands.size());
++    for (int i = 0; i < int(order.size()); i++)
++        order[i] = i;
++    // biggest LUTs first: they have the fewest possible partners
++    std::stable_sort(order.begin(), order.end(),
++                     [&](int a, int b) { return cands[a].ins.size() > cands[b].ins.size(); });
++
++    int n_shared = 0, n_unrelated = 0;
++    auto make_pair = [&](int ia, int ib) {
++        used[ia] = used[ib] = true;
++        Cand &a = cands[ia], &b = cands[ib];
++        // 5LUT half: the smaller one, and preferably the one whose only user is its flip-flop (the 5FF reads O5
++        // inside the position, so it needs no [A-D]MUX exit)
++        bool b_is_5 = b.ins.size() < a.ins.size() || (b.ins.size() == a.ins.size() && b.out_to_ff_only && !a.out_to_ff_only);
++        CellInfo *l6 = b_is_5 ? a.ci : b.ci;
++        CellInfo *l5 = b_is_5 ? b.ci : a.ci;
++        l6->cluster = l6->name;
++        l5->cluster = l6->name;
++        l6->attrs[ctx->id("X_LUT_PAIR")] = Property(1);
++        l6->constr_children.push_back(l5);
++        l5->constr_x = 0;
++        l5->constr_y = 0;
++        l5->constr_abs_z = false;
++        l5->constr_z = BEL_5LUT - BEL_6LUT;
++        // the output keeps its O6 name until fixup_placement() renames it, like the carry DI feed-throughs
++    };
++
++    for (int ia : order) {
++        if (used[ia])
++            continue;
++        const Cand &a = cands[ia];
++        int best = -1, best_shared = 0, best_union = 99;
++        for (auto n : a.ins) {
++            auto it = readers.find(n->name);
++            if (it == readers.end())
++                continue;
++            for (int ib : it->second) {
++                if (ib == ia || used[ib])
++                    continue;
++                const Cand &b = cands[ib];
++                if (b.ci->region != a.ci->region)
++                    continue;
++                if (!a.ff_ctrl.empty() && !b.ff_ctrl.empty() && a.ff_ctrl != b.ff_ctrl)
++                    continue;
++                int shared;
++                int u = union_size(a, b, shared);
++                if (u > 5)
++                    continue;
++                if (shared > best_shared || (shared == best_shared && u < best_union)) {
++                    best = ib;
++                    best_shared = shared;
++                    best_union = u;
++                }
++            }
++        }
++        if (best >= 0) {
++            make_pair(ia, best);
++            n_shared++;
++        }
++    }
++
++    if (level >= 2) {
++        // unrelated leftovers: bucket by input count and match k with 5-k (or less)
++        std::vector<int> by_size[6];
++        for (int i = 0; i < int(cands.size()); i++)
++            if (!used[i])
++                by_size[cands[i].ins.size()].push_back(i);
++        for (int k = 5; k >= 1; k--) {
++            for (int ia : by_size[k]) {
++                if (used[ia])
++                    continue;
++                for (int m = 5 - k; m >= 0 && !used[ia]; m--) {
++                    for (int ib : by_size[m]) {
++                        if (used[ib] || ib == ia || cands[ib].ci->region != cands[ia].ci->region)
++                            continue;
++                        if (!cands[ia].ff_ctrl.empty() && !cands[ib].ff_ctrl.empty() &&
++                            cands[ia].ff_ctrl != cands[ib].ff_ctrl)
++                            continue;
++                        int shared;
++                        if (union_size(cands[ia], cands[ib], shared) > 5)
++                            continue;
++                        make_pair(ia, ib);
++                        n_unrelated++;
++                        break;
++                    }
++                }
++            }
++        }
++    }
++    int n_lut_cells = 0;
++    for (auto &cell : ctx->cells)
++        if (cell.second->type == id_SLICE_LUTX)
++            n_lut_cells++;
++    log_info("    LUT combining (level %d): %d candidate LUTs, %d into free carry 5LUTs, %d into MUXF tree 5LUTs, %d pairs "
++             "sharing inputs, %d unrelated pairs -> %d LUT positions saved\n",
++             level, int(cands.size()), n_carry, n_muxf, n_shared, n_unrelated, n_carry + n_muxf + n_shared + n_unrelated);
++    log_info("    LUT cells %d, of them pre-paired onto 5LUT bels %d: at least %d of the 6LUT positions are needed (the "
++             "SLICE_LUTX utilisation line counts cells, not positions)\n",
++             n_lut_cells, n_carry + n_muxf + n_shared + n_unrelated, n_lut_cells - n_carry - n_muxf - n_shared - n_unrelated);
++}
++
+ void XilinxPacker::pack_ffs()
+ {
+     log_info("Packing flipflops..\n");
+@@ -493,11 +909,31 @@ void XilinxPacker::pack_lutffs()
+         if (d->driver.cell->type == id_SLICE_LUTX && d->driver.port == id_O6) {
+             CellInfo *lut = d->driver.cell;
+             if (lut->cluster != ClusterId() || !lut->constr_children.empty()) {
+-                if (d->users.entries() != 1)
++                // A LUT pair from pair_small_luts(): the flip-flop reads O6 (or O5 via the 5FF mux) inside the
++                // position whatever else the output drives -- O6 has its own site pin, and the OUTMUX budget of
++                // an O5 with outside users is checked by the site validity check. Other clusters (carry, MUXF
++                // trees) keep the single-user rule.
++                // Only the 6LUT half: the 5FF's Q (A5Q) and an O5 that leaves the position both need the one
++                // [A-D]MUX output (UG474), so a 5LUT half with other readers cannot also keep its FF in the 5FF --
++                // that cluster would be illegal everywhere.
++                CellInfo *cl_base = ctx->cells.at(lut->cluster).get();
++                const bool is_pair_6lut_half = cl_base->attrs.count(ctx->id("X_LUT_PAIR")) != 0 && lut == cl_base;
++                if (d->users.entries() != 1 && !is_pair_6lut_half)
+                     continue; // fanout might not be packable
+                 if (!can_add_ff_to_cluster(lut, ci))
+                     continue;
+                 CellInfo *base = ctx->cells.at(lut->cluster).get();
++                // One FF bel per position: with fanout allowed, a LUT that drives several flip-flops (register
++                // copies) must take only the first, or every copy is constrained onto the same bel and the cluster
++                // fits nowhere (the legaliser then retries it forever).
++                const int ff_z = lut->constr_z + (BEL_FF - BEL_6LUT);
++                bool ff_bel_taken = false;
++                for (auto child : base->constr_children)
++                    if (child->constr_x == lut->constr_x && child->constr_y == lut->constr_y &&
++                        child->constr_abs_z == lut->constr_abs_z && child->constr_z == ff_z)
++                        ff_bel_taken = true;
++                if (ff_bel_taken)
++                    continue;
+                 base->constr_children.push_back(ci);
+                 ci->cluster = lut->cluster;
+                 ci->constr_x = lut->constr_x;
+@@ -637,6 +1073,154 @@ void XilinxPacker::constrain_muxf_tree(CellInfo *curr, CellInfo *base, int zoffs
+     }
+ }
+ 
++// UG474: F7AMUX/F7BMUX combine the O6 of LUTs A+B / C+D, F8MUX combines the two F7s, select through the bypass
++// input. abc maps every wide function into LUTs, so a 2:1 mux of two LUT outputs costs a third LUT (a LUT3) that the
++// slice provides for free. Turn such LUT3s into MUXF7 (data from two LUTs) and then MUXF7 pairs into MUXF8; pack_muxfs()
++// then clusters the tree onto the A/B (C/D) LUTs of one slice. A data LUT may keep other readers: O6 still leaves
++// through its own pin. Skipped: data LUTs already claimed by another mux (pack_muxfs would add a feed-through, no
++// gain), LUTs touching a CARRY4 (pack_carries wants them), constrained cells.
++void XilinxPacker::convert_lut_muxes()
++{
++    if (ctx->args.options.count("lutmux") && ctx->args.options.at("lutmux").as<std::string>() == "0")
++        return;
++    auto touches_carry = [&](CellInfo *c) {
++        NetInfo *o = c->getPort(id_O);
++        if (o != nullptr)
++            for (auto &u : o->users)
++                if (u.cell != nullptr && (u.cell->type == id_CARRY4 || u.cell->type.in(id_MUXCY, id_XORCY)))
++                    return true;
++        return false;
++    };
++    auto plain_lut = [&](const CellInfo *c) {
++        return c != nullptr && c->type.in(id_LUT1, id_LUT2, id_LUT3, id_LUT4, id_LUT5, id_LUT6) && !is_constrained(c) &&
++               c->attrs.count(id_BEL) == 0 && !uarch->user_bels.count(c->name);
++    };
++    pool<IdString> claimed;
++    int n7 = 0, n8 = 0, n_inv = 0;
++    // a LUT3 whose function is s ? x : y over its three pins: returns true with the pin names
++    auto mux_shape = [&](CellInfo *c, IdString &sel, IdString &in1, IdString &in0, bool &inv1, bool &inv0) {
++        if (c->type != id_LUT3)
++            return false;
++        Property init = get_or_default(c->params, id_INIT, Property());
++        if (init.str.size() < 8)
++            return false;
++        int v = 0;
++        for (int k = 0; k < 8; k++)
++            if (init.str.at(k) == Property::S1)
++                v |= (1 << k);
++            else if (init.str.at(k) != Property::S0)
++                return false;
++        const IdString pins[3] = {id_I0, id_I1, id_I2};
++        for (int si = 0; si < 3; si++) {
++            int a = (si + 1) % 3, b = (si + 2) % 3;
++            for (int variant = 0; variant < 8; variant++) {
++                // f = s ? (pin[hi] ^ i1) : (pin[lo] ^ i0); plain muxes are tried first
++                const int swap = variant & 1, i1 = (variant >> 1) & 1, i0 = (variant >> 2) & 1;
++                int hi = swap ? b : a, lo = swap ? a : b;
++                bool ok = true;
++                for (int x = 0; x < 8 && ok; x++) {
++                    int sv = (x >> si) & 1;
++                    int want = sv ? (((x >> hi) & 1) ^ i1) : (((x >> lo) & 1) ^ i0);
++                    if (((v >> x) & 1) != want)
++                        ok = false;
++                }
++                if (ok) {
++                    sel = pins[si];
++                    in1 = pins[hi];
++                    in0 = pins[lo];
++                    inv1 = i1;
++                    inv0 = i0;
++                    return true;
++                }
++            }
++        }
++        return false;
++    };
++    for (int pass = 0; pass < 2; pass++) {
++        // pass 0: LUT3 mux of two LUTs -> MUXF7; pass 1: LUT3 mux of two MUXF7 -> MUXF8
++        std::vector<CellInfo *> todo;
++        for (auto &cell : ctx->cells)
++            if (cell.second->type == id_LUT3)
++                todo.push_back(cell.second.get());
++        for (CellInfo *c : todo) {
++            if (packed_cells.count(c->name) || claimed.count(c->name) || is_constrained(c) || c->attrs.count(id_BEL) ||
++                uarch->user_bels.count(c->name) || touches_carry(c))
++                continue;
++            IdString sel, in1, in0;
++            bool inv1 = false, inv0 = false;
++            if (!mux_shape(c, sel, in1, in0, inv1, inv0))
++                continue;
++            NetInfo *ns = c->getPort(sel), *n1 = c->getPort(in1), *n0 = c->getPort(in0), *no = c->getPort(id_O);
++            if (!ns || !n1 || !n0 || !no || n1 == n0 || ns == n1 || ns == n0)
++                continue;
++            CellInfo *d1 = n1->driver.cell, *d0 = n0->driver.cell;
++            if (d1 == nullptr || d0 == nullptr || d1 == d0)
++                continue;
++            if (pass == 0) {
++                if (!plain_lut(d1) || !plain_lut(d0) || touches_carry(d1) || touches_carry(d0))
++                    continue;
++                if (claimed.count(d1->name) || claimed.count(d0->name))
++                    continue;
++                // An inverted data input is folded into its LUT's INIT -- only when the mux is that LUT's only reader.
++                auto sole_reader = [&](CellInfo *d) {
++                    NetInfo *o = d->getPort(id_O);
++                    return o != nullptr && o->users.entries() == 1;
++                };
++                if ((inv1 && !sole_reader(d1)) || (inv0 && !sole_reader(d0)))
++                    continue;
++                auto invert_lut = [&](CellInfo *d) {
++                    Property &init = d->params[id_INIT];
++                    int bits = 1 << (d->type.str(ctx).back() - '0');
++                    Property ni = init.extract(0, bits);
++                    for (auto &bt : ni.str)
++                        bt = (bt == Property::S1) ? Property::S0 : Property::S1;
++                    ni.update_intval();
++                    init = ni;
++                };
++                if (inv1) {
++                    invert_lut(d1);
++                    ++n_inv;
++                }
++                if (inv0) {
++                    invert_lut(d0);
++                    ++n_inv;
++                }
++            } else {
++                if (inv1 || inv0)
++                    continue;
++                if (d1->type != id_MUXF7 || d0->type != id_MUXF7 || is_constrained(d1) || is_constrained(d0))
++                    continue;
++                if (claimed.count(d1->name) || claimed.count(d0->name))
++                    continue;
++                // an F7 feeding an F8 has no exit of its own: only single-reader F7s
++                NetInfo *o1 = d1->getPort(id_O), *o0 = d0->getPort(id_O);
++                if (o1 == nullptr || o0 == nullptr || o1->users.entries() != 1 || o0->users.entries() != 1)
++                    continue;
++            }
++            IdString mt = pass == 0 ? id_MUXF7 : id_MUXF8;
++            CellInfo *mx = create_cell(mt, ctx->idf("%s$%s", c->name.c_str(ctx), pass == 0 ? "F7" : "F8"));
++            c->disconnectPort(sel);
++            c->disconnectPort(in1);
++            c->disconnectPort(in0);
++            c->disconnectPort(id_O);
++            mx->connectPort(id_S, ns);
++            mx->connectPort(id_I1, n1);
++            mx->connectPort(id_I0, n0);
++            mx->connectPort(id_O, no);
++            mx->region = c->region;
++            packed_cells.insert(c->name);
++            claimed.insert(d1->name);
++            claimed.insert(d0->name);
++            if (pass == 0)
++                ++n7;
++            else
++                ++n8;
++        }
++        flush_cells();
++    }
++    log_info("    LUT muxes to slice muxes: %d LUT3 -> MUXF7, %d LUT3 -> MUXF8, %d inverted data inputs folded into their LUT\n", n7, n8, n_inv);
++}
++
+ void XilinxPacker::pack_muxfs()
+ {
+     log_info("Packing MUX[789]s..\n");
+@@ -1167,9 +1751,124 @@ static bool bram_regclkb_without_net(const Context *ctx, const CellInfo *ci)
+     return sdp_by_mode || sdp_by_width;
+ }
+ 
++// UG473: each block RAM port has an optional output register (DOA_REG / DOB_REG) with its own clock enable
++// (REGCE) and synchronous reset (RSTREG, value SRVAL). A flip-flop rank that only takes a port's read data moves into
++// it: the flip-flops go, and the BRAM clock-to-out drops from the latch path to the register path. Conditions here:
++// TDP mode (prjxray solves the register clock only for ports up to 36 bits: it follows the port's data clock), every
++// read DO/DOP bit feeds exactly one plain FDRE (INIT 0), all on the port's own clock net without inversion, with one
++// CE and one R, SRVAL of the port zero. -o bram_outreg=0 turns it off.
++void XC7Packer::absorb_bram_output_registers()
++{
++    if (ctx->args.options.count("bram_outreg") && ctx->args.options.at("bram_outreg").as<std::string>() == "0")
++        return;
++    NetInfo *gnd = ctx->nets.at(ctx->id("$PACKER_GND_NET")).get();
++    NetInfo *vcc = ctx->nets.at(ctx->id("$PACKER_VCC_NET")).get();
++    auto prop_zero = [&](const CellInfo *ci, IdString k) {
++        auto it = ci->params.find(k);
++        if (it == ci->params.end())
++            return true;
++        for (auto b : it->second.str)
++            if (b == Property::S1)
++                return false;
++        return true;
++    };
++    int n_ports = 0, ffs_gone = 0;
++    for (auto &cell : ctx->cells) {
++        CellInfo *ci = cell.second.get();
++        if (!ci->type.in(id_RAMB18E1, id_RAMB36E1))
++            continue;
++        const bool is36 = ci->type == id_RAMB36E1;
++        if (str_or_default(ci->params, ctx->id("RAM_MODE"), "TDP") != "TDP" ||
++            int_or_default(ci->params, id_WRITE_WIDTH_B, 0) == (is36 ? 72 : 36) ||
++            int_or_default(ci->params, ctx->id("READ_WIDTH_A"), 0) == (is36 ? 72 : 36))
++            continue;
++        struct Port
++        {
++            const char *reg, *srval, *prio, *clk, *clkinv, *regclk, *regce, *rstreg, *dout, *doutp;
++        };
++        const Port ports[2] = {{"DOA_REG", "SRVAL_A", "RSTREG_PRIORITY_A", "CLKARDCLK", "IS_CLKARDCLK_INVERTED",
++                                "REGCLKARDRCLK", "REGCEAREGCE", "RSTREGARSTREG", "DOADO", "DOPADOP"},
++                               {"DOB_REG", "SRVAL_B", "RSTREG_PRIORITY_B", "CLKBWRCLK", "IS_CLKBWRCLK_INVERTED",
++                                "REGCLKB", "REGCEB", "RSTREGB", "DOBDO", "DOPBDOP"}};
++        for (auto &pt : ports) {
++            if (bool_or_default(ci->params, ctx->id(pt.reg), false))
++                continue;
++            if (!prop_zero(ci, ctx->id(pt.srval)) || bool_or_default(ci->params, ctx->id(pt.clkinv), false))
++                continue;
++            NetInfo *clk = ci->getPort(ctx->id(pt.clk));
++            if (clk == nullptr)
++                continue;
++            NetInfo *ce = nullptr, *r = nullptr;
++            bool first = true, ok = true;
++            std::vector<std::pair<IdString, CellInfo *>> ffs;
++            for (auto bus : {pt.dout, pt.doutp}) {
++                for (int i = 0; i < 32 && ok; i++) {
++                    IdString pin = ctx->idf("%s[%d]", bus, i);
++                    NetInfo *n = ci->getPort(pin);
++                    if (n == nullptr || n->users.entries() == 0)
++                        continue;
++                    const PortRef &u = *n->users.begin();
++                    CellInfo *ff = u.cell;
++                    if (n->users.entries() != 1 || u.port != id_D || ff == nullptr || ff->type != id_FDRE ||
++                        int_or_default(ff->params, id_IS_C_INVERTED, 0) || int_or_default(ff->params, id_IS_D_INVERTED, 0) ||
++                        int_or_default(ff->params, id_IS_R_INVERTED, 0) || !prop_zero(ff, id_INIT) ||
++                        ff->getPort(id_C) != clk) {
++                        ok = false;
++                        break;
++                    }
++                    NetInfo *fce = ff->getPort(id_CE), *fr = ff->getPort(id_R);
++                    if (fce == nullptr)
++                        fce = vcc;
++                    if (fr == nullptr)
++                        fr = gnd;
++                    if (first) {
++                        ce = fce;
++                        r = fr;
++                        first = false;
++                    } else if (fce != ce || fr != r) {
++                        ok = false;
++                        break;
++                    }
++                    ffs.emplace_back(pin, ff);
++                }
++            }
++            if (!ok || ffs.empty())
++                continue;
++            for (auto &f : ffs) {
++                NetInfo *q = f.second->getPort(id_Q);
++                ci->disconnectPort(f.first);
++                std::vector<IdString> pts;
++                for (auto &p2 : f.second->ports)
++                    pts.push_back(p2.first);
++                for (auto p2 : pts)
++                    f.second->disconnectPort(p2);
++                if (q != nullptr)
++                    ci->connectPort(f.first, q);
++                packed_cells.insert(f.second->name);
++                ++ffs_gone;
++            }
++            for (auto pr : {std::make_pair(pt.regce, ce), std::make_pair(pt.rstreg, r), std::make_pair(pt.regclk, clk)}) {
++                IdString pid = ctx->id(pr.first);
++                if (!ci->ports.count(pid)) {
++                    ci->ports[pid].name = pid;
++                    ci->ports[pid].type = PORT_IN;
++                }
++                ci->disconnectPort(pid);
++                ci->connectPort(pid, pr.second);
++            }
++            ci->params[ctx->id(pt.reg)] = Property(1, 32);
++            ci->params[ctx->id(pt.prio)] = std::string("RSTREG");
++            ++n_ports;
++        }
++    }
++    flush_cells();
++    log_info("    BRAM output register absorption: %d ports, %d flip-flops removed\n", n_ports, ffs_gone);
++}
++
+ void XC7Packer::pack_bram()
+ {
+     log_info("Packing BRAM..\n");
++    absorb_bram_output_registers();
+ 
+     // Rules for normal TDP BRAM
+     dict<IdString, XFormRule> bram_rules;
+@@ -1753,6 +2452,7 @@ void XilinxImpl::pack()
+     packer.pack_clocking();
+     packer.pack_gt();
+     packer.generate_constraints();
++    packer.convert_lut_muxes();
+     packer.pack_muxfs();
+     packer.pack_carries();
+     packer.pack_srls();
+@@ -1762,6 +2462,13 @@ void XilinxImpl::pack()
+     auto lut6_2_pairs = packer.split_lut6_2();
+     packer.pack_luts();
+     packer.constrain_lut6_2_pairs(lut6_2_pairs);
++    // -o lutpair=N: 0 off, 1 pair LUTs that share inputs (default), 2 also unrelated small LUTs
++    {
++        int lutpair = 1;
++        if (args.options.count("lutpair"))
++            lutpair = std::stoi(args.options.at("lutpair").as<std::string>());
++        packer.pair_small_luts(lutpair);
++    }
+     packer.pack_dram();
+     packer.pack_bram();
+     packer.pack_dsps();
+diff --git a/himbaechel/uarch/xilinx/pack.h b/himbaechel/uarch/xilinx/pack.h
+index 12369384..95c281ae 100644
+--- a/himbaechel/uarch/xilinx/pack.h
++++ b/himbaechel/uarch/xilinx/pack.h
+@@ -121,6 +121,8 @@ struct XilinxPacker
+     void pack_luts();
+     std::vector<std::pair<IdString, IdString>> split_lut6_2();
+     void constrain_lut6_2_pairs(const std::vector<std::pair<IdString, IdString>> &pairs);
++    void pair_small_luts(int level);
++    void convert_lut_muxes();
+     void pack_ffs();
+     bool can_add_ff_to_cluster(const CellInfo *lut, const CellInfo *ff);
+     void pack_lutffs();
+@@ -241,6 +243,8 @@ struct XC7Packer : public XilinxPacker
+ 
+     // DSP
+     void pack_dsps();
++    void absorb_dsp_registers();
++    void absorb_bram_output_registers();
+ 
+   private:
+     unsigned walk_dsp(CellInfo *root, CellInfo *ci, int constr_z);
+diff --git a/himbaechel/uarch/xilinx/pack_carry.cc b/himbaechel/uarch/xilinx/pack_carry.cc
+index e116b5d3..e585dd4f 100644
+--- a/himbaechel/uarch/xilinx/pack_carry.cc
++++ b/himbaechel/uarch/xilinx/pack_carry.cc
+@@ -126,6 +126,9 @@ void XC7Packer::pack_carries()
+     // Create chains from root MUXCYs
+     pool<IdString> processed_muxcys;
+     std::vector<CarryGroup> groups;
++    int co_direct = 0;
++    const bool carry_co_out = !ctx->args.options.count("carry_co_out") ||
++                              ctx->args.options.at("carry_co_out").as<std::string>() != "0";
+     int muxcy_count = 0, xorcy_count = 0;
+     for (auto root : root_muxcys) {
+         CarryGroup group;
+@@ -178,6 +181,21 @@ void XC7Packer::pack_carries()
+                 dummy_muxcy->connectPort(id_S, xorcy->getPort(id_LI));
+                 group.muxcys.push_back(dummy_muxcy);
+                 group.xorcys.push_back(xorcy);
++            } else if (mux_ci->users.entries() > 0 && carry_co_out && [&]() {
++                           // the last bit's sum O must not need the [A-D]MUX too (unused, or one flip-flop D)
++                           CellInfo *last_xor = group.xorcys.back();
++                           NetInfo *lo = last_xor ? last_xor->getPort(id_O) : nullptr;
++                           // Only an unused sum O: an O feeding a flip-flop is "local" only if that
++                           // flip-flop sits at the same position, which nothing constrains -- the
++                           // legaliser then finds the O and the CO both claiming the [A-D]MUX at
++                           // every candidate site (xilinx_place.cc OUTMUX rule) and the chain is
++                           // unplaceable.
++                           return lo == nullptr || lo->users.entries() == 0;
++                       }()) {
++                // UG474: a carry bit's CO can leave the slice directly through the position's [A-D]MUX ("CY").
++                // Keep the last MUXCY's O as the CARRY4's CO output (done in the packing loop below) instead of
++                // spending an extra chain bit and a constant-zero S LUT on routing it out through the XOR.
++                ++co_direct;
+             } else if (mux_ci->users.entries() > 0) {
+                 // Users other than a MUXCY
+                 // Feed out with a zero-driving LUT and a XORCY
+@@ -207,6 +225,8 @@ void XC7Packer::pack_carries()
+     }
+     flush_cells();
+ 
++    if (co_direct > 0)
++        log_info("   %d chain carry-outs leave through CO ([A-D]MUX) instead of an extra XOR bit\n", co_direct);
+     log_info("   Grouped %d MUXCYs and %d XORCYs into %d chains.\n", muxcy_count, xorcy_count, int(root_muxcys.size()));
+ 
+     // N.B. LUT6 is not a valid type here, as CARRY requires dual outputs
+@@ -215,7 +235,82 @@ void XC7Packer::pack_carries()
+     pool<IdString> folded_nets;
+     int moved = 0, duplicated = 0;
+ 
++    int dead_bits = 0, dead_carry4s = 0;
++    int di_bypassed = 0;
++    // Off by default: legal and it frees LUTs, but it takes the X input of every B..D carry position, and HeAP's
++    // legaliser then spends ages on bels that are free but invalid for X-fed flip-flops (runs 14/16, 2026-12-17).
++    const bool carry_di_bypass = ctx->args.options.count("carry_di_bypass") &&
++                                 ctx->args.options.at("carry_di_bypass").as<std::string>() == "1";
++    pool<IdString> dropped_nets;
+     for (auto &grp : groups) {
++        // Dead carry bits (UG474: S/DI only matter for O/CO that something reads). A bit is dead when its sum output
++        // O and its carry out CO have no reader outside the chain itself, and every higher bit is dead too (CO feeds
++        // the next bit). yosys pads $alu chains to whole CARRY4s and the top bits of many chains (counters that never
++        // read their MSB carry, comparators that read only O) feed nobody: their S/DI feed-through LUTs, one 6LUT
++        // position each, compute a value no one reads. Whole dead CARRY4s at the top are dropped; dead bits inside the
++        // last kept one keep the CARRY4 but get no S/DI, so the 6LUT/5LUT of that position is free for other logic
++        // (whatever it drives into S is ignored).
++        {
++            const int n = int(grp.muxcys.size());
++            std::vector<bool> dead(n, false);
++            for (int i = n - 1; i >= 0; i--) {
++                CellInfo *mx = grp.muxcys.at(i), *xo = grp.xorcys.at(i);
++                NetInfo *o = xo ? xo->getPort(id_O) : nullptr;
++                const bool o_read = o != nullptr && o->users.entries() > 0;
++                NetInfo *co = mx->getPort(id_O);
++                bool co_read_outside = false;
++                if (co != nullptr)
++                    for (auto &usr : co->users) {
++                        const bool next_bit = (i + 1 < n) && (usr.cell == grp.muxcys.at(i + 1) ||
++                                                              usr.cell == grp.xorcys.at(i + 1));
++                        if (!next_bit)
++                            co_read_outside = true;
++                    }
++                const bool higher_dead = (i == n - 1) || dead.at(i + 1);
++                dead.at(i) = !o_read && !co_read_outside && higher_dead;
++            }
++            int keep = n;
++            while (keep > 0 && dead.at(keep - 1))
++                --keep;
++            // keep whole CARRY4s: round the cut up to a multiple of four, but never cut bit 0 (keep the root)
++            int cut = ((keep + 3) / 4) * 4;
++            if (cut == 0)
++                cut = std::min(n, 4);
++            if (cut < n) {
++                for (int i = cut; i < n; i++) {
++                    for (CellInfo *dc : {grp.muxcys.at(i), grp.xorcys.at(i)}) {
++                        if (dc == nullptr)
++                            continue;
++                        std::vector<IdString> ports;
++                        std::vector<NetInfo *> nets;
++                        for (auto &pt : dc->ports) {
++                            ports.push_back(pt.first);
++                            if (pt.second.net != nullptr)
++                                nets.push_back(pt.second.net);
++                        }
++                        for (auto pt : ports)
++                            dc->disconnectPort(pt);
++                        packed_cells.insert(dc->name);
++                        // the chain-internal nets between dropped bits are left with neither driver nor reader
++                        for (NetInfo *dn : nets)
++                            if (dn->driver.cell == nullptr && dn->users.entries() == 0)
++                                dropped_nets.insert(dn->name);
++                    }
++                }
++                dead_carry4s += (n - cut + 3) / 4;
++                grp.muxcys.resize(cut);
++                grp.xorcys.resize(cut);
++            }
++            for (int i = 0; i < int(grp.muxcys.size()); i++) {
++                if (!dead.at(i))
++                    continue;
++                grp.muxcys.at(i)->disconnectPort(id_S);
++                grp.muxcys.at(i)->disconnectPort(id_DI);
++                if (grp.xorcys.at(i) != nullptr)
++                    grp.xorcys.at(i)->disconnectPort(id_LI);
++                ++dead_bits;
++            }
++        }
+         std::vector<CellInfo *> carry4s;
+         for (int i = 0; i < int(grp.muxcys.size()); i++) {
+             int z = i % 4;
+@@ -250,8 +345,12 @@ void XC7Packer::pack_carries()
+                     folded_nets.insert(muxcy_ci->name);
+                 muxcy->disconnectPort(id_CI);
+             }
++            const bool last_bit_feeds_out = carry_co_out && i == int(grp.muxcys.size()) - 1 &&
++                                            muxcy->getPort(id_O) != nullptr && muxcy->getPort(id_O)->users.entries() > 0;
+             if (z == 3) {
+                 muxcy->movePortTo(id_O, c4, ctx->id("CO[3]"));
++            } else if (last_bit_feeds_out) {
++                muxcy->movePortTo(id_O, c4, ctx->idf("CO[%d]", z));
+             } else {
+                 NetInfo *muxcy_o = muxcy->getPort(id_O);
+                 if (muxcy_o)
+@@ -362,17 +461,26 @@ void XC7Packer::pack_carries()
+                     ++duplicated;
+                 }
+             }
++            // UG474: DI comes from O5 or from the AX..DX bypass. A non-constant DI that is not absorbed as this
++            // position's 5LUT can enter through the bypass of positions B..D, so it needs no feed-through LUT and the
++            // 5LUT stays free (A's bypass AX is also CYINIT, so position A keeps the old scheme). Constants keep the
++            // 5LUT feed: GND has no cheap route into a bypass pin.
++            auto di_is_constant = [&](NetInfo *n) {
++                return n != nullptr && (n->name == ctx->id("$PACKER_GND_NET") || n->name == ctx->id("$PACKER_VCC_NET"));
++            };
++            const bool di_bypass_ok = carry_di_bypass && z != 0 && c4_di != nullptr && !di_is_constant(c4_di);
+             int lut_inp_count = int(unique_lut_inputs.size());
+             if (!s_lut)
+                 ++lut_inp_count; // for feedthrough
+-            if (!di_lut)
++            if (!di_lut && !di_bypass_ok)
+                 ++lut_inp_count; // for feedthrough
+             if (lut_inp_count > 5) {
+-                // Must use feedthrough for at least one LUT
++                // Must use feedthrough for at least one LUT (or the bypass for DI)
+                 di_lut = nullptr;
+-                if (s_inputs > 4)
++                if (s_inputs > (di_bypass_ok ? 5 : 4))
+                     s_lut = nullptr;
+             }
++            bool di_via_bypass = false;
+             // If LUTs are nullptr, that means we need a feedthrough lut
+             if (!s_lut && c4_s) {
+                 PortRef pr;
+@@ -381,7 +489,10 @@ void XC7Packer::pack_carries()
+                 auto s_feed = feed_through_lut(c4_s, {pr});
+                 s_lut = s_feed;
+             }
+-            if (!di_lut && c4_di) {
++            if (!di_lut && c4_di && di_bypass_ok) {
++                di_via_bypass = true; // DI stays connected to its net; the router enters through [B-D]X -> CY0 mux
++                ++di_bypassed;
++            } else if (!di_lut && c4_di) {
+                 PortRef pr;
+                 pr.cell = c4;
+                 pr.port = ctx->idf("DI[%d]", z);
+@@ -408,6 +519,10 @@ void XC7Packer::pack_carries()
+         }
+     }
+     flush_cells();
++    log_info("   CARRY4 DI through the bypass input (no feed-through LUT): %d\n", di_bypassed);
++    log_info("   Dead carry bits (no reader of O/CO at or above them): %d bits without S/DI feeds, %d whole CARRY4s "
++             "dropped.\n",
++             dead_bits, dead_carry4s);
+     if (moved > 0)
+         log_info("   Moved %d shared LUTs driving carry S inputs into the carry site.\n", moved);
+     if (duplicated > 0)
+@@ -415,6 +530,10 @@ void XC7Packer::pack_carries()
+ 
+     for (auto net : folded_nets)
+         ctx->nets.erase(net);
++    for (auto net : dropped_nets)
++        if (!folded_nets.count(net) && ctx->nets.count(net) && ctx->nets.at(net)->driver.cell == nullptr &&
++            ctx->nets.at(net)->users.entries() == 0)
++            ctx->nets.erase(net);
+ 
+     // XORCYs and MUXCYs not part of any chain (and therefore not packed into a CARRY4) must now be blasted
+     // to boring soft logic (LUT2 or LUT3 - these will become SLICE_LUTXs later in the flow.)
+diff --git a/himbaechel/uarch/xilinx/pack_dram.cc b/himbaechel/uarch/xilinx/pack_dram.cc
+index 539b14b7..15f41eaa 100644
+--- a/himbaechel/uarch/xilinx/pack_dram.cc
++++ b/himbaechel/uarch/xilinx/pack_dram.cc
+@@ -512,7 +512,125 @@ void XilinxPacker::pack_dram()
+             }
+         }
+     }
++    // UG474: the four LUTs of a SLICEM share one write port (write address = the D LUT's address, WE, WCLK); each
++    // LUT has its own read address. Two RAM32M/RAM64M macros with the same write port can therefore share a SLICEM
++    // when their READ ports fit in four positions: the donor's used ports (its D port reads at ADDRD = the shared
++    // write address) move into the free A/B/C slots of the other. -o lutram_merge=0 turns it off.
++    int dram_merged = 0;
++    if (!ctx->args.options.count("lutram_merge") || ctx->args.options.at("lutram_merge").as<std::string>() != "0") {
++        auto read = [&](NetInfo *n) { return n != nullptr && n->users.entries() > 0; };
++        dict<std::string, std::vector<CellInfo *>> groups;
++        for (auto &cell : ctx->cells) {
++            CellInfo *ci = cell.second.get();
++            if (!ci->type.in(id_RAM64M, id_RAM32M))
++                continue;
++            const bool is_64 = ci->type == id_RAM64M;
++            std::string key = ci->type.str(ctx);
++            for (int j = 0; j < (is_64 ? 6 : 5); j++) {
++                NetInfo *n = ci->getPort(ctx->idf("ADDRD[%d]", j));
++                key += "|" + (n ? n->name.str(ctx) : std::string("-"));
++            }
++            for (IdString p : {id_WE, id_WCLK}) {
++                NetInfo *n = ci->getPort(p);
++                key += "|" + (n ? n->name.str(ctx) : std::string("-"));
++            }
++            key += bool_or_default(ci->params, id_IS_WCLK_INVERTED) ? "|i" : "|n";
++            groups[key].push_back(ci);
++        }
++        for (auto &g : groups) {
++            auto &v = g.second;
++            if (v.size() < 2)
++                continue;
++            const bool is_64 = v.front()->type == id_RAM64M;
++            const int abits = is_64 ? 6 : 5, dbits = is_64 ? 1 : 2;
++            auto do_pin = [&](char pos, int j) {
++                return is_64 ? ctx->idf("DO%c", pos) : ctx->idf("DO%c[%d]", pos, j);
++            };
++            auto di_pin = [&](char pos, int j) {
++                return is_64 ? ctx->idf("DI%c", pos) : ctx->idf("DI%c[%d]", pos, j);
++            };
++            auto port_read = [&](CellInfo *ci, char pos) {
++                for (int j = 0; j < dbits; j++)
++                    if (read(ci->getPort(do_pin(pos, j))))
++                        return true;
++                return false;
++            };
++            std::vector<bool> gone(v.size(), false);
++            for (size_t xi = 0; xi < v.size(); xi++) {
++                if (gone[xi])
++                    continue;
++                CellInfo *x = v[xi];
++                for (size_t yi = 0; yi < v.size(); yi++) {
++                    if (yi == xi || gone[yi])
++                        continue;
++                    CellInfo *y = v[yi];
++                    std::vector<char> free_x, used_y;
++                    for (char pos : {'A', 'B', 'C'})
++                        if (!port_read(x, pos))
++                            free_x.push_back(pos);
++                    for (char pos : {'A', 'B', 'C', 'D'})
++                        if (port_read(y, pos))
++                            used_y.push_back(pos);
++                    if (used_y.empty() || used_y.size() > free_x.size())
++                        continue;
++                    for (size_t k = 0; k < used_y.size(); k++) {
++                        char from = used_y[k], to = free_x[k];
++                        for (int j = 0; j < dbits; j++) {
++                            x->disconnectPort(di_pin(to, j));
++                            x->disconnectPort(do_pin(to, j));
++                            NetInfo *di = y->getPort(di_pin(from, j));
++                            NetInfo *dout = y->getPort(do_pin(from, j));
++                            y->disconnectPort(di_pin(from, j));
++                            y->disconnectPort(do_pin(from, j));
++                            if (!x->ports.count(di_pin(to, j))) {
++                                x->ports[di_pin(to, j)].name = di_pin(to, j);
++                                x->ports[di_pin(to, j)].type = PORT_IN;
++                            }
++                            if (!x->ports.count(do_pin(to, j))) {
++                                x->ports[do_pin(to, j)].name = do_pin(to, j);
++                                x->ports[do_pin(to, j)].type = PORT_OUT;
++                            }
++                            if (di)
++                                x->connectPort(di_pin(to, j), di);
++                            if (dout)
++                                x->connectPort(do_pin(to, j), dout);
++                        }
++                        for (int j = 0; j < abits; j++) {
++                            IdString xa = ctx->idf("ADDR%c[%d]", to, j);
++                            NetInfo *a = y->getPort(ctx->idf("ADDR%c[%d]", from, j));
++                            x->disconnectPort(xa);
++                            if (!x->ports.count(xa)) {
++                                x->ports[xa].name = xa;
++                                x->ports[xa].type = PORT_IN;
++                            }
++                            if (a)
++                                x->connectPort(xa, a);
++                        }
++                        IdString yi_init = ctx->idf("INIT_%c", from), xi_init = ctx->idf("INIT_%c", to);
++                        if (y->params.count(yi_init))
++                            x->params[xi_init] = y->params.at(yi_init);
++                        else
++                            x->params.erase(xi_init);
++                    }
++                    std::vector<IdString> pts;
++                    for (auto &pt : y->ports)
++                        pts.push_back(pt.first);
++                    for (auto pt : pts)
++                        y->disconnectPort(pt);
++                    packed_cells.insert(y->name);
++                    gone[yi] = true;
++                    ++dram_merged;
++                }
++            }
++        }
++        if (dram_merged > 0)
++            log_info("   RAM32M/RAM64M: %d macros merged into the SLICEM of another with the same write port\n",
++                     dram_merged);
++        flush_cells();
++    }
++
+     // Whole-SLICE DRAM
++    int dram_unread_positions = 0;
+     for (auto &cell : ctx->cells) {
+         CellInfo *ci = cell.second.get();
+         if (ci->type.in(id_RAM64M, id_RAM32M)) {
+@@ -532,6 +650,31 @@ void XilinxPacker::pack_dram()
+                 for (int j = 0; j < abits; j++) {
+                     address.push_back(ci->getPort(ctx->idf("ADDR%c[%d]", 'A' + i, j)));
+                 }
++                // UG474: in a SLICEM the D LUT's address pins are the write address of all four LUTs, so the D
++                // position is always built. A, B and C are independent read ports: one whose output nobody reads
++                // (yosys rounds memory widths up to the 3 / 6 bits of RAM64M / RAM32M) needs no LUT at all, and
++                // its position is free for ordinary logic.
++                auto read = [&](NetInfo *n) { return n != nullptr && n->users.entries() > 0; };
++                if (i < 3) {
++                    bool any_read = false;
++                    if (is_64)
++                        any_read = read(ci->getPort(ctx->idf("DO%c", 'A' + i)));
++                    else
++                        for (int j = 0; j < dbits; j++)
++                            any_read |= read(ci->getPort(ctx->idf("DO%c[%d]", 'A' + i, j)));
++                    if (!any_read) {
++                        if (is_64) {
++                            ci->disconnectPort(ctx->idf("DI%c", 'A' + i));
++                            ci->disconnectPort(ctx->idf("DO%c", 'A' + i));
++                        } else
++                            for (int j = 0; j < dbits; j++) {
++                                ci->disconnectPort(ctx->idf("DI%c[%d]", 'A' + i, j));
++                                ci->disconnectPort(ctx->idf("DO%c[%d]", 'A' + i, j));
++                            }
++                        ++dram_unread_positions;
++                        continue;
++                    }
++                }
+                 if (is_64) {
+                     NetInfo *di = ci->getPort(ctx->idf("DI%c", 'A' + i));
+                     NetInfo *dout = ci->getPort(ctx->idf("DO%c", 'A' + i));
+@@ -569,6 +712,9 @@ void XilinxPacker::pack_dram()
+         }
+     }
+ 
++    if (dram_unread_positions > 0)
++        log_info("   RAM32M/RAM64M: %d unread A/B/C positions left free for logic\n", dram_unread_positions);
++
+     flush_cells();
+ }
+ 
+diff --git a/himbaechel/uarch/xilinx/pack_dsp_xc7.cc b/himbaechel/uarch/xilinx/pack_dsp_xc7.cc
+index f06bda3c..a776c5fd 100644
+--- a/himbaechel/uarch/xilinx/pack_dsp_xc7.cc
++++ b/himbaechel/uarch/xilinx/pack_dsp_xc7.cc
+@@ -99,9 +99,205 @@ unsigned XC7Packer::walk_dsp(CellInfo *root, CellInfo *current_cell, int constr_
+     return num_casc;
+ }
+ 
++// UG479: every DSP48E1 has optional input registers (A1/A2, B1/B2), a multiplier register (M) and an output register
++// (P), each with its own clock enable and synchronous reset. A fabric flip-flop rank that only feeds a DSP input, or
++// that only takes a DSP output, can move into the DSP: the flip-flops disappear and the DSP's clock-to-out / setup
++// replace a fabric route. Absorbed here, before pack_ffs():
++//   A/B: AREG/BREG == 0, no A/B cascade out, every bit a constant or an FDRE whose Q feeds only this pin, all with
++//        one C, CE and R and INIT 0 -> AREG/BREG = ACASCREG/BCASCREG = 1, CEA2/CEB2 = CE, RSTA/RSTB = R.
++//   P:   PREG == 0, every read P bit feeds exactly one such FDRE, the other registered outputs (PCOUT, CARRYOUT,
++//        pattern detect, overflow) unused, OPMODE constant and not selecting P on the Z mux -> PREG = 1, CEP, RSTP.
++// The DSP's CLK must be unconnected or the flip-flops' clock already. -o dsp_absorb=0 turns it off.
++void XC7Packer::absorb_dsp_registers()
++{
++    if (ctx->args.options.count("dsp_absorb") && ctx->args.options.at("dsp_absorb").as<std::string>() == "0")
++        return;
++    NetInfo *gnd = ctx->nets.at(ctx->id("$PACKER_GND_NET")).get();
++    NetInfo *vcc = ctx->nets.at(ctx->id("$PACKER_VCC_NET")).get();
++    auto is_const = [&](NetInfo *n) { return n == gnd || n == vcc; };
++    auto init_zero = [&](CellInfo *ff) {
++        auto it = ff->params.find(id_INIT);
++        if (it == ff->params.end())
++            return true;
++        for (auto b : it->second.str)
++            if (b == Property::S1)
++                return false;
++        return true;
++    };
++    struct Ctrl
++    {
++        NetInfo *c = nullptr, *ce = nullptr, *r = nullptr;
++        bool set = false;
++    };
++    // A plain FDRE (sync reset to 0, no inversions, INIT 0) and its control nets, else nullptr
++    auto plain_fdre = [&](CellInfo *ff) {
++        if (ff == nullptr || ff->type != id_FDRE)
++            return false;
++        if (int_or_default(ff->params, id_IS_C_INVERTED, 0) || int_or_default(ff->params, id_IS_D_INVERTED, 0) ||
++            int_or_default(ff->params, id_IS_R_INVERTED, 0))
++            return false;
++        return init_zero(ff) && ff->getPort(id_C) != nullptr;
++    };
++    auto same_ctrl = [&](Ctrl &cs, CellInfo *ff) {
++        NetInfo *c = ff->getPort(id_C), *ce = ff->getPort(id_CE), *r = ff->getPort(id_R);
++        if (ce == nullptr)
++            ce = vcc;
++        if (r == nullptr)
++            r = gnd;
++        if (!cs.set) {
++            cs.c = c;
++            cs.ce = ce;
++            cs.r = r;
++            cs.set = true;
++            return true;
++        }
++        return cs.c == c && cs.ce == ce && cs.r == r;
++    };
++    auto port_used = [&](CellInfo *ci, const std::string &prefix, int width) {
++        for (int i = 0; i < width; i++) {
++            NetInfo *n = ci->getPort(width == 1 ? ctx->id(prefix) : ctx->idf("%s[%d]", prefix.c_str(), i));
++            if (n != nullptr && n->users.entries() > 0)
++                return true;
++        }
++        return false;
++    };
++    int n_in = 0, n_out = 0, ffs_gone = 0;
++    for (auto &cell : ctx->cells) {
++        CellInfo *ci = cell.second.get();
++        if (ci->type != id_DSP48E1)
++            continue;
++        NetInfo *dsp_clk = ci->getPort(id_CLK);
++        // inputs A (30 bits) and B (18 bits)
++        struct In
++        {
++            const char *bus, *reg, *casc, *ce, *rst, *in_sel, *cout;
++            int width;
++        };
++        const In ins[2] = {{"A", "AREG", "ACASCREG", "CEA2", "RSTA", "A_INPUT", "ACOUT"},
++                           {"B", "BREG", "BCASCREG", "CEB2", "RSTB", "B_INPUT", "BCOUT"}};
++        for (int k = 0; k < 2; k++) {
++            const In &in = ins[k];
++            int width = k == 0 ? 30 : 18;
++            if (int_or_default(ci->params, ctx->id(in.reg), 1) != 0)
++                continue;
++            if (str_or_default(ci->params, ctx->id(in.in_sel), "DIRECT") != "DIRECT")
++                continue;
++            if (port_used(ci, in.cout, k == 0 ? 30 : 18))
++                continue;
++            Ctrl cs;
++            std::vector<std::pair<int, CellInfo *>> ffs;
++            bool ok = true;
++            for (int i = 0; i < width && ok; i++) {
++                NetInfo *n = ci->getPort(ctx->idf("%s[%d]", in.bus, i));
++                if (n == nullptr || is_const(n))
++                    continue;
++                CellInfo *ff = n->driver.cell;
++                if (!plain_fdre(ff) || n->driver.port != id_Q || n->users.entries() != 1 || !same_ctrl(cs, ff)) {
++                    ok = false;
++                    break;
++                }
++                ffs.emplace_back(i, ff);
++            }
++            if (!ok || ffs.empty())
++                continue;
++            if (dsp_clk != nullptr && dsp_clk != cs.c)
++                continue;
++            if (dsp_clk == nullptr) {
++                ci->connectPort(id_CLK, cs.c);
++                dsp_clk = cs.c;
++            }
++            for (auto &f : ffs) {
++                IdString pin = ctx->idf("%s[%d]", in.bus, f.first);
++                NetInfo *d = f.second->getPort(id_D);
++                ci->disconnectPort(pin);
++                f.second->disconnectPort(id_Q);
++                if (d != nullptr)
++                    ci->connectPort(pin, d);
++                std::vector<IdString> pts;
++                for (auto &pt : f.second->ports)
++                    pts.push_back(pt.first);
++                for (auto pt : pts)
++                    f.second->disconnectPort(pt);
++                packed_cells.insert(f.second->name);
++                ++ffs_gone;
++            }
++            ci->disconnectPort(ctx->id(in.ce));
++            ci->connectPort(ctx->id(in.ce), cs.ce);
++            ci->disconnectPort(ctx->id(in.rst));
++            ci->connectPort(ctx->id(in.rst), cs.r);
++            ci->params[ctx->id(in.reg)] = Property(1, 32);
++            ci->params[ctx->id(in.casc)] = Property(1, 32);
++            ++n_in;
++        }
++        // output P (48 bits)
++        if (int_or_default(ci->params, ctx->id("PREG"), 1) == 0 && !port_used(ci, "PCOUT", 48) &&
++            !port_used(ci, "CARRYOUT", 4) && !port_used(ci, "CARRYCASCOUT", 1) && !port_used(ci, "MULTSIGNOUT", 1) &&
++            !port_used(ci, "PATTERNDETECT", 1) && !port_used(ci, "PATTERNBDETECT", 1) && !port_used(ci, "OVERFLOW", 1) &&
++            !port_used(ci, "UNDERFLOW", 1)) {
++            // OPMODE must be constant, Z mux (OPMODE[6:4]) must not select P (010) or P>>17 (110)
++            bool opmode_const = true;
++            int opmode = 0;
++            for (int i = 0; i < 7; i++) {
++                NetInfo *n = ci->getPort(ctx->idf("OPMODE[%d]", i));
++                if (n == vcc)
++                    opmode |= 1 << i;
++                else if (n != nullptr && n != gnd)
++                    opmode_const = false;
++            }
++            const int zsel = (opmode >> 4) & 7;
++            if (opmode_const && zsel != 2 && zsel != 6) {
++                Ctrl cs;
++                std::vector<std::pair<int, CellInfo *>> ffs;
++                bool ok = true;
++                for (int i = 0; i < 48 && ok; i++) {
++                    NetInfo *n = ci->getPort(ctx->idf("P[%d]", i));
++                    if (n == nullptr || n->users.entries() == 0)
++                        continue;
++                    const PortRef &u = *n->users.begin();
++                    if (n->users.entries() != 1 || u.port != id_D || !plain_fdre(u.cell) || !same_ctrl(cs, u.cell)) {
++                        ok = false;
++                        break;
++                    }
++                    ffs.emplace_back(i, u.cell);
++                }
++                if (ok && !ffs.empty() && (dsp_clk == nullptr || dsp_clk == cs.c)) {
++                    if (dsp_clk == nullptr) {
++                        ci->connectPort(id_CLK, cs.c);
++                        dsp_clk = cs.c;
++                    }
++                    for (auto &f : ffs) {
++                        IdString pin = ctx->idf("P[%d]", f.first);
++                        NetInfo *q = f.second->getPort(id_Q);
++                        ci->disconnectPort(pin);
++                        std::vector<IdString> pts;
++                        for (auto &pt : f.second->ports)
++                            pts.push_back(pt.first);
++                        for (auto pt : pts)
++                            f.second->disconnectPort(pt);
++                        if (q != nullptr)
++                            ci->connectPort(pin, q);
++                        packed_cells.insert(f.second->name);
++                        ++ffs_gone;
++                    }
++                    ci->disconnectPort(id_CEP);
++                    ci->connectPort(id_CEP, cs.ce);
++                    ci->disconnectPort(id_RSTP);
++                    ci->connectPort(id_RSTP, cs.r);
++                    ci->params[ctx->id("PREG")] = Property(1, 32);
++                    ++n_out;
++                }
++            }
++        }
++    }
++    flush_cells();
++    log_info("    DSP register absorption: %d input ranks (A/B), %d output ranks (P), %d flip-flops removed\n", n_in,
++             n_out, ffs_gone);
++}
++
+ void XC7Packer::pack_dsps()
+ {
+     log_info("Packing DSPs..\n");
++    absorb_dsp_registers();
+ 
+     dict<IdString, XFormRule> dsp_rules;
+     dsp_rules[id_DSP48E1].new_type = id_DSP48E1_DSP48E1;
+diff --git a/himbaechel/uarch/xilinx/xilinx.cc b/himbaechel/uarch/xilinx/xilinx.cc
+index 1f3cbbb2..5982fb42 100644
+--- a/himbaechel/uarch/xilinx/xilinx.cc
++++ b/himbaechel/uarch/xilinx/xilinx.cc
+@@ -75,6 +75,14 @@ po::options_description XilinxImpl::getUArchOptions()
+     po::options_description specific("Xilinx specific options");
+     specific.add_options()("fasm", po::value<std::string>(), "fasm bitstream output file");
+     specific.add_options()("xdc", po::value<std::string>(), "name of constraints file");
++    specific.add_options()("carry_di_bypass", po::value<std::string>(), "CARRY4 DI1..DI3 through the bypass inputs instead of feed-through LUTs: 1 or 0 (default; slows HeAP legalisation)");
++    specific.add_options()("lutmux", po::value<std::string>(), "turn LUT3 2:1 muxes of LUT outputs into MUXF7/MUXF8: 1 (default) or 0");
++    specific.add_options()("dsp_absorb", po::value<std::string>(), "absorb flip-flop ranks into DSP48E1 A/B/P registers: 1 (default) or 0");
++    specific.add_options()("bram_outreg", po::value<std::string>(), "absorb flip-flop ranks into BRAM output registers (DOA_REG/DOB_REG): 1 (default) or 0");
++    specific.add_options()("diag_cell", po::value<std::string>(), "before placement, report which validity rule rejects the clusters whose root name contains this");
++    specific.add_options()("carry_co_out", po::value<std::string>(), "chain carry-out through CO and the [A-D]MUX instead of an extra XOR bit: 1 (default) or 0");
++    specific.add_options()("lutram_merge", po::value<std::string>(), "merge RAM32M/RAM64M macros that share a write port into one SLICEM: 1 (default) or 0");
++    specific.add_options()("lutpair", po::value<std::string>(), "LUT combining before placement: 0 off, 1 LUTs sharing inputs (default), 2 also unrelated small LUTs");
+     specific.add_options()("placement", po::value<std::string>(),
+                            "placement dump (JSON: cell -> tile/site/bel/type) for external LVS");
+     specific.add_options()("delay-matrix", po::value<std::string>(),
+@@ -1110,8 +1118,81 @@ void XilinxImpl::close_routed_tiles()
+         log_info("Pre-routed: %d more tile(s) closed to new cells, a reference route passes through them.\n", closed);
+ }
+ 
++extern thread_local int g_xil_dbg_line;
++// -o diag_cell=<substring>: try the clusters whose root name contains it at free
++// locations and report which validity rule rejects them (before placement).
++void XilinxImpl::diag_cell_placement(const std::string &pat)
++{
++    for (auto &cp : ctx->cells) {
++        CellInfo *root = cp.second.get();
++        if (root->name.str(ctx).find(pat) == std::string::npos)
++            continue;
++        if (root->cluster != ClusterId() && ctx->getClusterRootCell(root->cluster) != root)
++            continue;
++        log_info("diag_cell: %s (%s), cluster %s\n", root->name.c_str(ctx), root->type.c_str(ctx),
++                 root->cluster == ClusterId() ? "none" : "yes");
++        for (CellInfo *ch : root->constr_children) {
++            log_info("    child %s (%s) dx=%d dy=%d z=%d abs=%d\n", ch->name.c_str(ctx), ch->type.c_str(ctx), ch->constr_x,
++                     ch->constr_y, ch->constr_z, int(ch->constr_abs_z));
++            if (ch->type == id_CARRY4)
++                for (auto &pp : ch->ports)
++                    if (pp.second.net) {
++                        std::string us;
++                        for (auto &u : pp.second.net->users)
++                            us += std::string(" ") + u.cell->type.c_str(ctx) + "." + u.port.c_str(ctx);
++                        log_info("        cport %s -> %s users:%s\n", pp.first.c_str(ctx), pp.second.net->name.c_str(ctx),
++                                 us.c_str());
++                    }
++        }
++        for (auto &pp : root->ports)
++            log_info("    port %s -> %s\n", pp.first.c_str(ctx), pp.second.net ? pp.second.net->name.c_str(ctx) : "-");
++        dict<int, int> hist;
++        int tried = 0, fits = 0, shown = 0;
++        for (BelId bel : ctx->getBels()) {
++            if (tried >= 400)
++                break;
++            if (!ctx->isValidBelForCellType(root->type, bel) || !ctx->checkBelAvail(bel))
++                continue;
++            std::vector<std::pair<CellInfo *, BelId>> pl;
++            if (root->cluster != ClusterId()) {
++                if (!ctx->getClusterPlacement(root->cluster, bel, pl))
++                    continue;
++            } else
++                pl.emplace_back(root, bel);
++            bool free = true;
++            for (auto &x : pl)
++                free &= ctx->checkBelAvail(x.second) && ctx->isValidBelForCellType(x.first->type, x.second);
++            if (!free)
++                continue;
++            ++tried;
++            for (auto &x : pl)
++                ctx->bindBel(x.second, x.first, STRENGTH_WEAK);
++            bool ok = true;
++            for (auto &x : pl) {
++                g_xil_dbg_line = -1;
++                if (!ctx->isBelLocationValid(x.second)) {
++                    ok = false;
++                    ++hist[g_xil_dbg_line];
++                    if (shown++ < 3)
++                        log_info("    at %s: rejected by rule at xilinx_place.cc:%d (cell %s)\n", ctx->nameOfBel(x.second),
++                                 g_xil_dbg_line, x.first->name.c_str(ctx));
++                    break;
++                }
++            }
++            fits += ok;
++            for (auto &x : pl)
++                ctx->unbindBel(x.second);
++        }
++        log_info("    tried %d free locations, %d valid\n", tried, fits);
++        for (auto &h : hist)
++            log_info("    rule xilinx_place.cc:%d rejected %d\n", h.first, h.second);
++    }
++}
++
+ void XilinxImpl::prePlace()
+ {
++    if (ctx->args.options.count("diag_cell"))
++        diag_cell_placement(ctx->args.options.at("diag_cell").as<std::string>());
+     // After apply_holdbufs(): its buffers are LUT cells too.
+     apply_holdbufs();
+     check_part_limits();
+@@ -1958,6 +2039,19 @@ void XilinxImpl::assign_cell_tags()
+                 ct.carry.x_sigs[i] = nullptr;
+             }
+             ct.carry.x_sigs[0] = ci->getPort(id_CYINIT);
++            // DI1..DI3 not driven by this position's 5LUT enter through the B/C/D bypass input (pack_carries)
++            for (int i = 1; i < 4; i++) {
++                NetInfo *di = ci->getPort(ctx->idf("DI%d", i));
++                if (di == nullptr || di->driver.cell == nullptr)
++                    continue;
++                const CellInfo *drv = di->driver.cell;
++                const bool from_own_5lut = drv->type == id_SLICE_LUTX && drv->cluster == ci->cluster &&
++                                           drv->cluster != ClusterId() && drv->constr_abs_z &&
++                                           drv->constr_z == ((i << 4) | BEL_5LUT) && drv->constr_y == ci->constr_y &&
++                                           drv->constr_x == ci->constr_x;
++                if (!from_own_5lut)
++                    ct.carry.x_sigs[i] = di;
++            }
+         } else if (ci->type == id_RAMB18E1_RAMB18E1 || ci->type == id_RAMB36E1_RAMB36E1) {
+             bool read_sdp = ((ci->type == id_RAMB18E1_RAMB18E1 &&
+                               int_or_default(ci->params, ctx->id("READ_WIDTH_B"), 0) == 36) ||
+diff --git a/himbaechel/uarch/xilinx/xilinx.h b/himbaechel/uarch/xilinx/xilinx.h
+index 99e43871..25f40e16 100644
+--- a/himbaechel/uarch/xilinx/xilinx.h
++++ b/himbaechel/uarch/xilinx/xilinx.h
+@@ -194,6 +194,7 @@ struct XilinxImpl : HimbaechelAPI
+     void check_user_bels() const;
+     // cell -> (its BEL attribute as written, the himbaechel bel name), recorded before packing
+     dict<IdString, std::pair<std::string, std::string>> user_bels;
++    void diag_cell_placement(const std::string &pat);
+     void prePlace() override;
+     void preRoute() override;
+     void apply_prerouted();
+diff --git a/himbaechel/uarch/xilinx/xilinx_place.cc b/himbaechel/uarch/xilinx/xilinx_place.cc
+index 62be0ac4..07406030 100644
+--- a/himbaechel/uarch/xilinx/xilinx_place.cc
++++ b/himbaechel/uarch/xilinx/xilinx_place.cc
+@@ -34,10 +34,11 @@
+ NEXTPNR_NAMESPACE_BEGIN
+ 
+ // #define DEBUG_VALIDITY
++thread_local int g_xil_dbg_line = -1, g_xil_dbg_aux = -1; // last validity rule that rejected a position (diag_cell)
+ #ifdef DEBUG_VALIDITY
+-#define DBG() log_info("invalid: %s %d\n", __FILE__, __LINE__)
++#define DBG() (g_xil_dbg_line = __LINE__, log_info("invalid: %s %d\n", __FILE__, __LINE__))
+ #else
+-#define DBG()
++#define DBG() (g_xil_dbg_line = __LINE__)
+ #endif
+ 
+ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus &lts) const
+@@ -61,8 +62,12 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+     // later as an unroutable "Pin 'DI1'/'WE' of bel ... has no associated
+     // wire".  A cheap O(16) scan here closes that hole for both the 6LUT
+     // and 5LUT bels.  (Port of nextpnr-xilinx arch_place.cc.)
++    // These pre-checks look at one position each, so they run for the positions whose cells changed since
++    // the last check (dirty) -- a clean position was checked, and its result cached, by the loop below.
+     if (!is_slicem) {
+         for (int i = 0; i < 8; i++) {
++            if (!lts.eights[i].dirty)
++                continue;
+             auto l6 = get_tags(lts.cells[(i << 4) | BEL_6LUT]);
+             auto l5 = get_tags(lts.cells[(i << 4) | BEL_5LUT]);
+             bool l6_needs_slicem = l6 != nullptr && (l6->lut.is_memory || l6->lut.is_srl);
+@@ -84,6 +89,8 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+     // called O6, and fixup_placement() renames it to O5 after placement).
+     //  (Port of nextpnr-xilinx arch_place.cc.)
+     for (int i = 0; i < 8; i++) {
++        if (!lts.eights[i].dirty)
++            continue;
+         CellInfo *l5c = lts.cells[(i << 4) | BEL_5LUT];
+         if (l5c == nullptr)
+             continue;
+@@ -113,6 +120,8 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+         auto cy_tags = get_tags(cy);
+         for (int k = 0; k < 4; k++) {
+             int eighth = h * 4 + k;
++            if (!lts.eights[eighth].dirty)
++                continue;
+             CellInfo *l6c = lts.cells[(eighth << 4) | BEL_6LUT];
+             CellInfo *l5c = lts.cells[(eighth << 4) | BEL_5LUT];
+             CellInfo *ff1c = lts.cells[(eighth << 4) | BEL_FF];
+@@ -431,19 +440,22 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+                 out5 = lut6->lut.output_sigs[1];
+             else if (lut5 != nullptr && !lut5->lut.only_drives_carry)
+                 out5 = lut5->lut.output_sigs[0];
+-            if (out5 != nullptr && (out5->users.entries() > 1 ||
++            // a net with no readers needs no exit (dead carry sums keep their O net after pruning)
++            if (out5 != nullptr && out5->users.entries() > 0 && (out5->users.entries() > 1 ||
+                                     ((ff1 == nullptr || out5 != ff1->ff.d) && (ff2 == nullptr || out5 != ff2->ff.d)))) {
+                 mux_output_used = true;
++                g_xil_dbg_aux = i * 100 + 1;
+             }
+ 
+             if (carry4 != nullptr && carry4->carry.out_sigs[i % 4] != nullptr) {
+                 NetInfo *o = carry4->carry.out_sigs[i % 4];
+-                if (o->users.entries() > 1 || (ff1 == nullptr || o != ff1->ff.d)) {
++                if (o->users.entries() > 1 || (o->users.entries() == 1 && (ff1 == nullptr || o != ff1->ff.d))) {
+                     if (mux_output_used) {
+                         DBG();
+                         return false; // Memory and SRLs only valid in SLICEMs
+                     }
+                     mux_output_used = true;
++                    g_xil_dbg_aux = i * 100 + 2 + (ff1 == nullptr ? 10 : 0) + (o->users.entries() > 1 ? 20 : 0);
+                 }
+             }
+             // A carry CO with fabric (or other) consumers also claims the
+@@ -475,7 +487,7 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+             if (out_fmux_cell != nullptr) {
+                 auto out_fmux = get_tags(out_fmux_cell);
+                 NetInfo *f7f8 = out_fmux->mux.out;
+-                if (f7f8 != nullptr && (f7f8->users.entries() > 1 || ((ff1 == nullptr || f7f8 != ff1->ff.d)))) {
++                if (f7f8 != nullptr && (f7f8->users.entries() > 1 || (f7f8->users.entries() == 1 && (ff1 == nullptr || f7f8 != ff1->ff.d)))) {
+                     if (mux_output_used) {
+                         DBG();
+                         return false; // Memory and SRLs only valid in SLICEMs
