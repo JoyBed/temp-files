@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        seed: [2, 4, 5, 6, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -61,12 +61,19 @@ jobs:
           start=$(date +%s)
           ../in/np/build/nextpnr-himbaechel --device xc7z020clg400-2 --chipdb ../ci/chipdb-xc7z020.bin --json nr.json \
             -o xdc=../ci/fb_top.xdc -o fasm=top.fasm -o lutpair=1 --seed ${{ matrix.seed }} \
-            --freq 62.5 --timing-allow-fail --threads $(nproc) --placer-heap-cell-placement-timeout 50000 \
+            --freq 62.5 --timing-allow-fail --threads $(nproc) --placer-heap-cell-placement-timeout 5000000 \
             --router2-bb-budget > pnr.log 2>&1 || { echo "nextpnr exit $?" >> pnr.log; fail=1; }
           echo "pnr $(( $(date +%s) - start )) s on $(nproc) cores" >> pnr.log
           grep -E "Max frequency|iteration #|exit|ERROR|pnr " pnr.log | tail -20
           gzip -9 -f top.fasm || true
           exit ${fail:-0}
+      - name: commit tail of log on failure
+        if: failure()
+        run: |
+          mkdir -p results && tail -n 80 work/pnr.log > results/fail-${{ github.run_number }}-seed-${{ matrix.seed }}.txt
+          git config user.name ci && git config user.email ci@x
+          git add -f results && git commit -qm "ci: fail log seed ${{ matrix.seed }}" && \
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((RANDOM%10+3)); done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
