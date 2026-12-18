@@ -61,7 +61,7 @@ jobs:
           start=$(date +%s)
           ../in/np/build/nextpnr-himbaechel --device xc7z020clg400-2 --chipdb ../ci/chipdb-xc7z020.bin --json nr.json \
             -o xdc=../ci/fb_top.xdc -o fasm=top.fasm -o lutpair=1 --seed ${{ matrix.seed }} \
-            --freq 62.5 --timing-allow-fail --threads $(nproc) --placer-heap-cell-placement-timeout 5000000 \
+            --freq 62.5 --timing-allow-fail --threads $(nproc) \
             --router2-bb-budget > pnr.log 2>&1 || { echo "nextpnr exit $?" >> pnr.log; fail=1; }
           echo "pnr $(( $(date +%s) - start )) s on $(nproc) cores" >> pnr.log
           grep -E "Max frequency|iteration #|exit|ERROR|pnr " pnr.log | tail -20
