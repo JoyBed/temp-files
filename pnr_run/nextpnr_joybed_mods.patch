@@ -47,10 +47,19 @@ index 749b25a1..172b5e72 100644
          ctx->settings[ctx->id("router2/bbBudgetMax")] = vm["router2-bb-budget-max"].as<int>();
      if (vm.count("router2-cong-mult"))
 diff --git a/common/place/placer_heap.cc b/common/place/placer_heap.cc
-index 04d00f91..7ed96fe5 100644
+index 04d00f91..f1180517 100644
 --- a/common/place/placer_heap.cc
 +++ b/common/place/placer_heap.cc
-@@ -150,8 +150,14 @@ struct ControlSetState
+@@ -55,6 +55,8 @@
+ #include "util.h"
+ 
+ NEXTPNR_NAMESPACE_BEGIN
++extern int g_xil_dbg_line __attribute__((weak));
++extern int g_xil_dbg_aux __attribute__((weak));
+ 
+ namespace {
+ // A simple internal representation for a sparse system of equations Ax = rhs
+@@ -150,8 +152,14 @@ struct ControlSetState
      }
      void unbind()
      {
@@ -66,7 +75,7 @@ index 04d00f91..7ed96fe5 100644
          if (count == 0)
              this->ctrl_set = -1;
      }
-@@ -1168,6 +1174,7 @@ class HeAPPlacer
+@@ -1168,6 +1176,7 @@ class HeAPPlacer
              auto endt = std::chrono::high_resolution_clock::now();
              p->sl_time += std::chrono::duration<float>(endt - startt).count();
          }
@@ -74,7 +83,7 @@ index 04d00f91..7ed96fe5 100644
          void legalise_cell(CellInfo *ci)
          {
              p->fast_bels.getBelsForCellType(ci->type, &fb);
-@@ -1186,7 +1193,35 @@ class HeAPPlacer
+@@ -1186,7 +1195,35 @@ class HeAPPlacer
                  ripup_radius = std::min(std::max(p->max_x, p->max_y), ripup_radius * 2);
              }
  
@@ -110,22 +119,94 @@ index 04d00f91..7ed96fe5 100644
                  log_error("Unable to find legal placement for all cells, design is probably at utilisation limit.\n");
              }
  
-@@ -1431,8 +1466,12 @@ class HeAPPlacer
+@@ -1224,12 +1261,21 @@ class HeAPPlacer
+             }
+ 
+             while (!placed) {
+-                if (p->cfg.cell_placement_timeout > 0 && total_iters_for_cell > p->cfg.cell_placement_timeout)
++                if (p->cfg.cell_placement_timeout > 0 && total_iters_for_cell > p->cfg.cell_placement_timeout) {
++                    if (ci->name == diag_cell) {
++                        std::vector<std::pair<int, std::string>> v;
++                        for (auto &w : diag_why)
++                            v.emplace_back(w.second, w.first);
++                        std::sort(v.rbegin(), v.rend());
++                        for (size_t k = 0; k < v.size() && k < 15; k++)
++                            log_info("    rejected %8d x: %s\n", v[k].first, v[k].second.c_str());
++                    }
+                     log_error("Unable to find legal placement for cell '%s' of type '%s' after %d attempts, check "
+                               "constraints and "
+                               "utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of "
+                               "attempts.\n",
+                               ctx->nameOf(ci), ci->type.c_str(ctx), total_iters_for_cell);
++                }
+                 int nx, ny;
+                 std::tie(nx, ny) = pick_random_loc_for_cell(ci);
+ 
+@@ -1314,6 +1360,17 @@ class HeAPPlacer
+         FastBels::FastBelsData *fb;
+ 
+         int radius, iter, iter_at_radius, total_iters_for_cell, need_to_explore;
++        // why try_place_cluster rejected positions for the cell being legalised (printed on timeout)
++        IdString diag_cell;
++        dict<std::string, int> diag_why;
++        void diag_note(CellInfo *ci, const std::string &why)
++        {
++            if (ci->name != diag_cell) {
++                diag_cell = ci->name;
++                diag_why.clear();
++            }
++            ++diag_why[why];
++        }
+         bool placed;
+         BelId bestBel;
+         int best_inp_len;
+@@ -1431,11 +1488,17 @@ class HeAPPlacer
              for (auto sz : fb->at(nx).at(ny)) {
                  // List of cells and their destination
                  std::vector<std::pair<CellInfo *, BelId>> targets;
 -                // List of bels we placed things at; and the cell that was there before if applicable
 -                dict<BelId, CellInfo *> moves_made;
+-
+-                if (!ctx->getClusterPlacement(ci->cluster, sz, targets))
 +                // Every cell this move unbinds, with the bel it occupied. Kept as a list, not a map keyed by bel:
 +                // a bel map lost a ripped cluster cell whenever another target of the same move landed on its bel
 +                // (the entry was overwritten with nullptr), so that cell was neither restored on failure nor
 +                // released from the control-set count on success.
 +                std::vector<std::pair<BelId, CellInfo *>> ripped;
 +                std::vector<BelId> bound_targets;
- 
-                 if (!ctx->getClusterPlacement(ci->cluster, sz, targets))
++
++                if (!ctx->getClusterPlacement(ci->cluster, sz, targets)) {
++                    diag_note(ci, "no cluster placement at root bel");
                      continue;
-@@ -1468,54 +1507,51 @@ class HeAPPlacer
++                }
+ 
+                 bool ctrl_set_match = false;
+ 
+@@ -1449,12 +1512,20 @@ class HeAPPlacer
+                     CellInfo *bound = ctx->getBoundBelCell(target.second);
+                     // Chains cannot overlap; so if we have to ripup a cell make sure it isn't part of a chain
+                     if (bound != nullptr) {
+-                        if (ctrl_set_group != -1)
++                        if (ctrl_set_group != -1) {
++                            diag_note(ci, "ctrl-set pass, target occupied");
+                             goto fail;
+-                        if (bound->belStrength > (p->cfg.chainRipup ? STRENGTH_STRONG : STRENGTH_WEAK))
++                        }
++                        if (bound->belStrength > (p->cfg.chainRipup ? STRENGTH_STRONG : STRENGTH_WEAK)) {
++                            diag_note(ci, "target held strong by " + std::string(bound->type.c_str(ctx)));
+                             goto fail;
+-                        if (bound->cluster != ClusterId() && (!p->cfg.chainRipup || radius < chain_ripup_radius))
++                        }
++                        if (bound->cluster != ClusterId() && (!p->cfg.chainRipup || radius < chain_ripup_radius)) {
++                            CellInfo *br = ctx->getClusterRootCell(bound->cluster);
++                            diag_note(ci, "target in another cluster (root " + std::string(br->type.c_str(ctx)) + ") for " +
++                                                  std::string(target.first->type.c_str(ctx)));
+                             goto fail;
++                        }
+                     }
+                 }
+ 
+@@ -1468,54 +1539,64 @@ class HeAPPlacer
                          if (bound->cluster != ClusterId()) {
                              for (auto cell : p->cluster2cells[bound->cluster]) {
                                  if (cell->bel != BelId()) {
@@ -146,13 +227,25 @@ index 04d00f91..7ed96fe5 100644
                  // Check that the move we have made is legal
 -                for (auto &move : moves_made) {
 -                    if (!ctx->isBelLocationValid(move.first))
-+                for (auto bel : bound_targets)
-+                    if (!ctx->isBelLocationValid(bel))
-+                        goto fail;
-+                for (auto &r : ripped)
-+                    if (!ctx->isBelLocationValid(r.first))
++                for (auto bel : bound_targets) {
++                    if (&g_xil_dbg_line)
++                        g_xil_dbg_line = -1;
++                    if (&g_xil_dbg_aux)
++                        g_xil_dbg_aux = -1;
++                    if (!ctx->isBelLocationValid(bel)) {
++                        CellInfo *bc = ctx->getBoundBelCell(bel);
++                        diag_note(ci, "invalid: rule " + std::to_string(&g_xil_dbg_line ? g_xil_dbg_line : -2) +
++                                              " for " + (bc ? std::string(bc->type.c_str(ctx)) : std::string("?")) +
++                                              " z=" + std::to_string(ctx->getBelLocation(bel).z) +
++                                              " aux=" + std::to_string(&g_xil_dbg_aux ? g_xil_dbg_aux : -2));
                          goto fail;
--                }
++                    }
+                 }
++                for (auto &r : ripped)
++                    if (!ctx->isBelLocationValid(r.first)) {
++                        diag_note(ci, "invalid for a ripped cell's bel");
++                        goto fail;
++                    }
  
                  if (false) {
                  fail:
@@ -1634,7 +1727,7 @@ index 12369384..95c281ae 100644
    private:
      unsigned walk_dsp(CellInfo *root, CellInfo *ci, int constr_z);
 diff --git a/himbaechel/uarch/xilinx/pack_carry.cc b/himbaechel/uarch/xilinx/pack_carry.cc
-index e116b5d3..6595cacd 100644
+index e116b5d3..e585dd4f 100644
 --- a/himbaechel/uarch/xilinx/pack_carry.cc
 +++ b/himbaechel/uarch/xilinx/pack_carry.cc
 @@ -126,6 +126,9 @@ void XC7Packer::pack_carries()
@@ -1647,7 +1740,7 @@ index e116b5d3..6595cacd 100644
      int muxcy_count = 0, xorcy_count = 0;
      for (auto root : root_muxcys) {
          CarryGroup group;
-@@ -178,6 +181,22 @@ void XC7Packer::pack_carries()
+@@ -178,6 +181,21 @@ void XC7Packer::pack_carries()
                  dummy_muxcy->connectPort(id_S, xorcy->getPort(id_LI));
                  group.muxcys.push_back(dummy_muxcy);
                  group.xorcys.push_back(xorcy);
@@ -1655,13 +1748,12 @@ index e116b5d3..6595cacd 100644
 +                           // the last bit's sum O must not need the [A-D]MUX too (unused, or one flip-flop D)
 +                           CellInfo *last_xor = group.xorcys.back();
 +                           NetInfo *lo = last_xor ? last_xor->getPort(id_O) : nullptr;
-+                           if (lo == nullptr || lo->users.entries() == 0)
-+                               return true;
-+                           if (lo->users.entries() != 1)
-+                               return false;
-+                           const PortRef &u = *lo->users.begin();
-+                           return u.cell != nullptr && u.port == id_D &&
-+                                  u.cell->type.in(id_FDRE, id_FDSE, id_FDCE, id_FDPE);
++                           // Only an unused sum O: an O feeding a flip-flop is "local" only if that
++                           // flip-flop sits at the same position, which nothing constrains -- the
++                           // legaliser then finds the O and the CO both claiming the [A-D]MUX at
++                           // every candidate site (xilinx_place.cc OUTMUX rule) and the chain is
++                           // unplaceable.
++                           return lo == nullptr || lo->users.entries() == 0;
 +                       }()) {
 +                // UG474: a carry bit's CO can leave the slice directly through the position's [A-D]MUX ("CY").
 +                // Keep the last MUXCY's O as the CARRY4's CO output (done in the packing loop below) instead of
@@ -1670,7 +1762,7 @@ index e116b5d3..6595cacd 100644
              } else if (mux_ci->users.entries() > 0) {
                  // Users other than a MUXCY
                  // Feed out with a zero-driving LUT and a XORCY
-@@ -207,6 +226,8 @@ void XC7Packer::pack_carries()
+@@ -207,6 +225,8 @@ void XC7Packer::pack_carries()
      }
      flush_cells();
  
@@ -1679,7 +1771,7 @@ index e116b5d3..6595cacd 100644
      log_info("   Grouped %d MUXCYs and %d XORCYs into %d chains.\n", muxcy_count, xorcy_count, int(root_muxcys.size()));
  
      // N.B. LUT6 is not a valid type here, as CARRY requires dual outputs
-@@ -215,7 +236,82 @@ void XC7Packer::pack_carries()
+@@ -215,7 +235,82 @@ void XC7Packer::pack_carries()
      pool<IdString> folded_nets;
      int moved = 0, duplicated = 0;
  
@@ -1762,7 +1854,7 @@ index e116b5d3..6595cacd 100644
          std::vector<CellInfo *> carry4s;
          for (int i = 0; i < int(grp.muxcys.size()); i++) {
              int z = i % 4;
-@@ -250,8 +346,12 @@ void XC7Packer::pack_carries()
+@@ -250,8 +345,12 @@ void XC7Packer::pack_carries()
                      folded_nets.insert(muxcy_ci->name);
                  muxcy->disconnectPort(id_CI);
              }
@@ -1775,7 +1867,7 @@ index e116b5d3..6595cacd 100644
              } else {
                  NetInfo *muxcy_o = muxcy->getPort(id_O);
                  if (muxcy_o)
-@@ -362,17 +462,26 @@ void XC7Packer::pack_carries()
+@@ -362,17 +461,26 @@ void XC7Packer::pack_carries()
                      ++duplicated;
                  }
              }
@@ -1805,7 +1897,7 @@ index e116b5d3..6595cacd 100644
              // If LUTs are nullptr, that means we need a feedthrough lut
              if (!s_lut && c4_s) {
                  PortRef pr;
-@@ -381,7 +490,10 @@ void XC7Packer::pack_carries()
+@@ -381,7 +489,10 @@ void XC7Packer::pack_carries()
                  auto s_feed = feed_through_lut(c4_s, {pr});
                  s_lut = s_feed;
              }
@@ -1817,7 +1909,7 @@ index e116b5d3..6595cacd 100644
                  PortRef pr;
                  pr.cell = c4;
                  pr.port = ctx->idf("DI[%d]", z);
-@@ -408,6 +520,10 @@ void XC7Packer::pack_carries()
+@@ -408,6 +519,10 @@ void XC7Packer::pack_carries()
          }
      }
      flush_cells();
@@ -1828,7 +1920,7 @@ index e116b5d3..6595cacd 100644
      if (moved > 0)
          log_info("   Moved %d shared LUTs driving carry S inputs into the carry site.\n", moved);
      if (duplicated > 0)
-@@ -415,6 +531,10 @@ void XC7Packer::pack_carries()
+@@ -415,6 +530,10 @@ void XC7Packer::pack_carries()
  
      for (auto net : folded_nets)
          ctx->nets.erase(net);
@@ -2222,10 +2314,10 @@ index f06bda3c..a776c5fd 100644
      dict<IdString, XFormRule> dsp_rules;
      dsp_rules[id_DSP48E1].new_type = id_DSP48E1_DSP48E1;
 diff --git a/himbaechel/uarch/xilinx/xilinx.cc b/himbaechel/uarch/xilinx/xilinx.cc
-index 1f3cbbb2..918b44bd 100644
+index 1f3cbbb2..bfc86cac 100644
 --- a/himbaechel/uarch/xilinx/xilinx.cc
 +++ b/himbaechel/uarch/xilinx/xilinx.cc
-@@ -75,6 +75,13 @@ po::options_description XilinxImpl::getUArchOptions()
+@@ -75,6 +75,14 @@ po::options_description XilinxImpl::getUArchOptions()
      po::options_description specific("Xilinx specific options");
      specific.add_options()("fasm", po::value<std::string>(), "fasm bitstream output file");
      specific.add_options()("xdc", po::value<std::string>(), "name of constraints file");
@@ -2233,13 +2325,96 @@ index 1f3cbbb2..918b44bd 100644
 +    specific.add_options()("lutmux", po::value<std::string>(), "turn LUT3 2:1 muxes of LUT outputs into MUXF7/MUXF8: 1 (default) or 0");
 +    specific.add_options()("dsp_absorb", po::value<std::string>(), "absorb flip-flop ranks into DSP48E1 A/B/P registers: 1 (default) or 0");
 +    specific.add_options()("bram_outreg", po::value<std::string>(), "absorb flip-flop ranks into BRAM output registers (DOA_REG/DOB_REG): 1 (default) or 0");
++    specific.add_options()("diag_cell", po::value<std::string>(), "before placement, report which validity rule rejects the clusters whose root name contains this");
 +    specific.add_options()("carry_co_out", po::value<std::string>(), "chain carry-out through CO and the [A-D]MUX instead of an extra XOR bit: 1 (default) or 0");
 +    specific.add_options()("lutram_merge", po::value<std::string>(), "merge RAM32M/RAM64M macros that share a write port into one SLICEM: 1 (default) or 0");
 +    specific.add_options()("lutpair", po::value<std::string>(), "LUT combining before placement: 0 off, 1 LUTs sharing inputs (default), 2 also unrelated small LUTs");
      specific.add_options()("placement", po::value<std::string>(),
                             "placement dump (JSON: cell -> tile/site/bel/type) for external LVS");
      specific.add_options()("delay-matrix", po::value<std::string>(),
-@@ -1958,6 +1965,19 @@ void XilinxImpl::assign_cell_tags()
+@@ -1110,8 +1118,81 @@ void XilinxImpl::close_routed_tiles()
+         log_info("Pre-routed: %d more tile(s) closed to new cells, a reference route passes through them.\n", closed);
+ }
+ 
++extern int g_xil_dbg_line;
++// -o diag_cell=<substring>: try the clusters whose root name contains it at free
++// locations and report which validity rule rejects them (before placement).
++void XilinxImpl::diag_cell_placement(const std::string &pat)
++{
++    for (auto &cp : ctx->cells) {
++        CellInfo *root = cp.second.get();
++        if (root->name.str(ctx).find(pat) == std::string::npos)
++            continue;
++        if (root->cluster != ClusterId() && ctx->getClusterRootCell(root->cluster) != root)
++            continue;
++        log_info("diag_cell: %s (%s), cluster %s\n", root->name.c_str(ctx), root->type.c_str(ctx),
++                 root->cluster == ClusterId() ? "none" : "yes");
++        for (CellInfo *ch : root->constr_children) {
++            log_info("    child %s (%s) dx=%d dy=%d z=%d abs=%d\n", ch->name.c_str(ctx), ch->type.c_str(ctx), ch->constr_x,
++                     ch->constr_y, ch->constr_z, int(ch->constr_abs_z));
++            if (ch->type == id_CARRY4)
++                for (auto &pp : ch->ports)
++                    if (pp.second.net) {
++                        std::string us;
++                        for (auto &u : pp.second.net->users)
++                            us += std::string(" ") + u.cell->type.c_str(ctx) + "." + u.port.c_str(ctx);
++                        log_info("        cport %s -> %s users:%s\n", pp.first.c_str(ctx), pp.second.net->name.c_str(ctx),
++                                 us.c_str());
++                    }
++        }
++        for (auto &pp : root->ports)
++            log_info("    port %s -> %s\n", pp.first.c_str(ctx), pp.second.net ? pp.second.net->name.c_str(ctx) : "-");
++        dict<int, int> hist;
++        int tried = 0, fits = 0, shown = 0;
++        for (BelId bel : ctx->getBels()) {
++            if (tried >= 400)
++                break;
++            if (!ctx->isValidBelForCellType(root->type, bel) || !ctx->checkBelAvail(bel))
++                continue;
++            std::vector<std::pair<CellInfo *, BelId>> pl;
++            if (root->cluster != ClusterId()) {
++                if (!ctx->getClusterPlacement(root->cluster, bel, pl))
++                    continue;
++            } else
++                pl.emplace_back(root, bel);
++            bool free = true;
++            for (auto &x : pl)
++                free &= ctx->checkBelAvail(x.second) && ctx->isValidBelForCellType(x.first->type, x.second);
++            if (!free)
++                continue;
++            ++tried;
++            for (auto &x : pl)
++                ctx->bindBel(x.second, x.first, STRENGTH_WEAK);
++            bool ok = true;
++            for (auto &x : pl) {
++                g_xil_dbg_line = -1;
++                if (!ctx->isBelLocationValid(x.second)) {
++                    ok = false;
++                    ++hist[g_xil_dbg_line];
++                    if (shown++ < 3)
++                        log_info("    at %s: rejected by rule at xilinx_place.cc:%d (cell %s)\n", ctx->nameOfBel(x.second),
++                                 g_xil_dbg_line, x.first->name.c_str(ctx));
++                    break;
++                }
++            }
++            fits += ok;
++            for (auto &x : pl)
++                ctx->unbindBel(x.second);
++        }
++        log_info("    tried %d free locations, %d valid\n", tried, fits);
++        for (auto &h : hist)
++            log_info("    rule xilinx_place.cc:%d rejected %d\n", h.first, h.second);
++    }
++}
++
+ void XilinxImpl::prePlace()
+ {
++    if (ctx->args.options.count("diag_cell"))
++        diag_cell_placement(ctx->args.options.at("diag_cell").as<std::string>());
+     // After apply_holdbufs(): its buffers are LUT cells too.
+     apply_holdbufs();
+     check_part_limits();
+@@ -1958,6 +2039,19 @@ void XilinxImpl::assign_cell_tags()
                  ct.carry.x_sigs[i] = nullptr;
              }
              ct.carry.x_sigs[0] = ci->getPort(id_CYINIT);
@@ -2259,3 +2434,67 @@ index 1f3cbbb2..918b44bd 100644
          } else if (ci->type == id_RAMB18E1_RAMB18E1 || ci->type == id_RAMB36E1_RAMB36E1) {
              bool read_sdp = ((ci->type == id_RAMB18E1_RAMB18E1 &&
                                int_or_default(ci->params, ctx->id("READ_WIDTH_B"), 0) == 36) ||
+diff --git a/himbaechel/uarch/xilinx/xilinx.h b/himbaechel/uarch/xilinx/xilinx.h
+index 99e43871..25f40e16 100644
+--- a/himbaechel/uarch/xilinx/xilinx.h
++++ b/himbaechel/uarch/xilinx/xilinx.h
+@@ -194,6 +194,7 @@ struct XilinxImpl : HimbaechelAPI
+     void check_user_bels() const;
+     // cell -> (its BEL attribute as written, the himbaechel bel name), recorded before packing
+     dict<IdString, std::pair<std::string, std::string>> user_bels;
++    void diag_cell_placement(const std::string &pat);
+     void prePlace() override;
+     void preRoute() override;
+     void apply_prerouted();
+diff --git a/himbaechel/uarch/xilinx/xilinx_place.cc b/himbaechel/uarch/xilinx/xilinx_place.cc
+index 62be0ac4..19c278b0 100644
+--- a/himbaechel/uarch/xilinx/xilinx_place.cc
++++ b/himbaechel/uarch/xilinx/xilinx_place.cc
+@@ -34,10 +34,11 @@
+ NEXTPNR_NAMESPACE_BEGIN
+ 
+ // #define DEBUG_VALIDITY
++int g_xil_dbg_line = -1, g_xil_dbg_aux = -1; // last validity rule that rejected a position (diag_cell)
+ #ifdef DEBUG_VALIDITY
+-#define DBG() log_info("invalid: %s %d\n", __FILE__, __LINE__)
++#define DBG() (g_xil_dbg_line = __LINE__, log_info("invalid: %s %d\n", __FILE__, __LINE__))
+ #else
+-#define DBG()
++#define DBG() (g_xil_dbg_line = __LINE__)
+ #endif
+ 
+ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus &lts) const
+@@ -431,19 +432,22 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+                 out5 = lut6->lut.output_sigs[1];
+             else if (lut5 != nullptr && !lut5->lut.only_drives_carry)
+                 out5 = lut5->lut.output_sigs[0];
+-            if (out5 != nullptr && (out5->users.entries() > 1 ||
++            // a net with no readers needs no exit (dead carry sums keep their O net after pruning)
++            if (out5 != nullptr && out5->users.entries() > 0 && (out5->users.entries() > 1 ||
+                                     ((ff1 == nullptr || out5 != ff1->ff.d) && (ff2 == nullptr || out5 != ff2->ff.d)))) {
+                 mux_output_used = true;
++                g_xil_dbg_aux = i * 100 + 1;
+             }
+ 
+             if (carry4 != nullptr && carry4->carry.out_sigs[i % 4] != nullptr) {
+                 NetInfo *o = carry4->carry.out_sigs[i % 4];
+-                if (o->users.entries() > 1 || (ff1 == nullptr || o != ff1->ff.d)) {
++                if (o->users.entries() > 1 || (o->users.entries() == 1 && (ff1 == nullptr || o != ff1->ff.d))) {
+                     if (mux_output_used) {
+                         DBG();
+                         return false; // Memory and SRLs only valid in SLICEMs
+                     }
+                     mux_output_used = true;
++                    g_xil_dbg_aux = i * 100 + 2 + (ff1 == nullptr ? 10 : 0) + (o->users.entries() > 1 ? 20 : 0);
+                 }
+             }
+             // A carry CO with fabric (or other) consumers also claims the
+@@ -475,7 +479,7 @@ bool XilinxImpl::xc7_logic_tile_valid(IdString tile_type, const LogicTileStatus
+             if (out_fmux_cell != nullptr) {
+                 auto out_fmux = get_tags(out_fmux_cell);
+                 NetInfo *f7f8 = out_fmux->mux.out;
+-                if (f7f8 != nullptr && (f7f8->users.entries() > 1 || ((ff1 == nullptr || f7f8 != ff1->ff.d)))) {
++                if (f7f8 != nullptr && (f7f8->users.entries() > 1 || (f7f8->users.entries() == 1 && (ff1 == nullptr || f7f8 != ff1->ff.d)))) {
+                     if (mux_output_used) {
+                         DBG();
+                         return false; // Memory and SRLs only valid in SLICEMs
