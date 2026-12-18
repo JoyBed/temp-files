@@ -1,0 +1,37 @@
++ R=/home/runner/work/temp-files/temp-files
++ git clone -q https://github.com/openXC7/nextpnr.git np
++ cd np
++ git checkout -q 42d06c5ff00aa04fd06f414b8e0e1ef3673c3a33
++ git fetch -q /home/runner/work/temp-files/temp-files/pnr_run/base.bundle HEAD
++ git checkout -q -f FETCH_HEAD
++ git apply --whitespace=nowarn /home/runner/work/temp-files/temp-files/synth_run/nextpnr_joybed_mods.patch
++ git submodule update --init --recursive -q
++ mkdir -p build
++ cd build
++ cmake .. -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_XILINX_DEVICES=xc7z020 -DHIMBAECHEL_PRJXRAY_DB=/nonexistent -DBUILD_GUI=OFF -DBUILD_PYTHON=OFF -DBUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=-march=x86-64-v3
++ mkdir -p himbaechel/uarch/xilinx
++ touch himbaechel/uarch/xilinx/chipdb-xc7z020.bba
++ sleep 1
++ touch himbaechel/uarch/xilinx/chipdb-xc7z020.bin
+++ nproc
++ make -j4 nextpnr-himbaechel
++ tail -50 make.log
+[  1%] Building CXX object bba/CMakeFiles/bbasm.dir/main.cc.o
+[  3%] Building CXX object 3rdparty/json11/CMakeFiles/json11.dir/json11.cpp.o
+[  3%] Built target oourafft
+[  3%] Built target nextpnr_kernel
+[  3%] Built target nextpnr_place
+[  3%] Built target nextpnr_route
+[  4%] Linking CXX static library libjson11.a
+[  4%] Built target json11
+[  6%] Linking CXX executable bbasm
+[  6%] Built target bbasm
+[  7%] Generating chipdb-xc7z020.bin
+bbasm: /home/runner/work/temp-files/temp-files/np/bba/main.cc:251: int main(int, char**): Assertion `!streams.empty()' failed.
+Aborted (core dumped)
+make[3]: *** [himbaechel/uarch/xilinx/CMakeFiles/nextpnr-himbaechel-xilinx-chipdb.dir/build.make:72: himbaechel/uarch/xilinx/chipdb-xc7z020.bin] Error 134
+make[3]: *** Deleting file 'himbaechel/uarch/xilinx/chipdb-xc7z020.bin'
+make[2]: *** [CMakeFiles/Makefile2:686: himbaechel/uarch/xilinx/CMakeFiles/nextpnr-himbaechel-xilinx-chipdb.dir/all] Error 2
+make[1]: *** [CMakeFiles/Makefile2:629: himbaechel/CMakeFiles/nextpnr-himbaechel.dir/rule] Error 2
+make: *** [Makefile:273: nextpnr-himbaechel] Error 2
++ exit 1
