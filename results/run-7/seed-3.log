@@ -1,0 +1,1885 @@
+Info: Using uarch 'xilinx' for device 'xc7z020clg400-2'
+
+Info: Parsing XDC file...
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'vga_g[0]' driven by OBUF 'vga_g[0]\OBUF'
+Info:     IO port 'vga_b[4]' driven by OBUF 'vga_b[4]\OBUF'
+Info:     IO port 'vga_b[3]' driven by OBUF 'vga_b[3]\OBUF'
+Info:     IO port 'vga_b[2]' driven by OBUF 'vga_b[2]\OBUF'
+Info:     IO port 'vga_b[1]' driven by OBUF 'vga_b[1]\OBUF'
+Info:     IO port 'vga_b[0]' driven by OBUF 'vga_b[0]\OBUF'
+Info:     IO port 'sysclk' driven by IBUF 'u_ib'
+Info:     IO port 'led[3]' driven by OBUF 'led[3]\OBUF'
+Info:     IO port 'led[2]' driven by OBUF 'led[2]\OBUF'
+Info:     IO port 'led[1]' driven by OBUF 'led[1]\OBUF'
+Info:     IO port 'led[0]' driven by OBUF 'led[0]\OBUF'
+Info:     IO port 'hdmi_out_en' driven by OBUF 'hdmi_out_en\OBUF'
+Info:     IO port 'hdmi_hpd' driven by IBUF '$iopadmap$fb_top_rix_vsu720.hdmi_hpd'
+Info:     IO port 'hdmi_d_p[2]' driven by OBUFDS 'u_o2'
+Info:     IO port 'hdmi_d_p[1]' driven by OBUFDS 'u_o1'
+Info:     IO port 'hdmi_d_p[0]' driven by OBUFDS 'u_o0'
+Info:     IO port 'hdmi_d_n[2]' driven by OBUFDS 'u_o2'
+Info:     IO port 'hdmi_d_n[1]' driven by OBUFDS 'u_o1'
+Info:     IO port 'hdmi_d_n[0]' driven by OBUFDS 'u_o0'
+Info:     IO port 'hdmi_clk_p' driven by OBUFDS 'u_oc'
+Info:     IO port 'hdmi_clk_n' driven by OBUFDS 'u_oc'
+Info:     IO port 'vga_vs' driven by OBUF 'vga_vs\OBUF'
+Info:     IO port 'vga_r[4]' driven by OBUF 'vga_r[4]\OBUF'
+Info:     IO port 'vga_r[3]' driven by OBUF 'vga_r[3]\OBUF'
+Info:     IO port 'vga_r[2]' driven by OBUF 'vga_r[2]\OBUF'
+Info:     IO port 'vga_r[1]' driven by OBUF 'vga_r[1]\OBUF'
+Info:     IO port 'vga_r[0]' driven by OBUF 'vga_r[0]\OBUF'
+Info:     IO port 'vga_hs' driven by OBUF 'vga_hs\OBUF'
+Info:     IO port 'vga_g[5]' driven by OBUF 'vga_g[5]\OBUF'
+Info:     IO port 'vga_g[4]' driven by OBUF 'vga_g[4]\OBUF'
+Info:     IO port 'vga_g[3]' driven by OBUF 'vga_g[3]\OBUF'
+Info:     IO port 'vga_g[2]' driven by OBUF 'vga_g[2]\OBUF'
+Info:     IO port 'vga_g[1]' driven by OBUF 'vga_g[1]\OBUF'
+Info:     Constraining 'vga_g[0]' to pad 'X186Y30/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_b[4]' to pad 'X186Y38/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_b[3]' to pad 'X186Y30/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_b[2]' to pad 'X186Y21/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_b[1]' to pad 'X186Y15/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_b[0]' to pad 'X186Y82/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'sysclk' to pad 'X186Y23/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'led[3]' to pad 'X186Y7/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[2]' to pad 'X186Y1/IOB_X0Y0.IOB33.PAD'
+Info:     Constraining 'led[1]' to pad 'X186Y48/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[0]' to pad 'X186Y48/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_out_en' to pad 'X186Y13/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_hpd' to pad 'X186Y11/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_p[2]' to pad 'X186Y5/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_p[1]' to pad 'X186Y3/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_p[0]' to pad 'X186Y9/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_n[2]' to pad 'X186Y5/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_d_n[1]' to pad 'X186Y3/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_d_n[0]' to pad 'X186Y9/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_clk_p' to pad 'X186Y28/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_clk_n' to pad 'X186Y28/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_vs' to pad 'X186Y53/IOB_X0Y0.IOB33.PAD'
+Info:     Constraining 'vga_r[4]' to pad 'X186Y32/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_r[3]' to pad 'X186Y38/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_r[2]' to pad 'X186Y36/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_r[1]' to pad 'X186Y19/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_r[0]' to pad 'X186Y15/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_hs' to pad 'X186Y80/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[5]' to pad 'X186Y32/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[4]' to pad 'X186Y36/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[3]' to pad 'X186Y21/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[2]' to pad 'X186Y19/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_g[1]' to pad 'X186Y82/IOB_X0Y1.IOB33M.PAD'
+Info: Generating output buffer for 'vga_g[0]\OBUF'
+Info: Generating output buffer for 'vga_b[4]\OBUF'
+Info: Generating output buffer for 'vga_b[3]\OBUF'
+Info: Generating output buffer for 'vga_b[2]\OBUF'
+Info: Generating output buffer for 'vga_b[1]\OBUF'
+Info: Generating output buffer for 'vga_b[0]\OBUF'
+Info: Generating input buffer for 'u_ib'
+Info: Generating output buffer for 'led[3]\OBUF'
+Info: Generating output buffer for 'led[2]\OBUF'
+Info: Generating output buffer for 'led[1]\OBUF'
+Info: Generating output buffer for 'led[0]\OBUF'
+Info: Generating output buffer for 'hdmi_out_en\OBUF'
+Info: Generating input buffer for '$iopadmap$fb_top_rix_vsu720.hdmi_hpd'
+Info: Generating output buffer for 'vga_vs\OBUF'
+Info: Generating output buffer for 'vga_r[4]\OBUF'
+Info: Generating output buffer for 'vga_r[3]\OBUF'
+Info: Generating output buffer for 'vga_r[2]\OBUF'
+Info: Generating output buffer for 'vga_r[1]\OBUF'
+Info: Generating output buffer for 'vga_r[0]\OBUF'
+Info: Generating output buffer for 'vga_hs\OBUF'
+Info: Generating output buffer for 'vga_g[5]\OBUF'
+Info: Generating output buffer for 'vga_g[4]\OBUF'
+Info: Generating output buffer for 'vga_g[3]\OBUF'
+Info: Generating output buffer for 'vga_g[2]\OBUF'
+Info: Generating output buffer for 'vga_g[1]\OBUF'
+Info:     Created 4 INVERTER cells from:
+Info:              4x INV
+Info:     Created 33 PAD cells from:
+Info:             33x PAD
+Info:     Created 1 PS7_PS7 cells from:
+Info:              1x PS7
+Info: Preparing clocking...
+Info: Packing constants..
+Info: Packing IOLOGIC...
+Info:    binding output SERDES cell 'u_dvi.u_sr.u_m' to bel 'X185Y5/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sr.u_s' to bel 'X185Y5/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info:    binding output SERDES cell 'u_dvi.u_sg.u_m' to bel 'X185Y3/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sg.u_s' to bel 'X185Y3/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info:    binding output SERDES cell 'u_dvi.u_sc.u_m' to bel 'X185Y28/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sc.u_s' to bel 'X185Y28/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info:    binding output SERDES cell 'u_dvi.u_sb.u_m' to bel 'X185Y9/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sb.u_s' to bel 'X185Y9/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info: Packing cfg...
+Info: Packing PLLs...
+Info: Packing global buffers...
+Info:     Constrained MMCME2_ADV_MMCME2_ADV 'u_mmcm_v' to bel 'X178Y43/MMCME2_ADV_X0Y0.MMCME2_ADV' based on dedicated routing
+Info:     Constrained MMCME2_ADV_MMCME2_ADV 'u_mmcm_c' to bel 'X178Y95/MMCME2_ADV_X0Y0.MMCME2_ADV' based on dedicated routing
+Info:     Constrained MMCME2_ADV_MMCME2_ADV 'u_mmcm' to bel 'X178Y147/MMCME2_ADV_X0Y0.MMCME2_ADV' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bv' to bel 'X87Y103/BUFGCTRL_X0Y0.BUFGCTRL' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bs' to bel 'X87Y108/BUFGCTRL_X0Y0.BUFGCTRL' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bp' to bel 'X87Y108/BUFGCTRL_X0Y5.BUFGCTRL' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bc' to bel 'X87Y103/BUFGCTRL_X0Y5.BUFGCTRL' based on dedicated routing
+Info: Packing Gigabit Transceivers..
+Info: Generating derived timing constraints...
+Warning: Clock net 'cclk' has no timing constraint and will be timed at the default 62.50 MHz.
+Warning: Clock net 'vclk' has no timing constraint and will be timed at the default 62.50 MHz.
+Warning: Clock net 'pclk' has no timing constraint and will be timed at the default 62.50 MHz.
+Info:     LUT muxes to slice muxes: 502 LUT3 -> MUXF7, 6 LUT3 -> MUXF8, 58 inverted data inputs folded into their LUT
+Info: Packing MUX[789]s..
+Info: Packing carries..
+Info:    15 chain carry-outs leave through CO ([A-D]MUX) instead of an extra XOR bit
+Info:    Grouped 10464 MUXCYs and 10464 XORCYs into 875 chains.
+Info:    CARRY4 DI through the bypass input (no feed-through LUT): 0
+Info:    Dead carry bits (no reader of O/CO at or above them): 1111 bits without S/DI feeds, 9 whole CARRY4s dropped.
+Info:    Moved 1545 shared LUTs driving carry S inputs into the carry site.
+Info:    Duplicated 250 shared LUTs driving carry S inputs.
+Info:    Blasted 0 non-chain MUXCYs and 84 non-chain XORCYs to soft logic
+Info: Packing LUTs..
+Info:     Created 44184 SLICE_LUTX cells from:
+Info:          14066x LUT1
+Info:           4707x LUT2
+Info:           7817x LUT3
+Info:           5132x LUT4
+Info:           8035x LUT5
+Info:           4427x LUT6
+Info:     LUT combining (level 1): 20132 candidate LUTs, 0 into free carry 5LUTs, 142 into MUXF tree 5LUTs, 4167 pairs sharing inputs, 0 unrelated pairs -> 4309 LUT positions saved
+Info:     LUT cells 44184, of them pre-paired onto 5LUT bels 4309: at least 39875 of the 6LUT positions are needed (the SLICE_LUTX utilisation line counts cells, not positions)
+Info: Packing DRAM..
+Info:    Transformed 0 tied-low DRAM address inputs to be tied-high
+Info:    RAM32M/RAM64M: 9 macros merged into the SLICEM of another with the same write port
+Info:    RAM32M/RAM64M: 80 unread A/B/C positions left free for logic
+Info: Packing BRAM..
+Info:     BRAM output register absorption: 0 ports, 0 flip-flops removed
+Info: BRAM cascade scan: 134 BRAM(s), 0 tie(s) seen, 0 dropped
+Info: Packing DSPs..
+Info:     DSP register absorption: 5 input ranks (A/B), 8 output ranks (P), 232 flip-flops removed
+Info:     Created 206 DSP48E1_DSP48E1 cells from:
+Info:            206x DSP48E1
+Info: Found 47 cascaded DSP from 159 roots
+Info: Packing flipflops..
+Info:     Created 41915 SLICE_FFX cells from:
+Info:             80x FDCE
+Info:              1x FDPE
+Info:          41328x FDRE
+Info:            506x FDSE
+Info:     Created 597 SELMUX2_1 cells from:
+Info:            586x MUXF7
+Info:             11x MUXF8
+Info: Constrained 11907 LUTFF pairs.
+Info: Checksum: 0x9384a260
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:   46517/  53200    87%
+Info: 	           SLICE_FFX:   41915/ 106400    39%
+Info: 	              CARRY4:    2647/  13300    19%
+Info: 	               HARD0:       0/    992     0%
+Info: 	             DSP48E1:     206/    220    93%
+Info: 	                 PAD:      33/    125    26%
+Info: 	       IOB33M_OUTBUF:       4/     60     6%
+Info: 	       IOB33S_OUTBUF:       4/     61     6%
+Info: 	        IOB33_OUTBUF:      23/    125    18%
+Info: 	     IOB33M_INBUF_EN:       0/     60     0%
+Info: 	     IOB33S_INBUF_EN:       0/     61     0%
+Info: 	      IOB33_INBUF_EN:       2/    125     1%
+Info: 	IOB33M_TERM_OVERRIDE:       0/     60     0%
+Info: 	IOB33S_TERM_OVERRIDE:       0/     61     0%
+Info: 	 IOB33_TERM_OVERRIDE:       0/    125     0%
+Info: 	       PULL_OR_KEEP1:       0/    246     0%
+Info: 	            IDELAYE2:       0/    200     0%
+Info: 	        OLOGICE3_TFF:       0/    125     0%
+Info: 	      OLOGICE3_OUTFF:       0/    125     0%
+Info: 	       OLOGICE3_MISR:       0/    125     0%
+Info: 	           OSERDESE2:       8/    125     6%
+Info: 	        ILOGICE3_IFF:       0/    125     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:       0/    125     0%
+Info: 	           ISERDESE2:       0/    125     0%
+Info: 	               BUFIO:       0/     16     0%
+Info: 	            BUFGCTRL:       4/     32    12%
+Info: 	                 PS7:       1/      1   100%
+Info: 	               BSCAN:       0/      4     0%
+Info: 	            DCIRESET:       0/      1     0%
+Info: 	            DNA_PORT:       0/      1     0%
+Info: 	           EFUSE_USR:       0/      1     0%
+Info: 	                BUFG:       0/     32     0%
+Info: 	              BUFHCE:       0/     72     0%
+Info: 	            FIFO18E1:       0/    140     0%
+Info: 	          IDELAYCTRL:       0/      4     0%
+Info: 	            INVERTER:       4/     61     6%
+Info: 	          MMCME2_ADV:       3/      4    75%
+Info: 	        OLOGICE2_TFF:       0/    125     0%
+Info: 	      OLOGICE2_OUTFF:       0/    125     0%
+Info: 	           PLLE2_ADV:       0/      4     0%
+Info: 	            RAMB18E1:      76/    280    27%
+Info: 	            RAMB36E1:      58/    140    41%
+Info: 	           SELMUX2_1:     597/  40400     1%
+Info: 	        RAMBFIFO36E1:       0/    140     0%
+Info: 	           FRAME_ECC:       0/      1     0%
+Info: 	                ICAP:       0/      2     0%
+Info: 	             STARTUP:       0/      1     0%
+Info: 	          USR_ACCESS:       0/      1     0%
+Info: 	        ILOGICE2_IFF:       0/    125     0%
+Info: 	       OLOGICE2_MISR:       0/    125     0%
+
+Info:     source at X92Y77 reached 768 of 2401 offsets
+Info:     source at X81Y84 reached 752 of 2401 offsets
+Info:     source at X103Y68 reached 517 of 2401 offsets
+Info: Delay matrix: 1484 of 2401 offsets measured from 3 sources in 1.39s (window 24).
+Info: Delay matrix: interpolated 917 structural holes.
+Info: Delay matrix: out-of-window rates 16.1 ps/tile (x), 20.0 ps/tile (y).
+Info: clock-tree: no clock delays measured for xc7z020, global clocks keep their routed delay
+Info: Indexed 774 control sets.
+Info: Placed 33 cells based on constraints.
+Info: Creating initial analytic placement for 52130 cells, random placement wirelen = 14282000.
+Info:     at initial placer iter 0, wirelen = 45791
+Info:     at initial placer iter 1, wirelen = 42326
+Info:     at initial placer iter 2, wirelen = 42405
+Info:     at initial placer iter 3, wirelen = 42375
+Info: Running main analytical placer, max placement attempts per cell = 1060393352.
+Info:     at iteration #1, type ALL: wirelen solved = 42331, spread = 3842470, legal = 7026277; time = 146.01s
+Info:         [diag] solve 1.6s, spread 0.5s, legalise 143.9s
+Info:     at iteration #2, type ALL: wirelen solved = 306819, spread = 2859329, legal = 5628968; time = 123.91s
+Info:         [diag] solve 1.6s, spread 0.6s, legalise 121.7s
+Info:     at iteration #3, type ALL: wirelen solved = 421528, spread = 2530648, legal = 5267107; time = 123.46s
+Info:         [diag] solve 1.4s, spread 0.5s, legalise 121.5s
+Info:     at iteration #4, type ALL: wirelen solved = 490762, spread = 2434801, legal = 4585319; time = 112.16s
+Info:         [diag] solve 1.4s, spread 0.6s, legalise 110.1s
+Info:     at iteration #5, type ALL: wirelen solved = 537052, spread = 2383370, legal = 4430182; time = 107.69s
+Info:         [diag] solve 1.3s, spread 0.4s, legalise 106.0s
+Info:     at iteration #6, type ALL: wirelen solved = 615861, spread = 2119888, legal = 4348204; time = 118.72s
+Info:         [diag] solve 1.3s, spread 0.5s, legalise 116.8s
+Info:     at iteration #7, type ALL: wirelen solved = 688959, spread = 2054494, legal = 3767561; time = 198.17s
+Info:         [diag] solve 1.3s, spread 0.6s, legalise 196.3s
+Info:     at iteration #8, type ALL: wirelen solved = 745117, spread = 1994171, legal = 3375960; time = 83.59s
+Info:         [diag] solve 1.4s, spread 0.7s, legalise 81.4s
+Info:     at iteration #9, type ALL: wirelen solved = 786617, spread = 2057661, legal = 3148139; time = 78.29s
+Info:         [diag] solve 1.3s, spread 0.6s, legalise 76.3s
+Info:     at iteration #10, type ALL: wirelen solved = 841274, spread = 1999903, legal = 2827499; time = 61.81s
+Info:         [diag] solve 1.3s, spread 0.6s, legalise 59.9s
+Info:     at iteration #11, type ALL: wirelen solved = 856518, spread = 2095070, legal = 2674820; time = 42.58s
+Info:         [diag] solve 1.2s, spread 0.7s, legalise 40.6s
+Info:     at iteration #12, type ALL: wirelen solved = 906697, spread = 1975776, legal = 2408720; time = 28.54s
+Info:         [diag] solve 1.3s, spread 0.6s, legalise 26.6s
+Info:     at iteration #13, type ALL: wirelen solved = 910850, spread = 1950797, legal = 2544970; time = 33.30s
+Info:         [diag] solve 1.3s, spread 0.6s, legalise 31.4s
+Info:     at iteration #14, type ALL: wirelen solved = 955769, spread = 1926559, legal = 2415476; time = 46.67s
+Info:         [diag] solve 1.2s, spread 0.5s, legalise 44.9s
+Info:     at iteration #15, type ALL: wirelen solved = 963950, spread = 1962204, legal = 2426178; time = 29.30s
+Info:         [diag] solve 1.2s, spread 0.5s, legalise 27.6s
+Info: HeAP Placer Time: 1352.06s
+Info:   of which solving equations: 26.50s
+Info:   of which spreading cells: 7.09s
+Info:   of which strict legalisation: 1304.90s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 1773, wirelen = 2408720
+Info:   at iteration #5: temp = 0.000000, timing cost = 1698, wirelen = 2286673
+Info:   at iteration #10: temp = 0.000000, timing cost = 1630, wirelen = 2262856
+Info:   at iteration #15: temp = 0.000000, timing cost = 1606, wirelen = 2252134
+Info:   at iteration #20: temp = 0.000000, timing cost = 1589, wirelen = 2245758
+Info:   at iteration #25: temp = 0.000000, timing cost = 1570, wirelen = 2241057
+Info:   at iteration #30: temp = 0.000000, timing cost = 1563, wirelen = 2237506
+Info:   at iteration #35: temp = 0.000000, timing cost = 1560, wirelen = 2235044
+Info:   at iteration #40: temp = 0.000000, timing cost = 1557, wirelen = 2233006
+Info:   at iteration #45: temp = 0.000000, timing cost = 1572, wirelen = 2231582
+Info:   at iteration #50: temp = 0.000000, timing cost = 1583, wirelen = 2230385
+Info:   at iteration #55: temp = 0.000000, timing cost = 1581, wirelen = 2229832
+Info:   at iteration #60: temp = 0.000000, timing cost = 1581, wirelen = 2229675
+Info:   at iteration #62: temp = 0.000000, timing cost = 1581, wirelen = 2229613 
+Info: SA placement time 414.70s
+
+Info: Max frequency for clock 'pclk': 111.86 MHz (PASS at 62.50 MHz)
+Info: Max frequency for clock 'vclk': 81.34 MHz (PASS at 62.50 MHz)
+Info: Max frequency for clock 'cclk': 79.22 MHz (PASS at 62.50 MHz)
+
+Info: Clock '$PACKER_VCC_NET' has no interior paths
+
+Info: Max delay negedge $PACKER_VCC_NET -> posedge vclk: 3.06 ns
+Info: Max delay posedge cclk            -> posedge pclk: 5.32 ns
+Info: Max delay posedge cclk            -> posedge vclk: 8.17 ns
+Info: Max delay posedge pclk            -> posedge cclk: 0.99 ns
+Info: Max delay posedge vclk            -> posedge cclk: 2.79 ns
+
+Info: Slack histogram:
+Info:  legend: * represents 344 endpoint(s)
+Info:          + represents [1,344) endpoint(s)
+Info: [  3377,   3986) |+
+Info: [  3986,   4595) |+
+Info: [  4595,   5204) |+
+Info: [  5204,   5813) |*+
+Info: [  5813,   6422) |*+
+Info: [  6422,   7031) |**+
+Info: [  7031,   7640) |**+
+Info: [  7640,   8249) |*****+
+Info: [  8249,   8858) |******+
+Info: [  8858,   9467) |********+
+Info: [  9467,  10076) |***********+
+Info: [ 10076,  10685) |***********+
+Info: [ 10685,  11294) |********+
+Info: [ 11294,  11903) |*******+
+Info: [ 11903,  12512) |************+
+Info: [ 12512,  13121) |*************+
+Info: [ 13121,  13730) |***************+
+Info: [ 13730,  14339) |**********************+
+Info: [ 14339,  14948) |***************************************+
+Info: [ 14948,  15557) |************************************************************ 
+Info: Checksum: 0xf0218aa2
+Info: bram-place: no clock delays measured for xc7z020, block RAMs keep the heap placement (-o bram-place=force to run it)
+Info: Running post-placement legalisation...
+Info: Tieing unused PS7 inputs to constants...
+Info: Routing global clocks...
+Info:     routing clock 'pclk'
+Info:     routing clock 'vclk'
+Info:     routing clock 'cclk'
+Info:     routing clock 'o3'
+Info:     routing clock 'sclk'
+Info:     routing clock 'o1'
+Info:     routing clock 'o0'
+Info:     routing clock 'o2'
+Info: Running router2...
+Info: Setting up routing resources...
+Info:     partition cuts moved from (92, 94) to (46, 85): nets straddling both 3313 -> 846
+Info: Running main router loop...
+Info:         [diag] multithreaded part done; single-threaded part: 55857 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 5585/55857 nets, 4s elapsed, slowest net so far $techmap1269828$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo.w_rd.A[1] (153 ms)
+Info:         [diag] cross-partition: 0 nets routed in 11142 parallel batches, 0 to retry serially, 44715 serial
+Info:         [diag] single-threaded: 11170/55857 nets, 7s elapsed, slowest net so far $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (385 ms)
+Info:         [diag] single-threaded: 16755/55857 nets, 33s elapsed, slowest net so far u_ctl.u_ctl.u_vfu.res_rp[9] (421 ms)
+Info:         [diag] single-threaded: 22340/55857 nets, 44s elapsed, slowest net so far u_ctl.u_ctl.u_vfu.res_wp[8] (991 ms)
+Info:         [diag] single-threaded: 27925/55857 nets, 48s elapsed, slowest net so far u_ctl.u_ctl.u_vfu.res_wp[8] (991 ms)
+Info:         [diag] single-threaded: 33510/55857 nets, 60s elapsed, slowest net so far u_ctl.u_ctl.u_vfu.res_wp[8] (991 ms)
+Info:         [diag] single-threaded: 39095/55857 nets, 78s elapsed, slowest net so far $PACKER_VCC_NET (1580 ms)
+Info:         [diag] single-threaded: 44680/55857 nets, 103s elapsed, slowest net so far $PACKER_VCC_NET (1580 ms)
+Info:         [diag] single-threaded: 50265/55857 nets, 139s elapsed, slowest net so far $PACKER_VCC_NET (1580 ms)
+Info:         [diag] single-threaded: 55850/55857 nets, 199s elapsed, slowest net so far $PACKER_GND_NET (5483 ms)
+Info:     iter=1 wires=1702973 overused=86644 overuse=94548 archfail=NA
+Info:         [diag] iter 1 took 251s, 49830 nets queued for next iter, worst wire shared by 5 nets
+Info:         [diag] overuse by wire type: PINFEED=20036 LUTINPUT=19717 DOUBLE=16047 SINGLE=10455 VQUAD=9163
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y100..103)=316 (x128..131,y96..99)=287 (x132..135,y100..103)=282 (x108..111,y36..39)=279 (x132..135,y112..115)=269
+Info:         [diag] hier overuse-wires 44392 : (anon)
+Info:         [diag] hier overuse-wires 10278 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 9886 : u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1
+Info:         [diag] hier overuse-wires 3283 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk2
+Info:         [diag] hier overuse-wires 3147 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo
+Info:         [diag] hier overuse-wires 2447 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 2441 : u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1
+Info:         [diag] hier overuse-wires 2339 : u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ
+Info:         [diag] hier overuse-wires 2288 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 1795 : u_ps7
+Info:         [diag] hier overuse-wires 1309 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 1298 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 1291 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 1282 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x128,y100) hier 142 : (anon)
+Info:         [diag] block(x128,y100) hier 31 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y100) hier 29 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y100) hier 24 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y100) hier 18 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y100) hier 17 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x128,y96) hier 127 : (anon)
+Info:         [diag] block(x128,y96) hier 21 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 17 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 14 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x128,y96) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y96) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y100) hier 136 : (anon)
+Info:         [diag] block(x132,y100) hier 16 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x132,y100) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y100) hier 10 : u_ctl.u_ctl.u_vsu.r_imm[0]
+Info:         [diag] block(x132,y100) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y100) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hog net #1: $techmap1269828$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo.w_rd.A[1] (overuse 705, 483 sinks)
+Info:         [diag] hog net #2: $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (overuse 685, 1238 sinks)
+Info:         [diag] hog net #3: u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_empty (overuse 552, 468 sinks)
+Info:         [diag] hog net #4: $techmap1270601$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1.samplerFifo.w_rd.A[1] (overuse 365, 318 sinks)
+Info:         [diag] hog net #5: u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1.smp_empty (overuse 362, 308 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 19343 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 1934/19343 nets, 138s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[307] (5176 ms)
+Info:         [diag] single-threaded: 3868/19343 nets, 140s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[307] (5176 ms)
+Info:         [diag] cross-partition: 0 nets routed in 4658 parallel batches, 0 to retry serially, 14685 serial
+Info:         [diag] single-threaded: 5802/19343 nets, 465s elapsed, slowest net so far u_fb.waddr[1] (8931 ms)
+Info:         [diag] single-threaded: 7736/19343 nets, 727s elapsed, slowest net so far u_fb.waddr[8] (10868 ms)
+Info:         [diag] single-threaded: 9670/19343 nets, 781s elapsed, slowest net so far u_fb.waddr[8] (10868 ms)
+Info:         [diag] single-threaded: 11604/19343 nets, 789s elapsed, slowest net so far u_fb.waddr[8] (10868 ms)
+Info:         [diag] single-threaded: 13538/19343 nets, 793s elapsed, slowest net so far u_fb.waddr[8] (10868 ms)
+Info:         [diag] single-threaded: 15472/19343 nets, 1066s elapsed, slowest net so far u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1.cache.bankQ[3][6] (13733 ms)
+Info:         [diag] single-threaded: 17406/19343 nets, 1307s elapsed, slowest net so far u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1.cache.bankQ[3][6] (13733 ms)
+Info:         [diag] single-threaded: 19340/19343 nets, 1560s elapsed, slowest net so far u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1.cache.bankQ[3][7] (17008 ms)
+Info:     iter=2 wires=1780198 overused=33284 overuse=33751 archfail=NA
+Info:         [diag] iter 2 took 2109s, 21985 nets queued for next iter, worst wire shared by 4 nets
+Info:         [diag] overuse by wire type: PINFEED=10487 LUTINPUT=10483 DOUBLE=4380 SINGLE=3560 VQUAD=1718
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y100..103)=192 (x128..131,y112..115)=161 (x128..131,y96..99)=159 (x132..135,y100..103)=152 (x132..135,y112..115)=144
+Info:         [diag] hier overuse-wires 19560 : (anon)
+Info:         [diag] hier overuse-wires 2648 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 2414 : u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1
+Info:         [diag] hier overuse-wires 1219 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo
+Info:         [diag] hier overuse-wires 887 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 878 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk2
+Info:         [diag] hier overuse-wires 852 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 785 : u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ
+Info:         [diag] hier overuse-wires 696 : u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1
+Info:         [diag] hier overuse-wires 574 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 569 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 519 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 515 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 480 : u_ps7
+Info:         [diag] block(x128,y100) hier 113 : (anon)
+Info:         [diag] block(x128,y100) hier 24 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y100) hier 18 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y100) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y100) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y100) hier 6 : u_ctl.u_ctl.u_vsu.mulA[127]
+Info:         [diag] block(x128,y112) hier 141 : (anon)
+Info:         [diag] block(x128,y112) hier 10 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x128,y112) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y112) hier 7 : u_ctl.u_ctl.u_vsu.r_fp2
+Info:         [diag] block(x128,y112) hier 7 : u_ctl.u_ctl.u_vsu.mulA[73]
+Info:         [diag] block(x128,y112) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 71 : (anon)
+Info:         [diag] block(x128,y96) hier 25 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 16 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y96) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.r_opB[28]
+Info:         [diag] hog net #1: $techmap1269828$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo.w_rd.A[1] (overuse 322, 483 sinks)
+Info:         [diag] hog net #2: u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_empty (overuse 239, 468 sinks)
+Info:         [diag] hog net #3: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 206, 308 sinks)
+Info:         [diag] hog net #4: $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (overuse 156, 1238 sinks)
+Info:         [diag] hog net #5: $techmap1270601$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1.samplerFifo.w_rd.A[1] (overuse 155, 318 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 6799 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 679/6799 nets, 79s elapsed, slowest net so far $abc$1257739$aiger1257738$123479 (4876 ms)
+Info:         [diag] single-threaded: 1358/6799 nets, 85s elapsed, slowest net so far u_bridge.addr[13] (5055 ms)
+Info:         [diag] cross-partition: 0 nets routed in 1897 parallel batches, 0 to retry serially, 4902 serial
+Info:         [diag] single-threaded: 2037/6799 nets, 176s elapsed, slowest net so far u_bridge.addr[13] (5055 ms)
+Info:         [diag] single-threaded: 2716/6799 nets, 271s elapsed, slowest net so far u_bridge.addr[13] (5055 ms)
+Info:         [diag] single-threaded: 3395/6799 nets, 317s elapsed, slowest net so far u_bridge.addr[13] (5055 ms)
+Info:         [diag] single-threaded: 4074/6799 nets, 329s elapsed, slowest net so far u_bridge.addr[13] (5055 ms)
+Info:         [diag] single-threaded: 4753/6799 nets, 330s elapsed, slowest net so far u_bridge.addr[13] (5055 ms)
+Info:         [diag] single-threaded: 5432/6799 nets, 402s elapsed, slowest net so far $abc$1257739$aiger1257738$123471b (6905 ms)
+Info:         [diag] single-threaded: 6111/6799 nets, 498s elapsed, slowest net so far $abc$1257739$aiger1257738$123471b (6905 ms)
+Info:         [diag] single-threaded: 6790/6799 nets, 568s elapsed, slowest net so far u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1.cache.bankQ[3][14] (7736 ms)
+Info:     iter=3 wires=1802725 overused=16423 overuse=16528 archfail=NA
+Info:         [diag] iter 3 took 959s, 12110 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: LUTINPUT=4928 PINFEED=4928 DOUBLE=2429 SINGLE=2096 BENTQUAD=525
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y96..99)=143 (x128..131,y92..95)=127 (x132..135,y60..63)=112 (x132..135,y56..59)=110 (x132..135,y100..103)=105
+Info:         [diag] hier overuse-wires 10548 : (anon)
+Info:         [diag] hier overuse-wires 1014 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 696 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo
+Info:         [diag] hier overuse-wires 542 : u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1
+Info:         [diag] hier overuse-wires 418 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 393 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 363 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 362 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 327 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 263 : u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ
+Info:         [diag] hier overuse-wires 261 : u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1
+Info:         [diag] hier overuse-wires 252 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 243 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 193 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y96) hier 84 : (anon)
+Info:         [diag] block(x128,y96) hier 16 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.raddrA[0]
+Info:         [diag] block(x128,y96) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y92) hier 72 : (anon)
+Info:         [diag] block(x128,y92) hier 22 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y92) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y92) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y92) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y92) hier 5 : u_ctl.u_ctl.u_vsu.r_dst[0]\FDRE
+Info:         [diag] block(x132,y60) hier 65 : (anon)
+Info:         [diag] block(x132,y60) hier 26 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y60) hier 17 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y60) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y60) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hog net #1: $techmap1269828$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo.w_rd.A[1] (overuse 235, 483 sinks)
+Info:         [diag] hog net #2: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 135, 308 sinks)
+Info:         [diag] hog net #3: u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_empty (overuse 105, 468 sinks)
+Info:         [diag] hog net #4: $techmap1287581$auto$abc9_ops.cc:1550:reintegrate$1260405.A[0] (overuse 96, 128 sinks)
+Info:         [diag] hog net #5: $techmap1269380$abc$1257739$lut$aiger1257738$176573.A[3] (overuse 90, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 3012 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 301/3012 nets, 39s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[385] (3824 ms)
+Info:         [diag] single-threaded: 602/3012 nets, 53s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (4796 ms)
+Info:         [diag] cross-partition: 0 nets routed in 816 parallel batches, 0 to retry serially, 2196 serial
+Info:         [diag] single-threaded: 903/3012 nets, 89s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[115] (5978 ms)
+Info:         [diag] single-threaded: 1204/3012 nets, 122s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[115] (5978 ms)
+Info:         [diag] single-threaded: 1505/3012 nets, 137s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[115] (5978 ms)
+Info:         [diag] single-threaded: 1806/3012 nets, 141s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[115] (5978 ms)
+Info:         [diag] single-threaded: 2107/3012 nets, 142s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[115] (5978 ms)
+Info:         [diag] single-threaded: 2408/3012 nets, 155s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[115] (5978 ms)
+Info:         [diag] single-threaded: 2709/3012 nets, 178s elapsed, slowest net so far $abc$1257739$aiger1257738$123450 (6453 ms)
+Info:         [diag] single-threaded: 3010/3012 nets, 192s elapsed, slowest net so far $abc$1257739$aiger1257738$123450 (6453 ms)
+Info:     iter=4 wires=1814676 overused=10035 overuse=10096 archfail=NA
+Info:         [diag] iter 4 took 407s, 7695 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: PINFEED=2754 LUTINPUT=2754 DOUBLE=1665 SINGLE=1567 BENTQUAD=276
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y96..99)=117 (x104..107,y60..63)=106 (x128..131,y100..103)=106 (x132..135,y100..103)=104 (x104..107,y56..59)=104
+Info:         [diag] hier overuse-wires 6444 : (anon)
+Info:         [diag] hier overuse-wires 468 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 331 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 298 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 266 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo
+Info:         [diag] hier overuse-wires 241 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 221 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 216 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 190 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 155 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 153 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 152 : u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1
+Info:         [diag] hier overuse-wires 139 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 125 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y96) hier 67 : (anon)
+Info:         [diag] block(x128,y96) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y96) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.w_addr[0]
+Info:         [diag] block(x104,y60) hier 66 : (anon)
+Info:         [diag] block(x104,y60) hier 28 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tvalid
+Info:         [diag] block(x104,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x104,y60) hier 5 : u_rix.dma.MemPacker.rLane
+Info:         [diag] block(x104,y60) hier 4 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y100) hier 69 : (anon)
+Info:         [diag] block(x128,y100) hier 16 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y100) hier 13 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y100) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y100) hier 5 : u_ctl.u_ctl.u_vsu.fb[1]
+Info:         [diag] block(x128,y100) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hog net #1: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 97, 308 sinks)
+Info:         [diag] hog net #2: $techmap1269828$abc$1257739$lut\u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo.w_rd.A[1] (overuse 81, 483 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.r_fp2 (overuse 79, 198 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.vfu_own (overuse 77, 200 sinks)
+Info:         [diag] hog net #5: $PACKER_VCC_NET (overuse 66, 49223 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 1369 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 136/1369 nets, 8s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[388] (2024 ms)
+Info:         [diag] single-threaded: 272/1369 nets, 18s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] cross-partition: 0 nets routed in 323 parallel batches, 0 to retry serially, 1046 serial
+Info:         [diag] single-threaded: 408/1369 nets, 37s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] single-threaded: 544/1369 nets, 47s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] single-threaded: 680/1369 nets, 50s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] single-threaded: 816/1369 nets, 51s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] single-threaded: 952/1369 nets, 51s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] single-threaded: 1088/1369 nets, 52s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[26] (3531 ms)
+Info:         [diag] single-threaded: 1224/1369 nets, 63s elapsed, slowest net so far x_rdata[36] (5470 ms)
+Info:         [diag] single-threaded: 1360/1369 nets, 67s elapsed, slowest net so far x_rdata[36] (5470 ms)
+Info:     iter=5 wires=1820914 overused=7163 overuse=7192 archfail=NA
+Info:         [diag] iter 5 took 166s, 5645 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: PINFEED=1784 LUTINPUT=1784 DOUBLE=1283 SINGLE=1237 BENTQUAD=203
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y60..63)=104 (x132..135,y56..59)=102 (x128..131,y96..99)=101 (x128..131,y100..103)=90 (x104..107,y56..59)=88
+Info:         [diag] hier overuse-wires 4552 : (anon)
+Info:         [diag] hier overuse-wires 273 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 264 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 255 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 224 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 174 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 166 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 132 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 126 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo
+Info:         [diag] hier overuse-wires 111 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 103 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 86 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 78 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 75 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x104,y60) hier 70 : (anon)
+Info:         [diag] block(x104,y60) hier 24 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 7 : u_rix.dma.MemPacker.rLane
+Info:         [diag] block(x104,y60) hier 6 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y60) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y60) hier 4 : u_rix.rixef.colorBuffer.write_mmu_tvalid
+Info:         [diag] block(x132,y56) hier 51 : (anon)
+Info:         [diag] block(x132,y56) hier 22 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 17 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 10 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x132,y56) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y96) hier 57 : (anon)
+Info:         [diag] block(x128,y96) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.r_opB[28]
+Info:         [diag] block(x128,y96) hier 4 : u_ctl.u_ctl.u_vsu.fb[1]
+Info:         [diag] hog net #1: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 71, 308 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 65, 176 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.r_imm[0] (overuse 55, 128 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.r_fp2 (overuse 46, 198 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[5] (overuse 45, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 718 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 71/718 nets, 5s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[388] (1611 ms)
+Info:         [diag] cross-partition: 0 nets routed in 137 parallel batches, 0 to retry serially, 581 serial
+Info:         [diag] single-threaded: 142/718 nets, 11s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.smp_previousColor[27] (2088 ms)
+Info:         [diag] single-threaded: 213/718 nets, 20s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 284/718 nets, 24s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 355/718 nets, 25s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 426/718 nets, 25s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 497/718 nets, 26s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 568/718 nets, 27s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 639/718 nets, 30s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:         [diag] single-threaded: 710/718 nets, 33s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[282] (2252 ms)
+Info:     iter=6 wires=1825896 overused=6257 overuse=6281 archfail=NA
+Info:         [diag] iter 6 took 113s, 4797 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: PINFEED=1490 LUTINPUT=1490 DOUBLE=1160 SINGLE=1095 BENTQUAD=217
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y96..99)=114 (x132..135,y100..103)=91 (x132..135,y56..59)=81 (x128..131,y56..59)=81 (x100..103,y56..59)=80
+Info:         [diag] hier overuse-wires 3938 : (anon)
+Info:         [diag] hier overuse-wires 248 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 238 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 200 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 158 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 150 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 143 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 104 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 104 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 79 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 79 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 77 : u_ctl.u_ctl.u_vsu.r_imm[0]
+Info:         [diag] hier overuse-wires 76 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 76 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] block(x128,y96) hier 57 : (anon)
+Info:         [diag] block(x128,y96) hier 13 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.fb[2]
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 7 : u_ctl.u_ctl.u_vsu.w_addr[4]
+Info:         [diag] block(x132,y100) hier 52 : (anon)
+Info:         [diag] block(x132,y100) hier 12 : u_ctl.u_ctl.u_vsu.r_imm[0]
+Info:         [diag] block(x132,y100) hier 7 : u_ctl.u_ctl.u_vsu.r_op[0]
+Info:         [diag] block(x132,y100) hier 6 : u_ctl.u_ctl.u_vsu.r_op[1]
+Info:         [diag] block(x132,y100) hier 6 : u_ctl.u_ctl.u_vsu.raddrA[5]
+Info:         [diag] block(x132,y100) hier 5 : u_ctl.u_ctl.u_vsu.r_op[3]
+Info:         [diag] block(x132,y56) hier 34 : (anon)
+Info:         [diag] block(x132,y56) hier 22 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.pk_lane[1]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 104, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.r_imm[0] (overuse 79, 128 sinks)
+Info:         [diag] hog net #3: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 61, 308 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.r_fp2 (overuse 47, 198 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 46, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 543 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 54/543 nets, 2s elapsed, slowest net so far $techmap1270682$abc$1257739$lut$aiger1257738$168954.A[3] (1129 ms)
+Info:         [diag] cross-partition: 0 nets routed in 99 parallel batches, 0 to retry serially, 444 serial
+Info:         [diag] single-threaded: 108/543 nets, 7s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[16] (1709 ms)
+Info:         [diag] single-threaded: 162/543 nets, 11s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 216/543 nets, 12s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 270/543 nets, 14s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 324/543 nets, 14s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 378/543 nets, 14s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 432/543 nets, 18s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 486/543 nets, 22s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:         [diag] single-threaded: 540/543 nets, 23s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[129] (1966 ms)
+Info:     iter=7 wires=1829969 overused=5360 overuse=5390 archfail=NA
+Info:         [diag] iter 7 took 90s, 4303 nets queued for next iter, worst wire shared by 4 nets
+Info:         [diag] overuse by wire type: PINFEED=1189 LUTINPUT=1189 DOUBLE=1074 SINGLE=980 BENTQUAD=214
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y96..99)=94 (x132..135,y56..59)=88 (x104..107,y56..59)=78 (x132..135,y100..103)=76 (x128..131,y100..103)=75
+Info:         [diag] hier overuse-wires 3474 : (anon)
+Info:         [diag] hier overuse-wires 215 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 195 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 190 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 161 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 149 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 124 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 95 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 94 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 74 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 72 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 52 : u_ctl.u_ctl.u_vsu.r_imm[0]
+Info:         [diag] hier overuse-wires 49 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 45 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x128,y96) hier 56 : (anon)
+Info:         [diag] block(x128,y96) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 6 : u_ctl.u_ctl.u_vsu.mulA[28]
+Info:         [diag] block(x128,y96) hier 6 : u_ctl.u_ctl.u_vsu.mulA[31]
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 23 : (anon)
+Info:         [diag] block(x132,y56) hier 21 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 16 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y56) hier 7 : u_ctl.u_ctl.per_q[8]\LUT5
+Info:         [diag] block(x104,y56) hier 69 : (anon)
+Info:         [diag] block(x104,y56) hier 10 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[27]
+Info:         [diag] block(x104,y56) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y56) hier 3 : u_rix.rixef.graphicCore.triangleParams[1157]
+Info:         [diag] block(x104,y56) hier 2 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.curr_tex1_r[26]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 74, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.r_imm[0] (overuse 52, 128 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.vfu_own (overuse 43, 200 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.w_addr[0] (overuse 42, 640 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[0] (overuse 40, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 422 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 42/422 nets, 3s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[388] (765 ms)
+Info:         [diag] cross-partition: 0 nets routed in 48 parallel batches, 0 to retry serially, 374 serial
+Info:         [diag] single-threaded: 84/422 nets, 7s elapsed, slowest net so far u_rix.dma.addrStart[2] (1159 ms)
+Info:         [diag] single-threaded: 126/422 nets, 7s elapsed, slowest net so far u_rix.dma.addrStart[2] (1159 ms)
+Info:         [diag] single-threaded: 168/422 nets, 11s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:         [diag] single-threaded: 210/422 nets, 12s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:         [diag] single-threaded: 252/422 nets, 12s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:         [diag] single-threaded: 294/422 nets, 13s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:         [diag] single-threaded: 336/422 nets, 15s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:         [diag] single-threaded: 378/422 nets, 20s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:         [diag] single-threaded: 420/422 nets, 23s elapsed, slowest net so far u_rix.dma.addrStart[27] (2611 ms)
+Info:     iter=8 wires=1833721 overused=5059 overuse=5073 archfail=NA
+Info:         [diag] iter 8 took 82s, 4109 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: PINFEED=1052 LUTINPUT=1052 SINGLE=1009 DOUBLE=1006 BENTQUAD=216
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y96..99)=83 (x132..135,y56..59)=81 (x128..131,y56..59)=74 (x128..131,y64..67)=67 (x128..131,y100..103)=64
+Info:         [diag] hier overuse-wires 3111 : (anon)
+Info:         [diag] hier overuse-wires 212 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 210 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 183 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 144 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 140 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 132 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 113 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 84 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 73 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 52 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 50 : u_ctl.u_ctl.vfu_own
+Info:         [diag] hier overuse-wires 49 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 47 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] block(x128,y96) hier 74 : (anon)
+Info:         [diag] block(x128,y96) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.mulA[26]
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x132,y56) hier 21 : (anon)
+Info:         [diag] block(x132,y56) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.pk_lane[1]
+Info:         [diag] block(x128,y56) hier 17 : (anon)
+Info:         [diag] block(x128,y56) hier 17 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x128,y56) hier 4 : u_ctl.u_ctl.u_vsu.raddrA[2]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 52, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 50, 200 sinks)
+Info:         [diag] hog net #3: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 43, 308 sinks)
+Info:         [diag] hog net #4: $techmap1271843$abc$1257739$lut$aiger1257738$182031.A[2] (overuse 40, 65 sinks)
+Info:         [diag] hog net #5: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 38, 143 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 402 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 40/402 nets, 5s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[388] (1241 ms)
+Info:         [diag] cross-partition: 0 nets routed in 41 parallel batches, 0 to retry serially, 361 serial
+Info:         [diag] single-threaded: 80/402 nets, 11s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 120/402 nets, 12s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 160/402 nets, 15s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 200/402 nets, 16s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 240/402 nets, 16s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 280/402 nets, 22s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 320/402 nets, 23s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 360/402 nets, 25s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:         [diag] single-threaded: 400/402 nets, 27s elapsed, slowest net so far u_rix.cmd_axis_tdata[13] (2924 ms)
+Info:     iter=9 wires=1837037 overused=4909 overuse=4931 archfail=NA
+Info:         [diag] iter 9 took 99s, 3957 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1029 SINGLE=973 PINFEED=944 LUTINPUT=944 BENTQUAD=217
+Info:         [diag] hottest 4x4 tile blocks: (x132..135,y56..59)=74 (x104..107,y56..59)=74 (x128..131,y60..63)=71 (x128..131,y56..59)=69 (x132..135,y60..63)=68
+Info:         [diag] hier overuse-wires 2922 : (anon)
+Info:         [diag] hier overuse-wires 250 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 183 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 181 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 147 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 131 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 123 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 96 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 89 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 73 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 63 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 50 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 50 : u_ctl.u_ctl.vfu_own
+Info:         [diag] hier overuse-wires 48 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] block(x132,y56) hier 21 : (anon)
+Info:         [diag] block(x132,y56) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.per_q[8]\LUT5
+Info:         [diag] block(x132,y56) hier 7 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x104,y56) hier 39 : (anon)
+Info:         [diag] block(x104,y56) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.curr_tex0_s[13]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[0]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu._zz_execute_BranchPlugin_branch_src2\FDRE
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[13]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[4]
+Info:         [diag] block(x128,y60) hier 19 : (anon)
+Info:         [diag] block(x128,y60) hier 7 : u_ctl.u_ctl.u_vsu.dv_pend\FDRE
+Info:         [diag] block(x128,y60) hier 7 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y60) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y60) hier 4 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x128,y60) hier 4 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hog net #1: u_ctl.u_ctl.vfu_own (overuse 50, 200 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 50, 176 sinks)
+Info:         [diag] hog net #3: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 48, 143 sinks)
+Info:         [diag] hog net #4: u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready (overuse 40, 57 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[0] (overuse 38, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 403 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 24 parallel batches, 0 to retry serially, 379 serial
+Info:         [diag] single-threaded: 40/403 nets, 13s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 80/403 nets, 19s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 120/403 nets, 20s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 160/403 nets, 22s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 200/403 nets, 23s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 240/403 nets, 23s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 280/403 nets, 27s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 320/403 nets, 32s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 360/403 nets, 37s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:         [diag] single-threaded: 400/403 nets, 45s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[19] (6635 ms)
+Info:     iter=10 wires=1840558 overused=4947 overuse=4961 archfail=NA
+Info:         [diag] iter 10 took 134s, 3913 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1036 SINGLE=1009 PINFEED=976 LUTINPUT=976 BENTQUAD=199
+Info:         [diag] hottest 4x4 tile blocks: (x132..135,y60..63)=85 (x128..131,y96..99)=71 (x132..135,y56..59)=68 (x132..135,y96..99)=67 (x104..107,y64..67)=66
+Info:         [diag] hier overuse-wires 2816 : (anon)
+Info:         [diag] hier overuse-wires 268 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 222 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 179 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 135 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 132 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 122 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 120 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 113 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 96 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 56 : u_ctl.u_ctl.vfu_own
+Info:         [diag] hier overuse-wires 56 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 53 : u_ctl.u_ctl.u_vsu.sb_fp[8]
+Info:         [diag] hier overuse-wires 53 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x132,y60) hier 39 : (anon)
+Info:         [diag] block(x132,y60) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y60) hier 13 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y60) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y60) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y60) hier 5 : u_ctl.rst_v\FDRE
+Info:         [diag] block(x128,y96) hier 46 : (anon)
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y96) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 4 : u_ctl.u_ctl.u_vsu.w_data[10]
+Info:         [diag] block(x132,y56) hier 27 : (anon)
+Info:         [diag] block(x132,y56) hier 16 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.per_q[28]\LUT5
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] hog net #1: u_ctl.u_ctl.vfu_own (overuse 56, 200 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 55, 128 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 46, 176 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vfu.lane[0] (overuse 42, 136 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.w_addr[2] (overuse 40, 640 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 402 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 32 parallel batches, 0 to retry serially, 370 serial
+Info:         [diag] single-threaded: 40/402 nets, 2s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (911 ms)
+Info:         [diag] single-threaded: 80/402 nets, 5s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (911 ms)
+Info:         [diag] single-threaded: 120/402 nets, 14s elapsed, slowest net so far u_rix.dma.addrStart[25] (3623 ms)
+Info:         [diag] single-threaded: 160/402 nets, 14s elapsed, slowest net so far u_rix.dma.addrStart[25] (3623 ms)
+Info:         [diag] single-threaded: 200/402 nets, 17s elapsed, slowest net so far u_rix.dma.addrStart[25] (3623 ms)
+Info:         [diag] single-threaded: 240/402 nets, 17s elapsed, slowest net so far u_rix.dma.addrStart[25] (3623 ms)
+Info:         [diag] single-threaded: 280/402 nets, 22s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[17] (3769 ms)
+Info:         [diag] single-threaded: 320/402 nets, 23s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[17] (3769 ms)
+Info:         [diag] single-threaded: 360/402 nets, 27s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[17] (3769 ms)
+Info:         [diag] single-threaded: 400/402 nets, 27s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[17] (3769 ms)
+Info:     iter=11 wires=1843496 overused=4827 overuse=4845 archfail=NA
+Info:         [diag] iter 11 took 95s, 3916 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1056 SINGLE=1001 PINFEED=891 LUTINPUT=891 BENTQUAD=247
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y96..99)=82 (x132..135,y56..59)=81 (x128..131,y56..59)=73 (x128..131,y60..63)=70 (x132..135,y48..51)=66
+Info:         [diag] hier overuse-wires 2688 : (anon)
+Info:         [diag] hier overuse-wires 267 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 229 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 226 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 148 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 127 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 117 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 110 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 98 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 91 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 75 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 62 : u_ctl.u_ctl.vfu_own
+Info:         [diag] hier overuse-wires 54 : u_ctl.u_ctl.u_vsu.w_addr[4]
+Info:         [diag] hier overuse-wires 54 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x128,y96) hier 48 : (anon)
+Info:         [diag] block(x128,y96) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y96) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y96) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y96) hier 4 : u_ctl.u_ctl.u_vsu.r_opB[27]
+Info:         [diag] block(x128,y96) hier 4 : u_ctl.u_ctl.u_vsu.mulA[27]
+Info:         [diag] block(x132,y56) hier 32 : (anon)
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.per_q[8]\LUT5
+Info:         [diag] block(x132,y56) hier 4 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x128,y56) hier 15 : (anon)
+Info:         [diag] block(x128,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 11 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 6 : u_ctl.u_ctl.vfu_own
+Info:         [diag] block(x128,y56) hier 5 : u_ctl.u_ctl.pk_lane[1]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 75, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 62, 200 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.w_addr[4] (overuse 54, 640 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 49, 128 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.w_addr[2] (overuse 47, 640 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 338 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 21 parallel batches, 0 to retry serially, 317 serial
+Info:         [diag] single-threaded: 33/338 nets, 4s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[7] (2263 ms)
+Info:         [diag] single-threaded: 66/338 nets, 6s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[7] (2263 ms)
+Info:         [diag] single-threaded: 99/338 nets, 11s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 132/338 nets, 15s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 165/338 nets, 15s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 198/338 nets, 15s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 231/338 nets, 20s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 264/338 nets, 23s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 297/338 nets, 27s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:         [diag] single-threaded: 330/338 nets, 27s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[235] (5011 ms)
+Info:     iter=12 wires=1846506 overused=4946 overuse=4966 archfail=NA
+Info:         [diag] iter 12 took 117s, 4039 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1072 SINGLE=1028 LUTINPUT=919 PINFEED=919 BENTQUAD=265
+Info:         [diag] hottest 4x4 tile blocks: (x132..135,y56..59)=92 (x128..131,y56..59)=79 (x132..135,y60..63)=72 (x128..131,y60..63)=72 (x100..103,y56..59)=70
+Info:         [diag] hier overuse-wires 2804 : (anon)
+Info:         [diag] hier overuse-wires 236 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 232 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 186 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 151 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 145 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 102 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 101 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 95 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 91 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 81 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 71 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 53 : u_ctl.u_ctl.vfu_own
+Info:         [diag] hier overuse-wires 47 : u_ctl.u_ctl.u_vsu.w_addr[4]
+Info:         [diag] block(x132,y56) hier 28 : (anon)
+Info:         [diag] block(x132,y56) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y56) hier 7 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x132,y56) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 14 : (anon)
+Info:         [diag] block(x128,y56) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y56) hier 6 : u_ctl.u_ctl.u_vsu.fc[13]
+Info:         [diag] block(x128,y56) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y56) hier 6 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x132,y60) hier 32 : (anon)
+Info:         [diag] block(x132,y60) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y60) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y60) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y60) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y60) hier 5 : u_ctl.u_ctl.u_vsu.sb_fp[8]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 81, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 53, 200 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.w_addr[4] (overuse 48, 640 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 41, 128 sinks)
+Info:         [diag] hog net #5: $techmap1279872$auto$abc9_ops.cc:1550:reintegrate$1260609.A[0] (overuse 41, 308 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 379 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 20 parallel batches, 0 to retry serially, 359 serial
+Info:         [diag] single-threaded: 37/379 nets, 5s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[7] (1264 ms)
+Info:         [diag] single-threaded: 74/379 nets, 9s elapsed, slowest net so far u_bridge.id[9] (2388 ms)
+Info:         [diag] single-threaded: 111/379 nets, 10s elapsed, slowest net so far u_bridge.id[9] (2388 ms)
+Info:         [diag] single-threaded: 148/379 nets, 13s elapsed, slowest net so far u_bridge.id[9] (2388 ms)
+Info:         [diag] single-threaded: 185/379 nets, 13s elapsed, slowest net so far u_bridge.id[9] (2388 ms)
+Info:         [diag] single-threaded: 222/379 nets, 18s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$124172.A[7] (3585 ms)
+Info:         [diag] single-threaded: 259/379 nets, 39s elapsed, slowest net so far u_fb.q0e[10] (5039 ms)
+Info:         [diag] single-threaded: 296/379 nets, 40s elapsed, slowest net so far u_fb.q0e[10] (5039 ms)
+Info:         [diag] single-threaded: 333/379 nets, 54s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$124172.A[2] (5315 ms)
+Info:         [diag] single-threaded: 370/379 nets, 62s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$124172.A[2] (5315 ms)
+Info:     iter=13 wires=1850179 overused=4955 overuse=4969 archfail=NA
+Info:         [diag] iter 13 took 164s, 4105 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1124 SINGLE=1016 LUTINPUT=851 PINFEED=851 BENTQUAD=262
+Info:         [diag] hottest 4x4 tile blocks: (x132..135,y56..59)=93 (x100..103,y56..59)=90 (x132..135,y60..63)=69 (x128..131,y56..59)=66 (x108..111,y60..63)=60
+Info:         [diag] hier overuse-wires 2803 : (anon)
+Info:         [diag] hier overuse-wires 210 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 188 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 185 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 184 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 137 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 104 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 98 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 84 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 83 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 72 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 55 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 55 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] hier overuse-wires 52 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] block(x132,y56) hier 44 : (anon)
+Info:         [diag] block(x132,y56) hier 13 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y56) hier 7 : u_ctl.u_ctl.pk_lane[1]
+Info:         [diag] block(x132,y56) hier 6 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x100,y56) hier 90 : (anon)
+Info:         [diag] block(x100,y56) hier 20 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y56) hier 8 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y56) hier 4 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[10]
+Info:         [diag] block(x100,y56) hier 3 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x100,y56) hier 2 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[4]
+Info:         [diag] block(x132,y60) hier 30 : (anon)
+Info:         [diag] block(x132,y60) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y60) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y60) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y60) hier 3 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x132,y60) hier 3 : u_ctl.u_ctl.u_vsu.fc[12]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 55, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.r_fp2 (overuse 40, 198 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.w_addr[4] (overuse 38, 640 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.w_addr[5] (overuse 37, 640 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.w_addr[2] (overuse 36, 640 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 464 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 27 parallel batches, 0 to retry serially, 437 serial
+Info:         [diag] single-threaded: 46/464 nets, 10s elapsed, slowest net so far v_awvalid (2802 ms)
+Info:         [diag] single-threaded: 92/464 nets, 17s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 138/464 nets, 21s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 184/464 nets, 21s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 230/464 nets, 21s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 276/464 nets, 21s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 322/464 nets, 26s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 368/464 nets, 30s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 414/464 nets, 40s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:         [diag] single-threaded: 460/464 nets, 54s elapsed, slowest net so far u_rix.dma.addrStart[15] (3782 ms)
+Info:     iter=14 wires=1853821 overused=5190 overuse=5204 archfail=NA
+Info:         [diag] iter 14 took 160s, 4225 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: SINGLE=1124 DOUBLE=1099 LUTINPUT=896 PINFEED=896 BENTQUAD=312
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y56..59)=81 (x100..103,y56..59)=81 (x128..131,y56..59)=80 (x100..103,y60..63)=76 (x132..135,y48..51)=74
+Info:         [diag] hier overuse-wires 2805 : (anon)
+Info:         [diag] hier overuse-wires 263 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 209 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 202 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 194 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 156 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 147 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 106 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 96 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 84 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 78 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 69 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 60 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 50 : u_ctl.u_ctl.u_vsu.dv_pend\FDRE
+Info:         [diag] block(x104,y56) hier 55 : (anon)
+Info:         [diag] block(x104,y56) hier 8 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[23]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[5]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[2]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[6]
+Info:         [diag] block(x100,y56) hier 79 : (anon)
+Info:         [diag] block(x100,y56) hier 19 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y56) hier 15 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y56) hier 3 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[10]
+Info:         [diag] block(x100,y56) hier 2 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.curr_tex0_mipmap_s[22]\LUT3
+Info:         [diag] block(x100,y56) hier 2 : u_ctl.u_ctl.u_vfu.q_rp[4]
+Info:         [diag] block(x128,y56) hier 15 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 12 : (anon)
+Info:         [diag] block(x128,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 4 : u_ctl.u_ctl.pk_lane[1]
+Info:         [diag] hog net #1: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 52, 143 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.raddrA[5] (overuse 47, 128 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 47, 176 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.w_addr[4] (overuse 40, 640 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.vfu_own (overuse 39, 200 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 455 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 28 parallel batches, 0 to retry serially, 427 serial
+Info:         [diag] single-threaded: 45/455 nets, 9s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[413] (2625 ms)
+Info:         [diag] single-threaded: 90/455 nets, 15s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[413] (2625 ms)
+Info:         [diag] single-threaded: 135/455 nets, 18s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[413] (2625 ms)
+Info:         [diag] single-threaded: 180/455 nets, 36s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:         [diag] single-threaded: 225/455 nets, 36s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:         [diag] single-threaded: 270/455 nets, 36s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:         [diag] single-threaded: 315/455 nets, 39s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:         [diag] single-threaded: 360/455 nets, 41s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:         [diag] single-threaded: 405/455 nets, 48s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:         [diag] single-threaded: 450/455 nets, 52s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[9] (3744 ms)
+Info:     iter=15 wires=1857656 overused=5323 overuse=5332 archfail=NA
+Info:         [diag] iter 15 took 179s, 4408 nets queued for next iter, worst wire shared by 4 nets
+Info:         [diag] overuse by wire type: DOUBLE=1217 SINGLE=1083 LUTINPUT=875 PINFEED=875 BENTQUAD=345
+Info:         [diag] hottest 4x4 tile blocks: (x100..103,y60..63)=80 (x128..131,y56..59)=75 (x104..107,y56..59)=74 (x104..107,y60..63)=68 (x132..135,y56..59)=66
+Info:         [diag] hier overuse-wires 2858 : (anon)
+Info:         [diag] hier overuse-wires 240 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 210 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 192 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 177 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 171 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 135 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 127 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 99 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 91 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 88 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 63 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 62 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 53 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x100,y60) hier 57 : (anon)
+Info:         [diag] block(x100,y60) hier 13 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x100,y60) hier 13 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y60) hier 6 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y60) hier 5 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x100,y60) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x128,y56) hier 17 : (anon)
+Info:         [diag] block(x128,y56) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 10 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y56) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x104,y56) hier 44 : (anon)
+Info:         [diag] block(x104,y56) hier 6 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[20]
+Info:         [diag] block(x104,y56) hier 6 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[21]
+Info:         [diag] block(x104,y56) hier 4 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tstrb
+Info:         [diag] block(x104,y56) hier 3 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[22]
+Info:         [diag] block(x104,y56) hier 3 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.curr_tex1_r[27]
+Info:         [diag] hog net #1: u_ctl.u_ctl.vfu_own (overuse 50, 200 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.raddrA[5] (overuse 50, 128 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 49, 176 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.raddrA[4] (overuse 39, 128 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[1] (overuse 34, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 521 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 37 parallel batches, 0 to retry serially, 484 serial
+Info:         [diag] single-threaded: 52/521 nets, 4s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (1811 ms)
+Info:         [diag] single-threaded: 104/521 nets, 7s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (1811 ms)
+Info:         [diag] single-threaded: 156/521 nets, 9s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (1811 ms)
+Info:         [diag] single-threaded: 208/521 nets, 11s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[18] (1825 ms)
+Info:         [diag] single-threaded: 260/521 nets, 12s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[18] (1825 ms)
+Info:         [diag] single-threaded: 312/521 nets, 12s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[18] (1825 ms)
+Info:         [diag] single-threaded: 364/521 nets, 37s elapsed, slowest net so far x_rdata[28] (5573 ms)
+Info:         [diag] single-threaded: 416/521 nets, 55s elapsed, slowest net so far x_rdata[34] (8613 ms)
+Info:         [diag] single-threaded: 468/521 nets, 66s elapsed, slowest net so far x_rdata[34] (8613 ms)
+Info:         [diag] single-threaded: 520/521 nets, 98s elapsed, slowest net so far x_rdata[34] (8613 ms)
+Info:     iter=16 wires=1861722 overused=5576 overuse=5591 archfail=NA
+Info:         [diag] iter 16 took 227s, 4551 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1247 SINGLE=1149 LUTINPUT=933 PINFEED=933 BENTQUAD=340
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y60..63)=82 (x100..103,y60..63)=79 (x104..107,y56..59)=78 (x100..103,y64..67)=72 (x132..135,y48..51)=66
+Info:         [diag] hier overuse-wires 3008 : (anon)
+Info:         [diag] hier overuse-wires 231 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 218 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 206 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 196 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 143 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 142 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 133 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 124 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 122 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 107 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 55 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 53 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 49 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] block(x104,y60) hier 71 : (anon)
+Info:         [diag] block(x104,y60) hier 9 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x104,y60) hier 4 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_taddr[2]
+Info:         [diag] block(x104,y60) hier 4 : u_ctl.u_ctl.u_cpu.CsrPlugin_exceptionPortCtrl_exceptionContext_code[0]\FDRE
+Info:         [diag] block(x104,y60) hier 3 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_taddr[1]
+Info:         [diag] block(x100,y60) hier 56 : (anon)
+Info:         [diag] block(x100,y60) hier 16 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x100,y60) hier 8 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y60) hier 8 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x100,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y60) hier 4 : u_rix.rixef.colorBuffer.write_mmu_taddr[2]
+Info:         [diag] block(x104,y56) hier 43 : (anon)
+Info:         [diag] block(x104,y56) hier 5 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[25]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[20]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[27]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[5]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 49, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 45, 128 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.raddrA[4] (overuse 41, 128 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.vfu_own (overuse 41, 200 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[5] (overuse 37, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 543 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 32 parallel batches, 0 to retry serially, 511 serial
+Info:         [diag] single-threaded: 54/543 nets, 8s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[401] (2599 ms)
+Info:         [diag] single-threaded: 108/543 nets, 26s elapsed, slowest net so far u_rix.dma.dataSizeInBeats[4] (6657 ms)
+Info:         [diag] single-threaded: 162/543 nets, 39s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 216/543 nets, 40s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 270/543 nets, 48s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 324/543 nets, 48s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 378/543 nets, 59s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 432/543 nets, 81s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 486/543 nets, 89s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:         [diag] single-threaded: 540/543 nets, 106s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[253] (7150 ms)
+Info:     iter=17 wires=1865878 overused=5921 overuse=5939 archfail=NA
+Info:         [diag] iter 17 took 263s, 4725 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1352 SINGLE=1216 LUTINPUT=954 PINFEED=954 BENTQUAD=361
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y60..63)=80 (x128..131,y56..59)=72 (x104..107,y56..59)=71 (x100..103,y56..59)=70 (x100..103,y68..71)=69
+Info:         [diag] hier overuse-wires 3256 : (anon)
+Info:         [diag] hier overuse-wires 255 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 249 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 192 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 185 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 158 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 157 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 124 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 120 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 115 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 100 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 74 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 69 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 62 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 59 : (anon)
+Info:         [diag] block(x104,y60) hier 24 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 5 : u_ctl.u_ctl.u_cpu.dBus_cmd_valid\LUT5
+Info:         [diag] block(x104,y60) hier 4 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y60) hier 4 : u_rix.dma.MemPacker.rLane
+Info:         [diag] block(x104,y60) hier 3 : u_rix.rixef.graphicCore.genblk5.triangleParameters.shiftEnable[9]
+Info:         [diag] block(x128,y56) hier 17 : (anon)
+Info:         [diag] block(x128,y56) hier 16 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 8 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x128,y56) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x104,y56) hier 44 : (anon)
+Info:         [diag] block(x104,y56) hier 6 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y56) hier 6 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[13]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[20]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu._zz_execute_BranchPlugin_branch_src2\FDRE
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[4]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 55, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vfu.lane[0] (overuse 48, 136 sinks)
+Info:         [diag] hog net #3: u_rix.rixef.colorBuffer.write_mmu_tready (overuse 44, 84 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.vfu_own (overuse 39, 200 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.r_imm[0] (overuse 38, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 594 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 39 parallel batches, 0 to retry serially, 555 serial
+Info:         [diag] single-threaded: 59/594 nets, 11s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (2505 ms)
+Info:         [diag] single-threaded: 118/594 nets, 42s elapsed, slowest net so far u_rix.cmd_axis_tdata[9] (5341 ms)
+Info:         [diag] single-threaded: 177/594 nets, 43s elapsed, slowest net so far u_rix.cmd_axis_tdata[9] (5341 ms)
+Info:         [diag] single-threaded: 236/594 nets, 58s elapsed, slowest net so far u_rix.cmd_axis_tdata[9] (5341 ms)
+Info:         [diag] single-threaded: 295/594 nets, 63s elapsed, slowest net so far u_rix.cmd_axis_tdata[9] (5341 ms)
+Info:         [diag] single-threaded: 354/594 nets, 63s elapsed, slowest net so far u_rix.cmd_axis_tdata[9] (5341 ms)
+Info:         [diag] single-threaded: 413/594 nets, 87s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$124172.B[10] (6523 ms)
+Info:         [diag] single-threaded: 472/594 nets, 139s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[21] (8598 ms)
+Info:         [diag] single-threaded: 531/594 nets, 158s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[21] (8598 ms)
+Info:         [diag] single-threaded: 590/594 nets, 176s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[21] (8598 ms)
+Info:     iter=18 wires=1869754 overused=6163 overuse=6183 archfail=NA
+Info:         [diag] iter 18 took 340s, 4912 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1384 SINGLE=1317 LUTINPUT=1006 PINFEED=1006 BENTQUAD=399
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y56..59)=76 (x100..103,y68..71)=73 (x104..107,y64..67)=70 (x100..103,y64..67)=70 (x104..107,y60..63)=69
+Info:         [diag] hier overuse-wires 3406 : (anon)
+Info:         [diag] hier overuse-wires 274 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 251 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 224 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 189 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 171 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 150 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 149 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 119 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 113 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 98 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 93 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 71 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 63 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] block(x128,y56) hier 24 : (anon)
+Info:         [diag] block(x128,y56) hier 18 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y56) hier 4 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x100,y68) hier 42 : (anon)
+Info:         [diag] block(x100,y68) hier 11 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x100,y68) hier 9 : u_sw.req_s[1]\FDRE
+Info:         [diag] block(x100,y68) hier 5 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x100,y68) hier 4 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y68) hier 4 : u_ctl.rst_c\FDRE
+Info:         [diag] block(x104,y64) hier 56 : (anon)
+Info:         [diag] block(x104,y64) hier 8 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y64) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tstrb
+Info:         [diag] block(x104,y64) hier 4 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y64) hier 3 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk2
+Info:         [diag] block(x104,y64) hier 3 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 63, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 43, 200 sinks)
+Info:         [diag] hog net #3: $PACKER_VCC_NET (overuse 38, 49223 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 37, 128 sinks)
+Info:         [diag] hog net #5: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 37, 143 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 639 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 47 parallel batches, 0 to retry serially, 592 serial
+Info:         [diag] single-threaded: 63/639 nets, 18s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 126/639 nets, 42s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 189/639 nets, 60s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 252/639 nets, 72s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 315/639 nets, 77s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 378/639 nets, 77s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 441/639 nets, 89s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 504/639 nets, 109s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 567/639 nets, 117s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:         [diag] single-threaded: 630/639 nets, 141s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[309] (10942 ms)
+Info:     iter=19 wires=1873693 overused=6621 overuse=6640 archfail=NA
+Info:         [diag] iter 19 took 334s, 5274 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1541 SINGLE=1329 LUTINPUT=1067 PINFEED=1067 BENTQUAD=432
+Info:         [diag] hottest 4x4 tile blocks: (x132..135,y56..59)=81 (x128..131,y48..51)=73 (x104..107,y56..59)=72 (x100..103,y64..67)=71 (x108..111,y60..63)=71
+Info:         [diag] hier overuse-wires 3508 : (anon)
+Info:         [diag] hier overuse-wires 295 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 260 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 231 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 176 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 165 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 159 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 156 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 144 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 130 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 105 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 93 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 88 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 78 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] block(x132,y56) hier 36 : (anon)
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 12 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y56) hier 7 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x128,y48) hier 36 : (anon)
+Info:         [diag] block(x128,y48) hier 6 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y48) hier 5 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y48) hier 5 : u_ctl.u_ctl.u_vsu.u_rcp.out_res[23]\FDSE
+Info:         [diag] block(x128,y48) hier 4 : u_ctl.u_ctl.per_q[0]\LUT6
+Info:         [diag] block(x128,y48) hier 4 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y56) hier 47 : (anon)
+Info:         [diag] block(x104,y56) hier 15 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y56) hier 6 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[12]
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[6]
+Info:         [diag] block(x104,y56) hier 3 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[26]
+Info:         [diag] block(x104,y56) hier 2 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[24]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 68, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vfu.lane[0] (overuse 57, 136 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.vfu_own (overuse 48, 200 sinks)
+Info:         [diag] hog net #4: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 47, 143 sinks)
+Info:         [diag] hog net #5: $techmap1280237$auto$abc9_ops.cc:1550:reintegrate$1261571.A[3] (overuse 38, 53 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 740 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 65 parallel batches, 0 to retry serially, 675 serial
+Info:         [diag] single-threaded: 74/740 nets, 4s elapsed, slowest net so far $techmap1299314$auto$abc9_ops.cc:1550:reintegrate$1266415.A[0] (1781 ms)
+Info:         [diag] single-threaded: 148/740 nets, 29s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (4546 ms)
+Info:         [diag] single-threaded: 222/740 nets, 40s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (4546 ms)
+Info:         [diag] single-threaded: 296/740 nets, 51s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (4546 ms)
+Info:         [diag] single-threaded: 370/740 nets, 56s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (4546 ms)
+Info:         [diag] single-threaded: 444/740 nets, 57s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (4546 ms)
+Info:         [diag] single-threaded: 518/740 nets, 71s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.B[3] (5779 ms)
+Info:         [diag] single-threaded: 592/740 nets, 102s elapsed, slowest net so far u_ctl.u_ctl.dma_araddr[28] (7936 ms)
+Info:         [diag] single-threaded: 666/740 nets, 137s elapsed, slowest net so far u_ctl.u_ctl.dma_araddr[28] (7936 ms)
+Info:         [diag] single-threaded: 740/740 nets, 181s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$122417.Y[17] (11571 ms)
+Info:     iter=20 wires=1877883 overused=6925 overuse=6953 archfail=NA
+Info:         [diag] iter 20 took 439s, 5562 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1664 SINGLE=1481 LUTINPUT=1087 PINFEED=1087 BENTQUAD=438
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y60..63)=77 (x132..135,y56..59)=73 (x104..107,y56..59)=73 (x108..111,y64..67)=70 (x100..103,y56..59)=69
+Info:         [diag] hier overuse-wires 3674 : (anon)
+Info:         [diag] hier overuse-wires 336 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 265 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 217 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 183 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 164 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 162 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 152 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 138 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 125 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 105 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 103 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 94 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 59 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] block(x104,y60) hier 46 : (anon)
+Info:         [diag] block(x104,y60) hier 16 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 6 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x104,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tstrb
+Info:         [diag] block(x104,y60) hier 3 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y60) hier 3 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x132,y56) hier 29 : (anon)
+Info:         [diag] block(x132,y56) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y56) hier 5 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x132,y56) hier 4 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] block(x104,y56) hier 48 : (anon)
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[23]
+Info:         [diag] block(x104,y56) hier 5 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[27]
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[6]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[4]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 59, 176 sinks)
+Info:         [diag] hog net #2: $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (overuse 46, 1238 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.vfu_own (overuse 45, 200 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 45, 128 sinks)
+Info:         [diag] hog net #5: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 42, 143 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 805 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 61 parallel batches, 0 to retry serially, 744 serial
+Info:         [diag] single-threaded: 80/805 nets, 14s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (5005 ms)
+Info:         [diag] single-threaded: 160/805 nets, 31s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (5005 ms)
+Info:         [diag] single-threaded: 240/805 nets, 66s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 320/805 nets, 80s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 400/805 nets, 91s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 480/805 nets, 91s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 560/805 nets, 102s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 640/805 nets, 132s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 720/805 nets, 165s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:         [diag] single-threaded: 800/805 nets, 207s elapsed, slowest net so far u_rix.rixef.graphicCore.alri_tindex[8] (8454 ms)
+Info:     iter=21 wires=1883091 overused=7413 overuse=7445 archfail=NA
+Info:         [diag] iter 21 took 579s, 5859 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1686 SINGLE=1557 PINFEED=1149 LUTINPUT=1149 BENTQUAD=498
+Info:         [diag] hottest 4x4 tile blocks: (x132..135,y48..51)=85 (x132..135,y60..63)=74 (x100..103,y56..59)=73 (x132..135,y56..59)=71 (x104..107,y64..67)=70
+Info:         [diag] hier overuse-wires 3827 : (anon)
+Info:         [diag] hier overuse-wires 402 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 261 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 235 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 227 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 191 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 174 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 169 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 159 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 127 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 122 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 106 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 95 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] hier overuse-wires 67 : u_ctl.u_ctl.u_vsu.sb_v[8]
+Info:         [diag] block(x132,y48) hier 19 : (anon)
+Info:         [diag] block(x132,y48) hier 11 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y48) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y48) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y48) hier 6 : u_ctl.u_ctl.pk_tab.0.3/DPR0
+Info:         [diag] block(x132,y48) hier 6 : u_ctl.u_ctl.d_adr[0]
+Info:         [diag] block(x132,y60) hier 22 : (anon)
+Info:         [diag] block(x132,y60) hier 13 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y60) hier 13 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y60) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y60) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y60) hier 7 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y56) hier 63 : (anon)
+Info:         [diag] block(x100,y56) hier 22 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y56) hier 5 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[23]
+Info:         [diag] block(x100,y56) hier 3 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[20]
+Info:         [diag] block(x100,y56) hier 2 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[4]
+Info:         [diag] block(x100,y56) hier 2 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 67, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 55, 200 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 54, 128 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vfu.lane[0] (overuse 48, 136 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[1] (overuse 45, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 908 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 79 parallel batches, 0 to retry serially, 829 serial
+Info:         [diag] single-threaded: 90/908 nets, 24s elapsed, slowest net so far u_rix.rixef.m_color_rdata[30] (7584 ms)
+Info:         [diag] single-threaded: 180/908 nets, 51s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 270/908 nets, 69s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 360/908 nets, 82s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 450/908 nets, 97s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 540/908 nets, 97s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 630/908 nets, 106s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 720/908 nets, 145s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 810/908 nets, 160s elapsed, slowest net so far u_rix.cmd_axis_tdata[4] (7635 ms)
+Info:         [diag] single-threaded: 900/908 nets, 199s elapsed, slowest net so far $auto$alumacc.cc:485:replace_alu$124172.A[8] (8868 ms)
+Info:     iter=22 wires=1887510 overused=7744 overuse=7775 archfail=NA
+Info:         [diag] iter 22 took 486s, 6134 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1807 SINGLE=1638 PINFEED=1175 LUTINPUT=1175 BENTQUAD=557
+Info:         [diag] hottest 4x4 tile blocks: (x108..111,y60..63)=85 (x104..107,y64..67)=80 (x104..107,y68..71)=77 (x100..103,y56..59)=77 (x132..135,y48..51)=76
+Info:         [diag] hier overuse-wires 4050 : (anon)
+Info:         [diag] hier overuse-wires 447 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 257 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 233 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 172 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 171 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 170 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 163 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 156 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 147 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 137 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 133 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 92 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 82 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x108,y60) hier 30 : (anon)
+Info:         [diag] block(x108,y60) hier 26 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x108,y60) hier 11 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x108,y60) hier 5 : u_rix.rixef.colorBuffer.coal_awaddr[25]
+Info:         [diag] block(x108,y60) hier 5 : u_rix.rixef.colorBuffer.coal_awaddr[26]
+Info:         [diag] block(x108,y60) hier 4 : u_cmd.resetn\LUT2
+Info:         [diag] block(x104,y64) hier 55 : (anon)
+Info:         [diag] block(x104,y64) hier 12 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y64) hier 10 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y64) hier 5 : u_rix.dma.muxIn[1]
+Info:         [diag] block(x104,y64) hier 4 : u_rix.rixef.graphicCore.triangleParams[1081]
+Info:         [diag] block(x104,y64) hier 3 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk2
+Info:         [diag] block(x104,y68) hier 60 : (anon)
+Info:         [diag] block(x104,y68) hier 21 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y68) hier 12 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] block(x104,y68) hier 3 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x104,y68) hier 2 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x104,y68) hier 2 : u_rix.dma.muxIn[1]
+Info:         [diag] hog net #1: u_ctl.u_ctl.vfu_own (overuse 61, 200 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 57, 176 sinks)
+Info:         [diag] hog net #3: $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (overuse 51, 1238 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vfu.lane[0] (overuse 49, 136 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.raddrA[1] (overuse 43, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 973 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 78 parallel batches, 0 to retry serially, 895 serial
+Info:         [diag] single-threaded: 97/973 nets, 15s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[23] (2330 ms)
+Info:         [diag] single-threaded: 194/973 nets, 70s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (11796 ms)
+Info:         [diag] single-threaded: 291/973 nets, 113s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (11796 ms)
+Info:         [diag] single-threaded: 388/973 nets, 160s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:         [diag] single-threaded: 485/973 nets, 171s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:         [diag] single-threaded: 582/973 nets, 171s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:         [diag] single-threaded: 679/973 nets, 178s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:         [diag] single-threaded: 776/973 nets, 232s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:         [diag] single-threaded: 873/973 nets, 274s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:         [diag] single-threaded: 970/973 nets, 328s elapsed, slowest net so far u_rix.cmd_axis_tdata[19] (15911 ms)
+Info:     iter=23 wires=1892869 overused=8332 overuse=8356 archfail=NA
+Info:         [diag] iter 23 took 746s, 6596 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=1965 SINGLE=1780 PINFEED=1184 LUTINPUT=1184 BENTQUAD=624
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y60..63)=83 (x132..135,y56..59)=79 (x108..111,y60..63)=76 (x104..107,y68..71)=75 (x128..131,y48..51)=73
+Info:         [diag] hier overuse-wires 4361 : (anon)
+Info:         [diag] hier overuse-wires 546 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 238 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 220 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 219 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 194 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 187 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 180 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 173 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 170 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 141 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 139 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 115 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 91 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x104,y60) hier 60 : (anon)
+Info:         [diag] block(x104,y60) hier 13 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y60) hier 5 : u_cmd.ar_valid\FDRE
+Info:         [diag] block(x104,y60) hier 5 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y60) hier 4 : u_rix.dma.MemPacker.rLane
+Info:         [diag] block(x104,y60) hier 3 : u_ctl.u_ctl.u_cpu._zz_IBusSimplePlugin_injector_decodeInput_payload_pc[10]\FDRE
+Info:         [diag] block(x132,y56) hier 41 : (anon)
+Info:         [diag] block(x132,y56) hier 14 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x132,y56) hier 6 : u_ctl.u_ctl.pk_lane[0]
+Info:         [diag] block(x132,y56) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x108,y60) hier 25 : (anon)
+Info:         [diag] block(x108,y60) hier 21 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x108,y60) hier 13 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x108,y60) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x108,y60) hier 4 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_taddr[15]
+Info:         [diag] block(x108,y60) hier 3 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_taddr[10]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 58, 176 sinks)
+Info:         [diag] hog net #2: $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (overuse 52, 1238 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.vfu_own (overuse 52, 200 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.r_fp2 (overuse 45, 198 sinks)
+Info:         [diag] hog net #5: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 44, 143 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 1151 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 109 parallel batches, 0 to retry serially, 1042 serial
+Info:         [diag] single-threaded: 115/1151 nets, 30s elapsed, slowest net so far rs_c[3] (13008 ms)
+Info:         [diag] single-threaded: 230/1151 nets, 139s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 345/1151 nets, 190s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 460/1151 nets, 245s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 575/1151 nets, 273s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 690/1151 nets, 274s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 805/1151 nets, 335s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 920/1151 nets, 402s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 1035/1151 nets, 450s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:         [diag] single-threaded: 1150/1151 nets, 503s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (21923 ms)
+Info:     iter=24 wires=1898928 overused=8993 overuse=9029 archfail=NA
+Info:         [diag] iter 24 took 943s, 7068 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=2084 SINGLE=1971 PINFEED=1326 LUTINPUT=1326 BENTQUAD=668
+Info:         [diag] hottest 4x4 tile blocks: (x128..131,y56..59)=80 (x100..103,y56..59)=76 (x104..107,y56..59)=73 (x128..131,y48..51)=72 (x100..103,y68..71)=68
+Info:         [diag] hier overuse-wires 4535 : (anon)
+Info:         [diag] hier overuse-wires 592 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 233 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 230 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 218 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 201 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 194 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 194 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 188 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 177 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 159 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 156 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 123 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 113 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x128,y56) hier 19 : (anon)
+Info:         [diag] block(x128,y56) hier 14 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 9 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x128,y56) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 4 : u_ctl.u_ctl.u_vsu.iPipe[8][126]
+Info:         [diag] block(x128,y56) hier 4 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x100,y56) hier 67 : (anon)
+Info:         [diag] block(x100,y56) hier 14 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y56) hier 12 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y56) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x100,y56) hier 2 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[23]
+Info:         [diag] block(x100,y56) hier 2 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[18]
+Info:         [diag] block(x104,y56) hier 40 : (anon)
+Info:         [diag] block(x104,y56) hier 8 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[6]
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[4]
+Info:         [diag] block(x104,y56) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[5]
+Info:         [diag] block(x104,y56) hier 4 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_injector_decodeInput_payload_rsp_inst[13]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 78, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 60, 200 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.r_fp2 (overuse 55, 198 sinks)
+Info:         [diag] hog net #4: rix_hold (overuse 52, 187 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 45, 128 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 1290 cross-partition + 0 failed nets
+Info:         [diag] cross-partition: 0 nets routed in 121 parallel batches, 0 to retry serially, 1169 serial
+Info:         [diag] single-threaded: 129/1290 nets, 48s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[297] (9084 ms)
+Info:         [diag] single-threaded: 258/1290 nets, 165s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 387/1290 nets, 212s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 516/1290 nets, 244s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 645/1290 nets, 260s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 774/1290 nets, 265s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 903/1290 nets, 280s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 1032/1290 nets, 437s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 1161/1290 nets, 569s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:         [diag] single-threaded: 1290/1290 nets, 658s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (28682 ms)
+Info:     iter=25 wires=1905699 overused=9912 overuse=9946 archfail=NA
+Info:         [diag] iter 25 took 1202s, 7645 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=2322 SINGLE=2146 PINFEED=1390 LUTINPUT=1390 BENTQUAD=780
+Info:         [diag] hottest 4x4 tile blocks: (x100..103,y60..63)=82 (x104..107,y64..67)=77 (x100..103,y56..59)=75 (x132..135,y48..51)=74 (x108..111,y64..67)=73
+Info:         [diag] hier overuse-wires 5144 : (anon)
+Info:         [diag] hier overuse-wires 591 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 239 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 230 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 212 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 209 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 207 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 202 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 196 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 177 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 174 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 172 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 130 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 129 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x100,y60) hier 49 : (anon)
+Info:         [diag] block(x100,y60) hier 12 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y60) hier 11 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x100,y60) hier 6 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x100,y60) hier 6 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y60) hier 5 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y64) hier 52 : (anon)
+Info:         [diag] block(x104,y64) hier 10 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y64) hier 7 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x104,y64) hier 5 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x104,y64) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y64) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.curr_tex0_s[26]
+Info:         [diag] block(x100,y56) hier 70 : (anon)
+Info:         [diag] block(x100,y56) hier 13 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x100,y56) hier 9 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y56) hier 4 : u_ctl.u_ctl.cc_ev[3]
+Info:         [diag] block(x100,y56) hier 4 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x100,y56) hier 4 : u_rix.rixef.genblk2.stencilBuffer.coal_awaddr[16]
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 71, 128 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 68, 176 sinks)
+Info:         [diag] hog net #3: u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[18] (overuse 61, 29 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.vfu_own (overuse 58, 200 sinks)
+Info:         [diag] hog net #5: $techmap1279581$auto$abc9_ops.cc:1550:reintegrate$1260525.A[1] (overuse 50, 61 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 1493 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 149/1493 nets, 57s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.step5_user[276] (5860 ms)
+Info:         [diag] cross-partition: 0 nets routed in 155 parallel batches, 0 to retry serially, 1338 serial
+Info:         [diag] single-threaded: 298/1493 nets, 199s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 447/1493 nets, 251s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 596/1493 nets, 292s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 745/1493 nets, 314s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 894/1493 nets, 314s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 1043/1493 nets, 333s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 1192/1493 nets, 408s elapsed, slowest net so far u_rix.cmd_axis_tdata[28] (14833 ms)
+Info:         [diag] single-threaded: 1341/1493 nets, 511s elapsed, slowest net so far x_rdata[60] (16611 ms)
+Info:         [diag] single-threaded: 1490/1493 nets, 568s elapsed, slowest net so far x_rdata[60] (16611 ms)
+Info:     iter=26 wires=1912197 overused=10677 overuse=10721 archfail=NA
+Info:         [diag] iter 26 took 1461s, 8127 nets queued for next iter, worst wire shared by 4 nets
+Info:         [diag] overuse by wire type: DOUBLE=2584 SINGLE=2262 LUTINPUT=1557 PINFEED=1557 BENTQUAD=787
+Info:         [diag] hottest 4x4 tile blocks: (x108..111,y60..63)=97 (x128..131,y56..59)=80 (x104..107,y72..75)=80 (x104..107,y60..63)=77 (x132..135,y44..47)=73
+Info:         [diag] hier overuse-wires 5507 : (anon)
+Info:         [diag] hier overuse-wires 724 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 242 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 242 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 240 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 216 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 212 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 206 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 199 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 189 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 183 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 180 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 157 : u_ps7
+Info:         [diag] hier overuse-wires 146 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] block(x108,y60) hier 42 : (anon)
+Info:         [diag] block(x108,y60) hier 24 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] block(x108,y60) hier 17 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x108,y60) hier 13 : u_rix.rixef.genblk2.stencilBuffer.write_mmu_tready
+Info:         [diag] block(x108,y60) hier 5 : u_ctl.u_ctl.u_cpu.IBusSimplePlugin_cmd_valid\LUT5
+Info:         [diag] block(x108,y60) hier 5 : u_rix.dma.MemPacker.rLane
+Info:         [diag] block(x128,y56) hier 13 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x128,y56) hier 13 : (anon)
+Info:         [diag] block(x128,y56) hier 8 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x128,y56) hier 5 : u_rix.rixef.colorBuffer.write_mmu_tready
+Info:         [diag] block(x104,y72) hier 69 : (anon)
+Info:         [diag] block(x104,y72) hier 9 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] block(x104,y72) hier 8 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y72) hier 7 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y72) hier 6 : u_ctl.rst_c\FDRE
+Info:         [diag] block(x104,y72) hier 5 : u_rix.rixef.genblk1.depthBuffer.write_mmu_tvalid
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 82, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 81, 200 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 70, 128 sinks)
+Info:         [diag] hog net #4: rix_hold (overuse 66, 187 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vfu.lane[0] (overuse 56, 136 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 1652 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 165/1652 nets, 65s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] cross-partition: 0 nets routed in 189 parallel batches, 0 to retry serially, 1463 serial
+Info:         [diag] single-threaded: 330/1652 nets, 207s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 495/1652 nets, 316s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 660/1652 nets, 361s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 825/1652 nets, 385s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 990/1652 nets, 386s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 1155/1652 nets, 459s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 1320/1652 nets, 529s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 1485/1652 nets, 656s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:         [diag] single-threaded: 1650/1652 nets, 796s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (28829 ms)
+Info:     iter=27 wires=1919198 overused=11545 overuse=11573 archfail=NA
+Info:         [diag] iter 27 took 1524s, 8748 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=2822 SINGLE=2536 LUTINPUT=1622 PINFEED=1622 BENTQUAD=835
+Info:         [diag] hottest 4x4 tile blocks: (x100..103,y44..47)=94 (x100..103,y36..39)=83 (x132..135,y48..51)=79 (x104..107,y36..39)=79 (x132..135,y44..47)=76
+Info:         [diag] hier overuse-wires 5997 : (anon)
+Info:         [diag] hier overuse-wires 858 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 277 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 245 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 244 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 236 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 229 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 219 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 210 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 191 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 180 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 167 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 148 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 145 : u_ps7
+Info:         [diag] block(x100,y44) hier 30 : (anon)
+Info:         [diag] block(x100,y44) hier 18 : u_ctl.u_ctl.u_cpu.execute_JoyTexPlugin_fmtReg[0]
+Info:         [diag] block(x100,y44) hier 13 : u_ctl.u_ctl.u_cpu.execute_JoyTexPlugin_fmtReg[1]
+Info:         [diag] block(x100,y44) hier 11 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x100,y44) hier 6 : u_ctl.u_ctl.u_cpu._zz_execute_JoyTexPlugin_e3_0[4]
+Info:         [diag] block(x100,y44) hier 6 : u_ctl.u_ctl.u_cpu._zz_execute_JoyTexPlugin_e1_0[3]
+Info:         [diag] block(x100,y36) hier 36 : (anon)
+Info:         [diag] block(x100,y36) hier 7 : u_ctl.u_ctl.u_cpu.CsrPlugin_selfException_payload_badAddr[26]
+Info:         [diag] block(x100,y36) hier 7 : u_ctl.u_ctl.u_cpu.decode_to_execute_SRC2[0]
+Info:         [diag] block(x100,y36) hier 6 : u_ctl.u_ctl.u_cpu.decode_to_execute_SRC2[1]
+Info:         [diag] block(x100,y36) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk3
+Info:         [diag] block(x100,y36) hier 4 : u_ctl.u_ctl.u_vfu.cfg_nin[3]
+Info:         [diag] block(x132,y48) hier 22 : (anon)
+Info:         [diag] block(x132,y48) hier 15 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x132,y48) hier 10 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x132,y48) hier 7 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x132,y48) hier 6 : u_ctl.u_ctl.d_adr[1]
+Info:         [diag] block(x132,y48) hier 5 : u_ctl.u_ctl.per_q[10]\LUT5
+Info:         [diag] hog net #1: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 86, 176 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.vfu_own (overuse 66, 200 sinks)
+Info:         [diag] hog net #3: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 56, 128 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vfu.lane[0] (overuse 54, 136 sinks)
+Info:         [diag] hog net #5: rix_hold (overuse 52, 187 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 1828 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 182/1828 nets, 70s elapsed, slowest net so far u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ.rd_data[400] (9511 ms)
+Info:         [diag] cross-partition: 0 nets routed in 223 parallel batches, 0 to retry serially, 1605 serial
+Info:         [diag] single-threaded: 364/1828 nets, 265s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 546/1828 nets, 353s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 728/1828 nets, 433s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 910/1828 nets, 469s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 1092/1828 nets, 473s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 1274/1828 nets, 494s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 1456/1828 nets, 622s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 1638/1828 nets, 803s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:         [diag] single-threaded: 1820/1828 nets, 917s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[29] (29661 ms)
+Info:     iter=28 wires=1927163 overused=12366 overuse=12408 archfail=NA
+Info:         [diag] iter 28 took 1816s, 9281 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=2938 SINGLE=2745 PINFEED=1738 LUTINPUT=1738 BENTQUAD=981
+Info:         [diag] hottest 4x4 tile blocks: (x100..103,y36..39)=89 (x100..103,y68..71)=84 (x104..107,y72..75)=82 (x132..135,y64..67)=82 (x100..103,y44..47)=80
+Info:         [diag] hier overuse-wires 6349 : (anon)
+Info:         [diag] hier overuse-wires 900 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 291 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 267 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 257 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 244 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 227 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 221 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 208 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 192 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 185 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 177 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 170 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 164 : u_ps7
+Info:         [diag] block(x100,y36) hier 40 : (anon)
+Info:         [diag] block(x100,y36) hier 7 : u_ctl.u_ctl.u_cpu.CsrPlugin_selfException_payload_badAddr[26]
+Info:         [diag] block(x100,y36) hier 6 : u_ctl.u_ctl.u_cpu._zz_execute_FullBarrelShifterPlugin_reversed[31]
+Info:         [diag] block(x100,y36) hier 5 : u_ctl.u_ctl.u_cpu.decode_to_execute_SRC2[3]
+Info:         [diag] block(x100,y36) hier 5 : u_ctl.u_ctl.u_cpu.decode_to_execute_SRC2[0]
+Info:         [diag] block(x100,y36) hier 4 : u_ctl.u_ctl.u_cpu._zz_decode_RS2[6]\LUT5
+Info:         [diag] block(x100,y68) hier 45 : (anon)
+Info:         [diag] block(x100,y68) hier 12 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x100,y68) hier 12 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x100,y68) hier 5 : u_rix.dma.muxIn[0]
+Info:         [diag] block(x100,y68) hier 5 : u_sw.req_s[1]\FDRE
+Info:         [diag] block(x100,y68) hier 4 : u_ctl.rst_c\FDRE
+Info:         [diag] block(x104,y72) hier 59 : (anon)
+Info:         [diag] block(x104,y72) hier 12 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] block(x104,y72) hier 9 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x104,y72) hier 6 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y72) hier 6 : u_rix.rixef.genblk1.depthBuffer.write_mmu_tready
+Info:         [diag] block(x104,y72) hier 5 : u_cmd.resetn\LUT2
+Info:         [diag] hog net #1: u_ctl.u_ctl.vfu_own (overuse 103, 200 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 75, 176 sinks)
+Info:         [diag] hog net #3: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 72, 143 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.u_vsu.sb_fp[8] (overuse 69, 128 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vfu.lane[0] (overuse 55, 136 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 2076 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 207/2076 nets, 90s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo.genblk2.REGISTERED_READ.rd_data[307] (11409 ms)
+Info:         [diag] cross-partition: 0 nets routed in 261 parallel batches, 0 to retry serially, 1815 serial
+Info:         [diag] single-threaded: 414/2076 nets, 289s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (26834 ms)
+Info:         [diag] single-threaded: 621/2076 nets, 417s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (26834 ms)
+Info:         [diag] single-threaded: 828/2076 nets, 511s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (26834 ms)
+Info:         [diag] single-threaded: 1035/2076 nets, 558s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (26834 ms)
+Info:         [diag] single-threaded: 1242/2076 nets, 568s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (26834 ms)
+Info:         [diag] single-threaded: 1449/2076 nets, 637s elapsed, slowest net so far u_rix.cmd_axis_tdata[29] (26834 ms)
+Info:         [diag] single-threaded: 1656/2076 nets, 816s elapsed, slowest net so far $abc$1257739$aiger1257738$123459b (32748 ms)
+Info:         [diag] single-threaded: 1863/2076 nets, 1043s elapsed, slowest net so far $abc$1257739$aiger1257738$123459b (32748 ms)
+Info:         [diag] single-threaded: 2070/2076 nets, 1222s elapsed, slowest net so far $abc$1257739$aiger1257738$123459b (32748 ms)
+Info:     iter=29 wires=1935601 overused=13696 overuse=13756 archfail=NA
+Info:         [diag] iter 29 took 1993s, 10112 nets queued for next iter, worst wire shared by 3 nets
+Info:         [diag] overuse by wire type: DOUBLE=3383 SINGLE=3004 LUTINPUT=1845 PINFEED=1845 BENTQUAD=1041
+Info:         [diag] hottest 4x4 tile blocks: (x100..103,y68..71)=91 (x104..107,y40..43)=91 (x100..103,y32..35)=89 (x100..103,y36..39)=85 (x100..103,y56..59)=82
+Info:         [diag] hier overuse-wires 7092 : (anon)
+Info:         [diag] hier overuse-wires 1139 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 364 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 287 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] hier overuse-wires 287 : u_rix.rixef.genblk2.stencilBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 281 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] hier overuse-wires 264 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] hier overuse-wires 249 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 219 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] hier overuse-wires 213 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] hier overuse-wires 209 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 207 : u_rix.rixef.genblk2.stencilBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 207 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] hier overuse-wires 191 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x100,y68) hier 52 : (anon)
+Info:         [diag] block(x100,y68) hier 13 : u_rix.rixef.colorBuffer.coalescer.gen_coalesce.coalesce_addr_write_gen_inst
+Info:         [diag] block(x100,y68) hier 8 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x100,y68) hier 6 : u_cmd.resetn\LUT2
+Info:         [diag] block(x100,y68) hier 5 : u_rix.rixef.graphicCore.triangleParams[1164]
+Info:         [diag] block(x100,y68) hier 4 : u_rix.rixef.genblk1.depthBuffer.coalescer.gen_coalesce
+Info:         [diag] block(x104,y40) hier 34 : (anon)
+Info:         [diag] block(x104,y40) hier 5 : u_ctl.u_ctl.u_cpu._zz_decode_RS2[0]\LUT5
+Info:         [diag] block(x104,y40) hier 5 : u_ctl.u_ctl.u_cpu.dBus_cmd_payload_address[4]
+Info:         [diag] block(x104,y40) hier 4 : u_ctl.u_ctl.u_cpu.dBus_cmd_payload_address[0]\LUT3
+Info:         [diag] block(x104,y40) hier 4 : u_ctl.u_ctl.u_cpu._zz_execute_JoyTexPlugin_e0_0[6]
+Info:         [diag] block(x104,y40) hier 4 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x100,y32) hier 52 : (anon)
+Info:         [diag] block(x100,y32) hier 6 : u_ctl.u_ctl.u_cpu.decode_to_execute_SRC2[0]
+Info:         [diag] block(x100,y32) hier 6 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] block(x100,y32) hier 5 : u_ctl.u_ctl.u_cpu.CsrPlugin_selfException_payload_badAddr[25]
+Info:         [diag] block(x100,y32) hier 4 : u_ctl.u_ctl.u_cpu._zz_execute_FullBarrelShifterPlugin_reversed[27]
+Info:         [diag] block(x100,y32) hier 3 : u_ctl.u_ctl.u_cpu.execute_JoyTexPlugin_fmtReg[0]
+Info:         [diag] hog net #1: u_ctl.u_ctl.vfu_own (overuse 104, 200 sinks)
+Info:         [diag] hog net #2: u_ctl.u_ctl.u_vsu.sb_v[8] (overuse 96, 176 sinks)
+Info:         [diag] hog net #3: $techmap1296390$auto$abc9_ops.cc:1550:reintegrate$1262884.A[1] (overuse 57, 1238 sinks)
+Info:         [diag] hog net #4: $techmap1268262$abc$1257739$lut$aiger1257738$237630.A[2] (overuse 57, 143 sinks)
+Info:         [diag] hog net #5: u_ctl.u_ctl.u_vfu.lane[0] (overuse 51, 136 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 2319 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 231/2319 nets, 79s elapsed, slowest net so far u_rix.rixef.graphicCore.fragment_stream_out_tdata[145] (9742 ms)
+Info:         [diag] cross-partition: 0 nets routed in 315 parallel batches, 0 to retry serially, 2004 serial
+Info:         [diag] single-threaded: 462/2319 nets, 301s elapsed, slowest net so far u_rix.cmd_axis_tdata[30] (23224 ms)
+Info:         [diag] single-threaded: 693/2319 nets, 457s elapsed, slowest net so far u_rix.cmd_axis_tdata[30] (23224 ms)
