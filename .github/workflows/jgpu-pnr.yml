@@ -1,0 +1,81 @@
+name: jgpu-pnr
+# Full JoyGPU flow: yosys once, nextpnr once, then place & route with several seeds in parallel;
+# the best-Fmax result is committed back under results/.  Triggered by a push that changes ci/trigger.
+on:
+  push:
+    paths: ['ci/trigger']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq build-essential cmake libboost-all-dev libeigen3-dev python3 yosys
+      - run: bash ci/build_nextpnr.sh
+      - run: yosys -V
+      - name: synthesis
+        run: |
+          cd synth_run && tar xzf src/rtl.tgz && mkdir -p out
+          start=$(date +%s)
+          yosys -q -l out/yosys.log synth.ys
+          echo "yosys $(( $(date +%s) - start )) s" | tee out/synth_time.txt
+          python3 ../ci/mmcm.py out/nr7.json out/nr.json.gz
+          grep -A60 "Number of cells" out/yosys.log | tail -60 > out/stat.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs
+          path: |
+            np/build/nextpnr-himbaechel
+            synth_run/out/nr.json.gz
+            synth_run/out/synth_time.txt
+            synth_run/out/stat.txt
+  pnr:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: inputs, path: in }
+      - run: sudo apt-get install -yq libboost-program-options1.83.0 libboost-thread1.83.0 libboost-iostreams1.83.0 libboost-filesystem1.83.0 || true
+      - name: place and route
+        run: |
+          chmod +x in/np/build/nextpnr-himbaechel
+          mkdir -p work && cd work && zcat ../in/synth_run/out/nr.json.gz > nr.json
+          start=$(date +%s)
+          ../in/np/build/nextpnr-himbaechel --device xc7z020clg400-2 --chipdb ../ci/chipdb-xc7z020.bin --json nr.json \
+            -o xdc=../ci/fb_top.xdc -o fasm=top.fasm -o lutpair=1 --seed ${{ matrix.seed }} \
+            --freq 62.5 --timing-allow-fail --threads $(nproc) --placer-heap-cell-placement-timeout 50000 \
+            --router2-bb-budget > pnr.log 2>&1 || echo "nextpnr exit $?" >> pnr.log
+          echo "pnr $(( $(date +%s) - start )) s on $(nproc) cores" >> pnr.log
+          grep -E "Max frequency|iteration #|exit|ERROR|pnr " pnr.log | tail -20
+          gzip -9 -f top.fasm || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seed-${{ matrix.seed }}
+          path: |
+            work/pnr.log
+            work/top.fasm.gz
+  pick:
+    needs: pnr
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: seeds, pattern: 'seed-*' }
+      - uses: actions/download-artifact@v4
+        with: { name: inputs, path: in }
+      - name: pick best Fmax and commit
+        run: |
+          python3 ci/pick.py seeds results/run-${{ github.run_number }} in
+          git config user.name "jgpu-ci"; git config user.email "jgpu-ci@users.noreply.github.com"
+          git add results && git commit -m "results: jgpu-pnr run ${{ github.run_number }}" && \
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
