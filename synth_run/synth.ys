@@ -2,7 +2,7 @@ read_verilog -lib -specify +/xilinx/cells_sim.v +/xilinx/cells_xtra.v
 read_verilog -sv src/pp_bram.v
 read_verilog -sv src/pp3.v
 read_verilog -sv src/top/fb_top_rix_vsu720.v src/top/cdc_scan.v src/top/fbscan720.v src/top/cmddma.v src/top/dvi_os.v src/top/dvi_tmds_encoder.v src/top/axi3_gp_slave.v
-read_verilog -sv -D JGS_DSP_CNT src/vsu/VsuCtl.v src/vsu/VsuCtlCdc.v src/vsu/VsuRcp.v src/vsu/VsuRcpRom.v src/vsu/JoyGpuPerfEvents.v src/vsu/JoyGpuStats.v src/vsu/VsuDma.v src/vsu/VsuVfu.v src/vsu/VsuVfuRom.v src/vsu/VexRiscv_MinM.v src/vsu/VsuCore.v src/vsu/VsuFMul.v src/vsu/VsuFAdd.v src/vsu/VsuCvt.v src/vsu/VsuIntLane.v
+read_verilog -sv -D JGS_DSP_CNT src/vsu/VsuCtl.v src/vsu/VsuTriFeed.v src/vsu/VsuCtlCdc.v src/vsu/VsuRcp.v src/vsu/VsuRcpRom.v src/vsu/JoyGpuPerfEvents.v src/vsu/JoyGpuStats.v src/vsu/VsuDma.v src/vsu/VsuVfu.v src/vsu/VsuVfuRom.v src/vsu/VexRiscv_MinM.v src/vsu/VsuCore.v src/vsu/VsuFMul.v src/vsu/VsuFAdd.v src/vsu/VsuCvt.v src/vsu/VsuIntLane.v
 hierarchy -check -top fb_top_rix_vsu720
 synth_xilinx -flatten -abc9 -nosrl -arch xc7 -top fb_top_rix_vsu720
 rename -wire

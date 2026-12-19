@@ -4,7 +4,7 @@
 set -e
 R=${R:-/home/claude/RasterIX}; T=$(cd "$(dirname "$0")/.." && pwd); W=$(mktemp -d)
 cd $W && tar xzf $T/synth_run/src/rtl.tgz
-for f in VsuCtl.v VsuCtlCdc.v VsuRcp.v VsuRcpRom.v JoyGpuPerfEvents.v JoyGpuStats.v VsuDma.v VsuVfu.v VsuVfuRom.v VexRiscv_MinM.v VsuCore.v VsuFMul.v VsuFAdd.v VsuCvt.v VsuIntLane.v; do cp $R/rtl/Vsu/$f src/vsu/; done
+for f in VsuCtl.v VsuTriFeed.v VsuCtlCdc.v VsuRcp.v VsuRcpRom.v JoyGpuPerfEvents.v JoyGpuStats.v VsuDma.v VsuVfu.v VsuVfuRom.v VexRiscv_MinM.v VsuCore.v VsuFMul.v VsuFAdd.v VsuCvt.v VsuIntLane.v; do cp $R/rtl/Vsu/$f src/vsu/; done
 g++ -std=c++20 -I$R/lib/vsu -o gen_ucode $R/unittest/vsu/rtl/gen_ucode.cpp
 ./gen_ucode src/vsu/vsu_ucode.hex vsu_ucode.h ${TMU:-2} ${SPEC:-1}
 [ $(wc -l < src/vsu/vsu_ucode.hex) = 2048 ] || { echo "hex not 2048 lines"; exit 1; }
