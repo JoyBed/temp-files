@@ -339,3 +339,6 @@ Area (yosys VsuCtl standalone): +471 LUT, +515 FF, +9 RAMB36, 0 DSP vs rev1 (tra
 - Fetch tip: raw.githubusercontent CDN can serve stale files for minutes even with ?cb=; use the API: curl -sL "https://api.github.com/repos/JoyBed/temp-files/contents/<path>?ref=main" -H "Accept: application/vnd.github.raw" (fresh). Always md5-check.
 - Board staged (19:5x): ~/jf-rev2 (bench rebuilt on the Pi with PRIMTEST mode: triangle, lines 1/4 px, 8 px points, ARB vp quad; stats v3 ID accepted), ~/rev2_tf.bin (md5 35e78df7...), ~/rev2_cc.bin (e3cf429b...), ~/ringread.py. Pi runner /mnt/data/jgpu/run_r2.sh <fw> <label> [crc|bench|prim]. rev1 tools untouched (jf-bench, jf-crc, fix3.bin). Pi rix backups: main.cpp.rev1, JoyGpuStats.hpp.rev1.
 - Firmware trims (fw sim streams identical): feeder path skips the per-tri clip-position copy; per-vertex outcode memo in pass 2 (Vtx.oc/ocid, reset on new vertex).
+- VsuTriFeed unit test (unittest/vsu/rtl/trifeed: tf_top.v + tf_tb.cpp, real VsuCore + ROM image, ISA model reference): 400 random triangles, all 4 cull modes, both front faces, front/back tables, degenerate rejects, port-B grant 70% and 10%: 0 bad, setup outputs r22..r55 bit-exact.
+- CI run 50529351019 (rev2): synth OK in 302 s, RAMB36 67 (+9), RAMB18 76, DSP 206. P&R seeds 1 2 4 8 11 12 13 14 running (~1 h).
+- Board-load of rev2 needs JoyBed's yes (asked 20:3x local).
