@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [3, 7, 13, 14, 15, 16]
+        seed: [1, 2, 4, 8, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
