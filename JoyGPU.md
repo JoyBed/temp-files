@@ -348,3 +348,21 @@ Area (yosys VsuCtl standalone): +471 LUT, +515 FF, +9 RAMB36, 0 DSP vs rev1 (tra
 - rev1 seeds took 62-106 min at 87% LUT. rev2 is ~89% LUT (47368/53200) and the placer apparently spins (max placement attempts per cell = 1093248800 means a bad seed never gives up).
 - Board still on rev1 bitstream, nothing of rev2 ran on hardware. Load approval (Dec 19 21:56) still stands for when a bit exists.
 - Options: (a) cap placer attempts so bad seeds fail fast, rerun new seeds; (b) trim ~1k LUT (yosys per-module area breakdown on the Pi) to get back to rev1 density; (c) both.
+
+## REV3 ARCHITECTURE PLAN (written Dec 20, from the "bolt-on" discussion)
+Goal: stop being "RasterIX + peripherals". One GPU: stream pipeline + one fabric. Separate clock domains stay (user: a fast mem side must not starve compute; CC/VSU free to pick their own clocks) but EVERY crossing is a defined async-FIFO'd stream/bus interface, never ad hoc CDC.
+Current seams (rev2a):
+ 1 PS<->CC: ring + 48 KB window, RAM port B shared PS/feeder by hand (tf_bgnt)
+ 2 CC<->VFU/VSU: MMIO windows, CC copies data, vertex cache lives in CC RAM
+ 3 VsuTriFeed reads vertex records from CC RAM
+ 4 Packer re-encodes VSU setup output into RasterIX register-write commands (biggest seam)
+ 5 VFU has its own DDR path, not arbitrated with RasterIX traffic
+Target: pipeline VFU(fetch, early outcode/cull) -> Transform(VSU) -> Setup -> Raster -> TMU/ROP, tagged valid/ready packets (vertex / triangle / fragment streams); one internal fabric with one register map + ID/versioning; one memory arbiter on the (faster) mem clock; CC = command processor (sets state, kicks draws, no per-triangle address pushing); stats/trace tap on every stage (keep the stats block: 44 events, frame ring, profiler hooks).
+Order, each step gated by the golden frame CRC (fix3 frame, 4861 unique colours):
+ 0 rev2a baseline on the board (needs a bitstream, see CI result above)
+ 1 write the stream interface (packet format, valid/ready, tags) + fabric register map on paper
+ 2 VFU -> VSU transform as a stream (early cull + direct vertex store fall out here)
+ 3 setup -> raster directly (opens RasterIX front end, kills the packer)
+ 4 memory side behind the arbiter on the mem clock
+ 5 CC becomes command processor; feeder becomes a pipeline stage
+Rule for new blocks until then: no new MMIO-window peripherals poking CC RAM.
