@@ -1,0 +1,80 @@
+Info:              1x FDPE
+Info:          41031x FDRE
+Info:            550x FDSE
+Info:     Created 633 SELMUX2_1 cells from:
+Info:            617x MUXF7
+Info:             16x MUXF8
+Info: Constrained 12197 LUTFF pairs.
+Info: Checksum: 0x8c27d8e9
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:   46687/  53200    87%
+Info: 	           SLICE_FFX:   41662/ 106400    39%
+Info: 	              CARRY4:    2688/  13300    20%
+Info: 	               HARD0:       0/    992     0%
+Info: 	             DSP48E1:     178/    220    80%
+Info: 	                 PAD:      33/    125    26%
+Info: 	       IOB33M_OUTBUF:       4/     60     6%
+Info: 	       IOB33S_OUTBUF:       4/     61     6%
+Info: 	        IOB33_OUTBUF:      23/    125    18%
+Info: 	     IOB33M_INBUF_EN:       0/     60     0%
+Info: 	     IOB33S_INBUF_EN:       0/     61     0%
+Info: 	      IOB33_INBUF_EN:       2/    125     1%
+Info: 	IOB33M_TERM_OVERRIDE:       0/     60     0%
+Info: 	IOB33S_TERM_OVERRIDE:       0/     61     0%
+Info: 	 IOB33_TERM_OVERRIDE:       0/    125     0%
+Info: 	       PULL_OR_KEEP1:       0/    246     0%
+Info: 	            IDELAYE2:       0/    200     0%
+Info: 	        OLOGICE3_TFF:       0/    125     0%
+Info: 	      OLOGICE3_OUTFF:       0/    125     0%
+Info: 	       OLOGICE3_MISR:       0/    125     0%
+Info: 	           OSERDESE2:       8/    125     6%
+Info: 	        ILOGICE3_IFF:       0/    125     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:       0/    125     0%
+Info: 	           ISERDESE2:       0/    125     0%
+Info: 	               BUFIO:       0/     16     0%
+Info: 	            BUFGCTRL:       4/     32    12%
+Info: 	                 PS7:       1/      1   100%
+Info: 	               BSCAN:       0/      4     0%
+Info: 	            DCIRESET:       0/      1     0%
+Info: 	            DNA_PORT:       0/      1     0%
+Info: 	           EFUSE_USR:       0/      1     0%
+Info: 	                BUFG:       0/     32     0%
+Info: 	              BUFHCE:       0/     72     0%
+Info: 	            FIFO18E1:       0/    140     0%
+Info: 	          IDELAYCTRL:       0/      4     0%
+Info: 	            INVERTER:       4/     61     6%
+Info: 	          MMCME2_ADV:       3/      4    75%
+Info: 	        OLOGICE2_TFF:       0/    125     0%
+Info: 	      OLOGICE2_OUTFF:       0/    125     0%
+Info: 	           PLLE2_ADV:       0/      4     0%
+Info: 	            RAMB18E1:      76/    280    27%
+Info: 	            RAMB36E1:      67/    140    47%
+Info: 	           SELMUX2_1:     633/  40400     1%
+Info: 	        RAMBFIFO36E1:       0/    140     0%
+Info: 	           FRAME_ECC:       0/      1     0%
+Info: 	                ICAP:       0/      2     0%
+Info: 	             STARTUP:       0/      1     0%
+Info: 	          USR_ACCESS:       0/      1     0%
+Info: 	        ILOGICE2_IFF:       0/    125     0%
+Info: 	       OLOGICE2_MISR:       0/    125     0%
+
+Info:     source at X92Y77 reached 768 of 2401 offsets
+Info:     source at X81Y84 reached 752 of 2401 offsets
+Info:     source at X103Y68 reached 517 of 2401 offsets
+Info: Delay matrix: 1484 of 2401 offsets measured from 3 sources in 1.67s (window 24).
+Info: Delay matrix: interpolated 917 structural holes.
+Info: Delay matrix: out-of-window rates 16.1 ps/tile (x), 20.0 ps/tile (y).
+Info: clock-tree: no clock delays measured for xc7z020, global clocks keep their routed delay
+Info: Indexed 829 control sets.
+Info: Placed 33 cells based on constraints.
+Info: Creating initial analytic placement for 51559 cells, random placement wirelen = 13896278.
+Info:     at initial placer iter 0, wirelen = 44819
+Info:     at initial placer iter 1, wirelen = 43563
+Info:     at initial placer iter 2, wirelen = 42916
+Info:     at initial placer iter 3, wirelen = 42865
+Info: Running main analytical placer, max placement attempts per cell = 8478542.
+ERROR: Unable to find legal placement for cell 'u_ctl.u_ctl.u_cpu.IBusSimplePlugin_fetchPc_pcReg[13]\FDRE' of type 'SLICE_FFX' after 8478543 attempts, check constraints and utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of attempts.
+3 warnings, 1 error
+nextpnr exit 125
+pnr 2790 s on 4 cores
