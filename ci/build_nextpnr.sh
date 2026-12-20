@@ -7,6 +7,7 @@ cd np
 git checkout -q 42d06c5ff00aa04fd06f414b8e0e1ef3673c3a33
 git fetch -q $R/pnr_run/base.bundle HEAD && git checkout -q -f FETCH_HEAD
 git apply --whitespace=nowarn $R/synth_run/nextpnr_joybed_mods.patch
+[ -f $R/ci/diag.patch ] && git apply --whitespace=nowarn $R/ci/diag.patch
 git submodule update --init --recursive -q || true
 mkdir -p build && cd build
 cmake .. -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_XILINX_DEVICES=xc7z020 \

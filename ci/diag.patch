@@ -1,0 +1,106 @@
+--- a/common/place/placer_heap.cc
++++ b/common/place/placer_heap.cc
+@@ -1410,6 +1410,7 @@
+                         for (size_t k = 0; k < v.size() && k < 15; k++)
+                             log_info("    rejected %8d x: %s\n", v[k].first, v[k].second.c_str());
+                     }
++                    audit_ctrl_sets(ci);
+                     log_error("Unable to find legal placement for cell '%s' of type '%s' after %d attempts, check "
+                               "constraints and "
+                               "utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of "
+@@ -1511,6 +1512,58 @@
+             }
+             ++diag_why[why];
+         }
++        // On a legalisation failure: compare the control-set tracker with the cells really bound, and count
++        // the slices that could take this cell's control set (free, or already holding it with a free FF bel).
++        void audit_ctrl_sets(CellInfo *ci)
++        {
++            if (p->cfg.ff_bel_bucket == BelBucketId() || p->cfg.disableCtrlSet)
++                return;
++            FastBels::FastBelsData *ffb;
++            p->fast_bels.getBelsForBelBucket(p->cfg.ff_bel_bucket, &ffb);
++            int want = p->cell_ctrl_set.count(ci->name) ? p->cell_ctrl_set.at(ci->name) : -1;
++            int groups = 0, phantom = 0, wrongset = 0, cntdiff = 0, empty_slices = 0, same_set_room = 0;
++            int empty_tracker_busy = 0;
++            for (int x = 0; x <= p->max_x && x < int(ffb->size()); x++)
++                for (int y = 0; y <= p->max_y && y < int(ffb->at(x).size()); y++) {
++                    auto &tile = p->control_sets.at(x, y);
++                    if (tile.empty())
++                        continue;
++                    std::vector<int> real_cnt(tile.size(), 0), real_set(tile.size(), -1), free_bels(tile.size(), 0);
++                    for (BelId b : ffb->at(x).at(y)) {
++                        auto zf = p->z_to_ctrl_set.find(ctx->getBelLocation(b).z);
++                        if (zf == p->z_to_ctrl_set.end())
++                            continue;
++                        CellInfo *bc = ctx->getBoundBelCell(b);
++                        if (bc == nullptr) {
++                            free_bels[zf->second]++;
++                            continue;
++                        }
++                        auto cs = p->cell_ctrl_set.find(bc->name);
++                        real_cnt[zf->second]++;
++                        if (cs != p->cell_ctrl_set.end())
++                            real_set[zf->second] = cs->second;
++                    }
++                    for (int g = 0; g < int(tile.size()); g++) {
++                        groups++;
++                        auto &t = tile.at(g);
++                        if (t.count > 0 && real_cnt[g] == 0)
++                            phantom++;
++                        else if (t.count > 0 && t.ctrl_set != real_set[g])
++                            wrongset++;
++                        if (t.count != real_cnt[g])
++                            cntdiff++;
++                        if (real_cnt[g] == 0) {
++                            empty_slices++;
++                            if (t.count > 0)
++                                empty_tracker_busy++;
++                        } else if (real_set[g] == want && free_bels[g] > 0)
++                            same_set_room++;
++                    }
++                }
++            log_info("    [audit] slices %d: empty %d (tracker busy on %d), same-set with room %d; "
++                     "tracker phantom %d, wrong set %d, count mismatch %d\n",
++                     groups, empty_slices, empty_tracker_busy, same_set_room, phantom, wrongset, cntdiff);
++        }
+         bool placed;
+         BelId bestBel;
+         int best_inp_len;
+@@ -1563,23 +1616,34 @@
+                     continue;
+                 if (ctrl_set_group != -1 && p->z_to_ctrl_set.at(ctx->getBelLocation(sz).z) != ctrl_set_group)
+                     continue;
+-                if (ctrl_set_group == -1 && !p->test_ctrl_set(sz, ci->name))
++                if (ctrl_set_group == -1 && !p->test_ctrl_set(sz, ci->name)) {
++                    diag_note(ci, "ctrl-set tracker: slice holds another set");
+                     continue;
++                }
+                 // Prefer available bels; unless we are dealing with a wide radius (e.g. difficult control sets)
+                 // or occasionally trigger a tiebreaker
+                 // a strip legaliser never rips up: a full strip hands its cells to the serial pass instead of thrashing
++                if (!ctx->checkBelAvail(sz) &&
++                    !(!strip_mode && ctrl_set_group == -1 && (radius > ripup_radius || rnd(20000) < 10)))
++                    diag_note(ci, "bel occupied, no ripup at this radius");
+                 if (ctx->checkBelAvail(sz) ||
+                     (!strip_mode && ctrl_set_group == -1 && (radius > ripup_radius || rnd(20000) < 10))) {
+                     CellInfo *bound = ctx->getBoundBelCell(sz);
+                     if (bound != nullptr) {
+                         // Only rip up cells without constraints
+-                        if (bound->cluster != ClusterId() || bound->belStrength > STRENGTH_WEAK)
++                        if (bound->cluster != ClusterId() || bound->belStrength > STRENGTH_WEAK) {
++                            diag_note(ci, "bel held by cluster/strong cell");
+                             continue;
++                        }
+                         ctx->unbindBel(bound->bel);
+                     }
+                     // Provisionally bind the bel
+                     ctx->bindBel(sz, ci, STRENGTH_WEAK);
++                    if (&g_xil_dbg_line)
++                        g_xil_dbg_line = -1;
+                     if (!ctx->isBelLocationValid(sz)) {
++                        diag_note(ci, std::string(bound ? "ripup, " : "free bel, ") + "invalid: rule " +
++                                              std::to_string(&g_xil_dbg_line ? g_xil_dbg_line : -2));
+                         // New location is not legal; unbind the cell (and rebind the cell we ripped up if
+                         // applicable)
+                         ctx->unbindBel(sz);
