@@ -1,0 +1,243 @@
+Info: Using uarch 'xilinx' for device 'xc7z020clg400-2'
+
+Info: Parsing XDC file...
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'vga_vs' driven by OBUF 'vga_vs\OBUF'
+Info:     IO port 'vga_r[4]' driven by OBUF 'vga_r[4]\OBUF'
+Info:     IO port 'vga_r[3]' driven by OBUF 'vga_r[3]\OBUF'
+Info:     IO port 'vga_r[2]' driven by OBUF 'vga_r[2]\OBUF'
+Info:     IO port 'vga_r[1]' driven by OBUF 'vga_r[1]\OBUF'
+Info:     IO port 'vga_r[0]' driven by OBUF 'vga_r[0]\OBUF'
+Info:     IO port 'vga_hs' driven by OBUF 'vga_hs\OBUF'
+Info:     IO port 'vga_g[5]' driven by OBUF 'vga_g[5]\OBUF'
+Info:     IO port 'vga_g[4]' driven by OBUF 'vga_g[4]\OBUF'
+Info:     IO port 'vga_g[3]' driven by OBUF 'vga_g[3]\OBUF'
+Info:     IO port 'vga_g[2]' driven by OBUF 'vga_g[2]\OBUF'
+Info:     IO port 'vga_g[1]' driven by OBUF 'vga_g[1]\OBUF'
+Info:     IO port 'vga_g[0]' driven by OBUF 'vga_g[0]\OBUF'
+Info:     IO port 'vga_b[4]' driven by OBUF 'vga_b[4]\OBUF'
+Info:     IO port 'vga_b[3]' driven by OBUF 'vga_b[3]\OBUF'
+Info:     IO port 'vga_b[2]' driven by OBUF 'vga_b[2]\OBUF'
+Info:     IO port 'vga_b[1]' driven by OBUF 'vga_b[1]\OBUF'
+Info:     IO port 'vga_b[0]' driven by OBUF 'vga_b[0]\OBUF'
+Info:     IO port 'sysclk' driven by IBUF 'u_ib'
+Info:     IO port 'led[3]' driven by OBUF 'led[3]\OBUF'
+Info:     IO port 'led[2]' driven by OBUF 'led[2]\OBUF'
+Info:     IO port 'led[1]' driven by OBUF 'led[1]\OBUF'
+Info:     IO port 'led[0]' driven by OBUF 'led[0]\OBUF'
+Info:     IO port 'hdmi_out_en' driven by OBUF 'hdmi_out_en\OBUF'
+Info:     IO port 'hdmi_hpd' driven by IBUF '$iopadmap$fb_top_rix_vsu720.hdmi_hpd'
+Info:     IO port 'hdmi_d_p[2]' driven by OBUFDS 'u_o2'
+Info:     IO port 'hdmi_d_p[1]' driven by OBUFDS 'u_o1'
+Info:     IO port 'hdmi_d_p[0]' driven by OBUFDS 'u_o0'
+Info:     IO port 'hdmi_d_n[2]' driven by OBUFDS 'u_o2'
+Info:     IO port 'hdmi_d_n[1]' driven by OBUFDS 'u_o1'
+Info:     IO port 'hdmi_d_n[0]' driven by OBUFDS 'u_o0'
+Info:     IO port 'hdmi_clk_p' driven by OBUFDS 'u_oc'
+Info:     IO port 'hdmi_clk_n' driven by OBUFDS 'u_oc'
+Info:     Constraining 'vga_vs' to pad 'X186Y53/IOB_X0Y0.IOB33.PAD'
+Info:     Constraining 'vga_r[4]' to pad 'X186Y32/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_r[3]' to pad 'X186Y38/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_r[2]' to pad 'X186Y36/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_r[1]' to pad 'X186Y19/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_r[0]' to pad 'X186Y15/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_hs' to pad 'X186Y80/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[5]' to pad 'X186Y32/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[4]' to pad 'X186Y36/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[3]' to pad 'X186Y21/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_g[2]' to pad 'X186Y19/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_g[1]' to pad 'X186Y82/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_g[0]' to pad 'X186Y30/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_b[4]' to pad 'X186Y38/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_b[3]' to pad 'X186Y30/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_b[2]' to pad 'X186Y21/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'vga_b[1]' to pad 'X186Y15/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'vga_b[0]' to pad 'X186Y82/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'sysclk' to pad 'X186Y23/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'led[3]' to pad 'X186Y7/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[2]' to pad 'X186Y1/IOB_X0Y0.IOB33.PAD'
+Info:     Constraining 'led[1]' to pad 'X186Y48/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'led[0]' to pad 'X186Y48/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_out_en' to pad 'X186Y13/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_hpd' to pad 'X186Y11/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_p[2]' to pad 'X186Y5/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_p[1]' to pad 'X186Y3/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_p[0]' to pad 'X186Y9/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_d_n[2]' to pad 'X186Y5/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_d_n[1]' to pad 'X186Y3/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_d_n[0]' to pad 'X186Y9/IOB_X0Y0.IOB33S.PAD'
+Info:     Constraining 'hdmi_clk_p' to pad 'X186Y28/IOB_X0Y1.IOB33M.PAD'
+Info:     Constraining 'hdmi_clk_n' to pad 'X186Y28/IOB_X0Y0.IOB33S.PAD'
+Info: Generating output buffer for 'vga_vs\OBUF'
+Info: Generating output buffer for 'vga_r[4]\OBUF'
+Info: Generating output buffer for 'vga_r[3]\OBUF'
+Info: Generating output buffer for 'vga_r[2]\OBUF'
+Info: Generating output buffer for 'vga_r[1]\OBUF'
+Info: Generating output buffer for 'vga_r[0]\OBUF'
+Info: Generating output buffer for 'vga_hs\OBUF'
+Info: Generating output buffer for 'vga_g[5]\OBUF'
+Info: Generating output buffer for 'vga_g[4]\OBUF'
+Info: Generating output buffer for 'vga_g[3]\OBUF'
+Info: Generating output buffer for 'vga_g[2]\OBUF'
+Info: Generating output buffer for 'vga_g[1]\OBUF'
+Info: Generating output buffer for 'vga_g[0]\OBUF'
+Info: Generating output buffer for 'vga_b[4]\OBUF'
+Info: Generating output buffer for 'vga_b[3]\OBUF'
+Info: Generating output buffer for 'vga_b[2]\OBUF'
+Info: Generating output buffer for 'vga_b[1]\OBUF'
+Info: Generating output buffer for 'vga_b[0]\OBUF'
+Info: Generating input buffer for 'u_ib'
+Info: Generating output buffer for 'led[3]\OBUF'
+Info: Generating output buffer for 'led[2]\OBUF'
+Info: Generating output buffer for 'led[1]\OBUF'
+Info: Generating output buffer for 'led[0]\OBUF'
+Info: Generating output buffer for 'hdmi_out_en\OBUF'
+Info: Generating input buffer for '$iopadmap$fb_top_rix_vsu720.hdmi_hpd'
+Info:     Created 4 INVERTER cells from:
+Info:              4x INV
+Info:     Created 33 PAD cells from:
+Info:             33x PAD
+Info:     Created 1 PS7_PS7 cells from:
+Info:              1x PS7
+Info: Preparing clocking...
+Info: Packing constants..
+Info: Packing IOLOGIC...
+Info:    binding output SERDES cell 'u_dvi.u_sr.u_m' to bel 'X185Y5/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sr.u_s' to bel 'X185Y5/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info:    binding output SERDES cell 'u_dvi.u_sg.u_m' to bel 'X185Y3/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sg.u_s' to bel 'X185Y3/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info:    binding output SERDES cell 'u_dvi.u_sc.u_m' to bel 'X185Y28/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sc.u_s' to bel 'X185Y28/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info:    binding output SERDES cell 'u_dvi.u_sb.u_m' to bel 'X185Y9/OLOGIC_X0Y1.OSERDESE2~OSERDESE2'
+Info:    binding cascaded output SERDES cell 'u_dvi.u_sb.u_s' to bel 'X185Y9/OLOGIC_X0Y0.OSERDESE2~OSERDESE2'
+Info: Packing cfg...
+Info: Packing PLLs...
+Info: Packing global buffers...
+Info:     Constrained MMCME2_ADV_MMCME2_ADV 'u_mmcm_v' to bel 'X178Y43/MMCME2_ADV_X0Y0.MMCME2_ADV' based on dedicated routing
+Info:     Constrained MMCME2_ADV_MMCME2_ADV 'u_mmcm_c' to bel 'X178Y95/MMCME2_ADV_X0Y0.MMCME2_ADV' based on dedicated routing
+Info:     Constrained MMCME2_ADV_MMCME2_ADV 'u_mmcm' to bel 'X178Y147/MMCME2_ADV_X0Y0.MMCME2_ADV' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bv' to bel 'X87Y103/BUFGCTRL_X0Y0.BUFGCTRL' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bs' to bel 'X87Y108/BUFGCTRL_X0Y0.BUFGCTRL' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bp' to bel 'X87Y108/BUFGCTRL_X0Y5.BUFGCTRL' based on dedicated routing
+Info:     Constrained BUFGCTRL 'u_bc' to bel 'X87Y103/BUFGCTRL_X0Y5.BUFGCTRL' based on dedicated routing
+Info: Packing Gigabit Transceivers..
+Info: Generating derived timing constraints...
+Warning: Clock net 'vclk' has no timing constraint and will be timed at the default 62.50 MHz.
+Warning: Clock net 'cclk' has no timing constraint and will be timed at the default 62.50 MHz.
+Warning: Clock net 'pclk' has no timing constraint and will be timed at the default 62.50 MHz.
+Info:     LUT muxes to slice muxes: 520 LUT3 -> MUXF7, 8 LUT3 -> MUXF8, 90 inverted data inputs folded into their LUT
+Info: Packing MUX[789]s..
+Info: Packing carries..
+Info:    15 chain carry-outs leave through CO ([A-D]MUX) instead of an extra XOR bit
+Info:    Grouped 10632 MUXCYs and 10632 XORCYs into 886 chains.
+Info:    CARRY4 DI through the bypass input (no feed-through LUT): 0
+Info:    Dead carry bits (no reader of O/CO at or above them): 1123 bits without S/DI feeds, 8 whole CARRY4s dropped.
+Info:    Moved 1554 shared LUTs driving carry S inputs into the carry site.
+Info:    Duplicated 250 shared LUTs driving carry S inputs.
+Info:    Blasted 0 non-chain MUXCYs and 86 non-chain XORCYs to soft logic
+Info: Packing LUTs..
+Info:     Created 44272 SLICE_LUTX cells from:
+Info:          14385x LUT1
+Info:           4600x LUT2
+Info:           7987x LUT3
+Info:           4896x LUT4
+Info:           7810x LUT5
+Info:           4594x LUT6
+Info:     LUT combining (level 1): 19706 candidate LUTs, 0 into free carry 5LUTs, 146 into MUXF tree 5LUTs, 3932 pairs sharing inputs, 0 unrelated pairs -> 4078 LUT positions saved
+Info:     LUT cells 44272, of them pre-paired onto 5LUT bels 4078: at least 40194 of the 6LUT positions are needed (the SLICE_LUTX utilisation line counts cells, not positions)
+Info: Packing DRAM..
+Info:    Transformed 0 tied-low DRAM address inputs to be tied-high
+Info:    RAM32M/RAM64M: 9 macros merged into the SLICEM of another with the same write port
+Info:    RAM32M/RAM64M: 83 unread A/B/C positions left free for logic
+Info: Packing BRAM..
+Info:     BRAM output register absorption: 0 ports, 0 flip-flops removed
+Info: BRAM cascade scan: 143 BRAM(s), 0 tie(s) seen, 0 dropped
+Info: Packing DSPs..
+Info:     DSP register absorption: 5 input ranks (A/B), 8 output ranks (P), 232 flip-flops removed
+Info:     Created 178 DSP48E1_DSP48E1 cells from:
+Info:            178x DSP48E1
+Info: Found 47 cascaded DSP from 131 roots
+Info: Packing flipflops..
+Info:     Created 41662 SLICE_FFX cells from:
+Info:             80x FDCE
+Info:              1x FDPE
+Info:          41031x FDRE
+Info:            550x FDSE
+Info:     Created 633 SELMUX2_1 cells from:
+Info:            617x MUXF7
+Info:             16x MUXF8
+Info: Constrained 12197 LUTFF pairs.
+Info: Checksum: 0x8c27d8e9
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:   46687/  53200    87%
+Info: 	           SLICE_FFX:   41662/ 106400    39%
+Info: 	              CARRY4:    2688/  13300    20%
+Info: 	               HARD0:       0/    992     0%
+Info: 	             DSP48E1:     178/    220    80%
+Info: 	                 PAD:      33/    125    26%
+Info: 	       IOB33M_OUTBUF:       4/     60     6%
+Info: 	       IOB33S_OUTBUF:       4/     61     6%
+Info: 	        IOB33_OUTBUF:      23/    125    18%
+Info: 	     IOB33M_INBUF_EN:       0/     60     0%
+Info: 	     IOB33S_INBUF_EN:       0/     61     0%
+Info: 	      IOB33_INBUF_EN:       2/    125     1%
+Info: 	IOB33M_TERM_OVERRIDE:       0/     60     0%
+Info: 	IOB33S_TERM_OVERRIDE:       0/     61     0%
+Info: 	 IOB33_TERM_OVERRIDE:       0/    125     0%
+Info: 	       PULL_OR_KEEP1:       0/    246     0%
+Info: 	            IDELAYE2:       0/    200     0%
+Info: 	        OLOGICE3_TFF:       0/    125     0%
+Info: 	      OLOGICE3_OUTFF:       0/    125     0%
+Info: 	       OLOGICE3_MISR:       0/    125     0%
+Info: 	           OSERDESE2:       8/    125     6%
+Info: 	        ILOGICE3_IFF:       0/    125     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:       0/    125     0%
+Info: 	           ISERDESE2:       0/    125     0%
+Info: 	               BUFIO:       0/     16     0%
+Info: 	            BUFGCTRL:       4/     32    12%
+Info: 	                 PS7:       1/      1   100%
+Info: 	               BSCAN:       0/      4     0%
+Info: 	            DCIRESET:       0/      1     0%
+Info: 	            DNA_PORT:       0/      1     0%
+Info: 	           EFUSE_USR:       0/      1     0%
+Info: 	                BUFG:       0/     32     0%
+Info: 	              BUFHCE:       0/     72     0%
+Info: 	            FIFO18E1:       0/    140     0%
+Info: 	          IDELAYCTRL:       0/      4     0%
+Info: 	            INVERTER:       4/     61     6%
+Info: 	          MMCME2_ADV:       3/      4    75%
+Info: 	        OLOGICE2_TFF:       0/    125     0%
+Info: 	      OLOGICE2_OUTFF:       0/    125     0%
+Info: 	           PLLE2_ADV:       0/      4     0%
+Info: 	            RAMB18E1:      76/    280    27%
+Info: 	            RAMB36E1:      67/    140    47%
+Info: 	           SELMUX2_1:     633/  40400     1%
+Info: 	        RAMBFIFO36E1:       0/    140     0%
+Info: 	           FRAME_ECC:       0/      1     0%
+Info: 	                ICAP:       0/      2     0%
+Info: 	             STARTUP:       0/      1     0%
+Info: 	          USR_ACCESS:       0/      1     0%
+Info: 	        ILOGICE2_IFF:       0/    125     0%
+Info: 	       OLOGICE2_MISR:       0/    125     0%
+
+Info:     source at X92Y77 reached 768 of 2401 offsets
+Info:     source at X81Y84 reached 752 of 2401 offsets
+Info:     source at X103Y68 reached 517 of 2401 offsets
+Info: Delay matrix: 1484 of 2401 offsets measured from 3 sources in 2.14s (window 24).
+Info: Delay matrix: interpolated 917 structural holes.
+Info: Delay matrix: out-of-window rates 16.1 ps/tile (x), 20.0 ps/tile (y).
+Info: clock-tree: no clock delays measured for xc7z020, global clocks keep their routed delay
+Info: Indexed 829 control sets.
+Info: Placed 33 cells based on constraints.
+Info: Creating initial analytic placement for 51559 cells, random placement wirelen = 13942244.
+Info:     at initial placer iter 0, wirelen = 46743
+Info:     at initial placer iter 1, wirelen = 43021
+Info:     at initial placer iter 2, wirelen = 43006
+Info:     at initial placer iter 3, wirelen = 42915
+Info: Running main analytical placer, max placement attempts per cell = 8478542.
+ERROR: Unable to find legal placement for cell 'u_bridge.l_wdata[9]\FDRE' of type 'SLICE_FFX' after 8478543 attempts, check constraints and utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of attempts.
+3 warnings, 1 error
+nextpnr exit 125
+pnr 225 s on 4 cores
