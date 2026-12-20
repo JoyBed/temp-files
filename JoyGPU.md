@@ -342,3 +342,9 @@ Area (yosys VsuCtl standalone): +471 LUT, +515 FF, +9 RAMB36, 0 DSP vs rev1 (tra
 - VsuTriFeed unit test (unittest/vsu/rtl/trifeed: tf_top.v + tf_tb.cpp, real VsuCore + ROM image, ISA model reference): 400 random triangles, all 4 cull modes, both front faces, front/back tables, degenerate rejects, port-B grant 70% and 10%: 0 bad, setup outputs r22..r55 bit-exact.
 - CI run 50529351019 (rev2): synth OK in 302 s, RAMB36 67 (+9), RAMB18 76, DSP 206. P&R seeds 1 2 4 8 11 12 13 14 running (~1 h).
 - Board-load of rev2 needs JoyBed's yes (asked 20:3x local).
+
+## REV2 CI result (run 50529351019, Dec 20 01:20Z)
+- 7 of 8 seeds (1,2,8,11,12,13,14) still inside nextpnr after 350 min and were killed by the workflow timeout-minutes: 350. Seed 4 died at 19:52Z (legal placement failure, u_bridge.s_rid[9]). pick job ran, no bitstream produced.
+- rev1 seeds took 62-106 min at 87% LUT. rev2 is ~89% LUT (47368/53200) and the placer apparently spins (max placement attempts per cell = 1093248800 means a bad seed never gives up).
+- Board still on rev1 bitstream, nothing of rev2 ran on hardware. Load approval (Dec 19 21:56) still stands for when a bit exists.
+- Options: (a) cap placer attempts so bad seeds fail fast, rerun new seeds; (b) trim ~1k LUT (yosys per-module area breakdown on the Pi) to get back to rev1 density; (c) both.
