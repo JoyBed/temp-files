@@ -1,6 +1,183 @@
 --- a/common/place/placer_heap.cc
 +++ b/common/place/placer_heap.cc
-@@ -1318,6 +1318,7 @@
+@@ -1158,6 +1158,9 @@
+                                   cell->name);
+             }
+             ripup_radius = 2;
++            evict_pinned.clear();
++            evict_displaced.clear();
++            n_evictions = n_evicted_cells = 0;
+             chain_ripup_radius = std::max(p->max_x, p->max_y); // only ripup chains as last resort
+             total_iters = 0;
+             total_iters_noreset = 0;
+@@ -1193,6 +1196,158 @@
+             return bn.find("LUT") != std::string::npos;
+         }
+ 
++        // Control-set binning before the cell-by-cell legaliser: FFs of one control set are chunked into
++        // spatially coherent buckets of up to 8 (one slice group) and each bucket is put into the nearest
++        // group that is empty or already holds that set.  Groups are therefore never locked to a stray set by
++        // arrival order.  Cells that cannot be bound here fall through to the normal legaliser.
++        void prebin_ffs(std::vector<CellInfo *> &plain)
++        {
++            if (strip_mode || p->cfg.ff_bel_bucket == BelBucketId() || p->cfg.disableCtrlSet)
++                return;
++            FastBels::FastBelsData *ffb;
++            p->fast_bels.getBelsForBelBucket(p->cfg.ff_bel_bucket, &ffb);
++            struct PGrp
++            {
++                int x = 0, y = 0, set = -1, used = 0;
++                std::vector<BelId> bels;
++            };
++            const int W = p->max_x + 1, H = p->max_y + 1;
++            std::vector<PGrp> grps;
++            std::vector<std::vector<int>> tile_grps(size_t(W) * size_t(H));
++            for (int x = 0; x <= p->max_x && x < int(ffb->size()); x++)
++                for (int y = 0; y <= p->max_y && y < int(ffb->at(x).size()); y++) {
++                    auto &tile = p->control_sets.at(x, y);
++                    if (tile.empty())
++                        continue;
++                    std::vector<PGrp> tg(tile.size());
++                    for (BelId b : ffb->at(x).at(y)) {
++                        auto zf = p->z_to_ctrl_set.find(ctx->getBelLocation(b).z);
++                        if (zf != p->z_to_ctrl_set.end())
++                            tg[zf->second].bels.push_back(b);
++                    }
++                    for (int g = 0; g < int(tile.size()); g++) {
++                        tg[g].x = x;
++                        tg[g].y = y;
++                        if (tile.at(g).count > 0) {
++                            tg[g].set = tile.at(g).ctrl_set;
++                            tg[g].used = tile.at(g).count;
++                        }
++                        tile_grps[size_t(x) * H + y].push_back(int(grps.size()));
++                        grps.push_back(std::move(tg[g]));
++                    }
++                }
++            dict<int, std::vector<CellInfo *>> by_set;
++            std::vector<CellInfo *> others;
++            for (auto ci : plain) {
++                if (ctx->getBelBucketForCellType(ci->type) == p->cfg.ff_bel_bucket && ci->region == nullptr &&
++                    p->cell_ctrl_set.count(ci->name))
++                    by_set[p->cell_ctrl_set.at(ci->name)].push_back(ci);
++                else
++                    others.push_back(ci);
++            }
++            auto find_group = [&](int cx, int cy, int set, int need) -> int {
++                const int maxr = std::max(W, H);
++                for (int r = 0; r <= maxr; r++) {
++                    int best = -1, best_score = 1 << 30;
++                    for (int x = std::max(0, cx - r); x <= std::min(p->max_x, cx + r); x++)
++                        for (int y = std::max(0, cy - r); y <= std::min(p->max_y, cy + r); y++) {
++                            if (std::max(std::abs(x - cx), std::abs(y - cy)) != r)
++                                continue;
++                            for (int gi : tile_grps[size_t(x) * H + y]) {
++                                auto &G = grps[gi];
++                                int fr = int(G.bels.size()) - G.used;
++                                if (fr <= 0)
++                                    continue;
++                                int score;
++                                if (G.set == set)
++                                    score = (fr >= need ? 0 : 1) * 100 + (std::abs(x - cx) + std::abs(y - cy));
++                                else if (G.set == -1 && G.used == 0)
++                                    score = 200 + (std::abs(x - cx) + std::abs(y - cy));
++                                else
++                                    continue;
++                                if (score < best_score) {
++                                    best_score = score;
++                                    best = gi;
++                                }
++                            }
++                        }
++                    if (best != -1)
++                        return best;
++                }
++                return -1;
++            };
++            std::vector<CellInfo *> leftovers;
++            int nbound = 0, nbuckets = 0;
++            std::vector<int> set_order;
++            for (auto &kv : by_set)
++                set_order.push_back(kv.first);
++            std::sort(set_order.begin(), set_order.end(),
++                      [&](int a, int b) { return by_set.at(a).size() > by_set.at(b).size(); });
++            for (int set : set_order) {
++                auto &cells = by_set.at(set);
++                // snake order over vertical strips 4 columns wide: consecutive cells are close together
++                std::sort(cells.begin(), cells.end(), [&](CellInfo *a, CellInfo *b) {
++                    auto &la = p->cell_locs.at(a->name);
++                    auto &lb = p->cell_locs.at(b->name);
++                    int sa = la.x / 4, sb = lb.x / 4;
++                    if (sa != sb)
++                        return sa < sb;
++                    if (la.y != lb.y)
++                        return (sa & 1) ? la.y > lb.y : la.y < lb.y;
++                    return la.x < lb.x;
++                });
++                size_t i = 0;
++                while (i < cells.size()) {
++                    size_t j = std::min(i + 8, cells.size());
++                    int sx = 0, sy = 0;
++                    for (size_t k = i; k < j; k++) {
++                        sx += p->cell_locs.at(cells[k]->name).x;
++                        sy += p->cell_locs.at(cells[k]->name).y;
++                    }
++                    int cx = sx / int(j - i), cy = sy / int(j - i);
++                    int gi = find_group(cx, cy, set, int(j - i));
++                    if (gi < 0) {
++                        for (size_t k = i; k < cells.size(); k++)
++                            leftovers.push_back(cells[k]);
++                        break;
++                    }
++                    auto &G = grps[gi];
++                    size_t take = std::min<size_t>(j - i, size_t(int(G.bels.size()) - G.used));
++                    nbuckets++;
++                    for (size_t k = i; k < i + take; k++) {
++                        CellInfo *ci = cells[k];
++                        bool ok = false;
++                        for (BelId b : G.bels) {
++                            if (ctx->getBoundBelCell(b) != nullptr || !ci->testRegion(b))
++                                continue;
++                            ctx->bindBel(b, ci, STRENGTH_WEAK);
++                            if (ctx->isBelLocationValid(b)) {
++                                p->bind_ctrl_set(b, ci->name);
++                                Loc loc = ctx->getBelLocation(b);
++                                p->cell_locs[ci->name].x = loc.x;
++                                p->cell_locs[ci->name].y = loc.y;
++                                G.set = set;
++                                G.used++;
++                                ok = true;
++                                break;
++                            }
++                            ctx->unbindBel(b);
++                        }
++                        if (ok)
++                            nbound++;
++                        else
++                            leftovers.push_back(ci);
++                    }
++                    i += take;
++                }
++            }
++            plain = std::move(others);
++            for (auto ci : leftovers)
++                plain.push_back(ci);
++            log_info("        [prebin] %d FFs bound in %d buckets over %d control sets, %d left for the legaliser\n",
++                     nbound, nbuckets, int(by_set.size()), int(leftovers.size()));
++        }
++
+         void run_parallel_strips(int nthreads)
+         {
+             std::vector<CellInfo *> plain;
+@@ -1209,6 +1364,7 @@
+                     rest.push(top);
+             }
+             remaining = std::move(rest);
++            prebin_ffs(plain);
+             if (int(plain.size()) < 2000) {
+                 for (auto ci : plain)
+                     remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci), ci->name);
+@@ -1318,6 +1474,7 @@
              iter = 0;
              iter_at_radius = 0;
              total_iters_for_cell = 0;
@@ -8,14 +185,15 @@
              placed = false;
              bestBel = BelId();
              best_inp_len = std::numeric_limits<int>::max();
-@@ -1401,6 +1402,15 @@
+@@ -1401,6 +1558,16 @@
                      gave_up.push_back(ci);
                      return;
                  }
 +                // Every slice already holds some control set: ripping one FF never frees a slice, so evict a
 +                // whole (small) slice whose FFs have room elsewhere and take it for this cell's set.
 +                if (!strip_mode && ci->cluster == ClusterId() && bestBel == BelId() &&
-+                    total_iters_for_cell >= evict_after &&
++                    total_iters_for_cell >= evict_after && !evict_displaced.count(ci->name) &&
++                    n_evictions < std::max(1000, int(ctx->cells.size()) / 4) &&
 +                    ctx->getBelBucketForCellType(ci->type) == p->cfg.ff_bel_bucket) {
 +                    if (evict_slice_for(ci))
 +                        return;
@@ -24,7 +202,7 @@
                  if (p->cfg.cell_placement_timeout > 0 && total_iters_for_cell > p->cfg.cell_placement_timeout) {
                      if (ci->name == diag_cell) {
                          std::vector<std::pair<int, std::string>> v;
-@@ -1410,6 +1420,7 @@
+@@ -1410,6 +1577,7 @@
                          for (size_t k = 0; k < v.size() && k < 15; k++)
                              log_info("    rejected %8d x: %s\n", v[k].first, v[k].second.c_str());
                      }
@@ -32,7 +210,7 @@
                      log_error("Unable to find legal placement for cell '%s' of type '%s' after %d attempts, check "
                                "constraints and "
                                "utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of "
-@@ -1511,6 +1522,168 @@
+@@ -1511,6 +1679,181 @@
              }
              ++diag_why[why];
          }
@@ -89,7 +267,9 @@
 +                     groups, empty_slices, empty_tracker_busy, same_set_room, phantom, wrongset, cntdiff);
 +        }
 +        int evict_after = 20000;
-+        int n_evictions = 0, n_evicted_cells = 0;
++        int n_evictions = 0, n_evicted_cells = 0, n_evict_fail = 0;
++        pool<IdString> evict_pinned;    // cells that took a slice by eviction: never evicted again this pass
++        pool<IdString> evict_displaced; // cells that were evicted: may not evict another slice themselves
 +        bool evict_slice_for(CellInfo *ci)
 +        {
 +            if (p->cfg.ff_bel_bucket == BelBucketId() || p->cfg.disableCtrlSet || !p->cell_ctrl_set.count(ci->name))
@@ -139,6 +319,11 @@
 +                bool ok = true;
 +                int n = 0;
 +                for (BelId b : G.bels) {
++                    CellInfo *pc = ctx->getBoundBelCell(b);
++                    if (pc != nullptr && evict_pinned.count(pc->name)) {
++                        ok = false;
++                        break;
++                    }
 +                    if (!ci->testRegion(b)) {
 +                        ok = false;
 +                        break;
@@ -155,7 +340,10 @@
 +                if (!ok || n == 0)
 +                    continue;
 +                int r = room.count(t.ctrl_set) ? room.at(t.ctrl_set) : 0;
-+                int64_t sc = (r >= n ? 0 : 1000000000LL) + int64_t(n) * 100000 + std::abs(G.x - cx) + std::abs(G.y - cy);
++                // hard rule: every evicted FF must have a free same-set slot elsewhere, with margin
++                if (r < n + 2)
++                    continue;
++                int64_t sc = int64_t(n) * 100000 + std::abs(G.x - cx) + std::abs(G.y - cy);
 +                cand.emplace_back(sc, i);
 +            }
 +            std::sort(cand.begin(), cand.end());
@@ -177,6 +365,9 @@
 +                        Loc loc = ctx->getBelLocation(b);
 +                        p->cell_locs[ci->name].x = loc.x;
 +                        p->cell_locs[ci->name].y = loc.y;
++                        evict_pinned.insert(ci->name);
++                        for (auto &e : ev)
++                            evict_displaced.insert(e.second->name);
 +                        for (auto &e : ev)
 +                            remaining.emplace(p->chain_size[e.second->name] *
 +                                                      p->cfg.get_cell_legalisation_weight(ctx, e.second),
@@ -201,7 +392,7 @@
          bool placed;
          BelId bestBel;
          int best_inp_len;
-@@ -1563,23 +1736,34 @@
+@@ -1563,23 +1906,34 @@
                      continue;
                  if (ctrl_set_group != -1 && p->z_to_ctrl_set.at(ctx->getBelLocation(sz).z) != ctrl_set_group)
                      continue;
