@@ -2,3 +2,4 @@ Fri Dec 18 15:52:41 CET 2026
 rev2 step1 (stats v3, private RAM, ARB, baked ucode tmu2 spec1) Sat Dec 19 19:48:29 CET 2026
 rev2 step 1+feeder Sat Dec 19 20:22:38 CET 2026
 rev2b: stats event pool (16 DSP counters), fw set rotation, 8 new seeds, placer cap 1000, stdbuf log Sun Dec 20 09:51:50 CET 2026
+rev2b-b: same RTL, placer beta 0.95/1.0 x seeds 11-14 (control-set theory disproved: 799 sets, 42k FFs) Sun Dec 20 12:29:12 CET 2026

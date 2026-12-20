@@ -48,7 +48,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [1, 2, 3, 5, 6, 7, 9, 10]
+        seed: [11, 12, 13, 14]
+        beta: [0.95, 1.0]   # HeAP max placement density (default 0.9: at ~88% LUT the spreader has no slack left)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -65,7 +66,7 @@ jobs:
           timeout 300m stdbuf -oL ../in/np/build/nextpnr-himbaechel --device xc7z020clg400-2 --chipdb ../ci/chipdb-xc7z020.bin --json nr.json \
             -o xdc=../ci/fb_top.xdc -o fasm=top.fasm -o lutpair=1 --seed ${{ matrix.seed }} \
             --freq 62.5 --timing-allow-fail --threads $(nproc) \
-            --placer-heap-cell-placement-timeout 1000 \
+            --placer-heap-cell-placement-timeout 1000 --placer-heap-beta ${{ matrix.beta }} \
             --router2-bb-budget > pnr.log 2>&1 || { echo "nextpnr exit $?" >> pnr.log; fail=1; }
           echo "pnr $(( $(date +%s) - start )) s on $(nproc) cores" >> pnr.log
           grep -E "Max frequency|iteration #|exit|ERROR|pnr " pnr.log | tail -20
@@ -74,14 +75,14 @@ jobs:
       - name: commit tail of log on failure
         if: failure()
         run: |
-          mkdir -p results && tail -n 80 work/pnr.log > results/fail-${{ github.run_number }}-seed-${{ matrix.seed }}.txt
+          mkdir -p results && tail -n 80 work/pnr.log > results/fail-${{ github.run_number }}-seed-${{ matrix.seed }}-b${{ matrix.beta }}.txt
           git config user.name ci && git config user.email ci@x
           git add -f results && git commit -qm "ci: fail log seed ${{ matrix.seed }}" && \
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((RANDOM%10+3)); done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seed-${{ matrix.seed }}
+          name: seed-${{ matrix.seed }}-b${{ matrix.beta }}
           path: |
             work/pnr.log
             work/top.fasm.gz
