@@ -10,7 +10,18 @@
              chain_ripup_radius = std::max(p->max_x, p->max_y); // only ripup chains as last resort
              total_iters = 0;
              total_iters_noreset = 0;
-@@ -1193,6 +1196,158 @@
+@@ -1167,6 +1170,10 @@
+                 drain(true);
+                 // Phase B: plain LUT/FF cells in parallel vertical strips
+                 run_parallel_strips(par_threads);
++            } else if (!strip_mode) {
++                // serial legaliser (the default, legaliseThreads = 1): clusters first, then bin the plain FFs
++                drain(true);
++                prebin_remaining();
+             }
+             drain(false);
+             auto endt = std::chrono::high_resolution_clock::now();
+@@ -1193,6 +1200,179 @@
              return bn.find("LUT") != std::string::npos;
          }
  
@@ -166,10 +177,31 @@
 +                     nbound, nbuckets, int(by_set.size()), int(leftovers.size()));
 +        }
 +
++        void prebin_remaining()
++        {
++            std::vector<CellInfo *> plain;
++            std::priority_queue<std::pair<int, IdString>> rest;
++            while (!remaining.empty()) {
++                auto top = remaining.top();
++                remaining.pop();
++                CellInfo *ci = ctx->cells.at(top.second).get();
++                if (ci->bel != BelId())
++                    continue;
++                if (par_eligible(ci))
++                    plain.push_back(ci);
++                else
++                    rest.push(top);
++            }
++            remaining = std::move(rest);
++            prebin_ffs(plain);
++            for (auto ci : plain)
++                remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci), ci->name);
++        }
++
          void run_parallel_strips(int nthreads)
          {
              std::vector<CellInfo *> plain;
-@@ -1209,6 +1364,7 @@
+@@ -1209,6 +1389,7 @@
                      rest.push(top);
              }
              remaining = std::move(rest);
@@ -177,7 +209,7 @@
              if (int(plain.size()) < 2000) {
                  for (auto ci : plain)
                      remaining.emplace(p->chain_size[ci->name] * p->cfg.get_cell_legalisation_weight(ctx, ci), ci->name);
-@@ -1318,6 +1474,7 @@
+@@ -1318,6 +1499,7 @@
              iter = 0;
              iter_at_radius = 0;
              total_iters_for_cell = 0;
@@ -185,7 +217,7 @@
              placed = false;
              bestBel = BelId();
              best_inp_len = std::numeric_limits<int>::max();
-@@ -1401,6 +1558,16 @@
+@@ -1401,6 +1583,16 @@
                      gave_up.push_back(ci);
                      return;
                  }
@@ -202,7 +234,7 @@
                  if (p->cfg.cell_placement_timeout > 0 && total_iters_for_cell > p->cfg.cell_placement_timeout) {
                      if (ci->name == diag_cell) {
                          std::vector<std::pair<int, std::string>> v;
-@@ -1410,6 +1577,7 @@
+@@ -1410,6 +1602,7 @@
                          for (size_t k = 0; k < v.size() && k < 15; k++)
                              log_info("    rejected %8d x: %s\n", v[k].first, v[k].second.c_str());
                      }
@@ -210,7 +242,7 @@
                      log_error("Unable to find legal placement for cell '%s' of type '%s' after %d attempts, check "
                                "constraints and "
                                "utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of "
-@@ -1511,6 +1679,181 @@
+@@ -1511,6 +1704,181 @@
              }
              ++diag_why[why];
          }
@@ -392,7 +424,7 @@
          bool placed;
          BelId bestBel;
          int best_inp_len;
-@@ -1563,23 +1906,34 @@
+@@ -1563,23 +1931,34 @@
                      continue;
                  if (ctrl_set_group != -1 && p->z_to_ctrl_set.at(ctx->getBelLocation(sz).z) != ctrl_set_group)
                      continue;
