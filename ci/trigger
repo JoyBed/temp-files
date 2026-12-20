@@ -5,3 +5,4 @@ rev2b: stats event pool (16 DSP counters), fw set rotation, 8 new seeds, placer 
 rev2b-b: same RTL, placer beta 0.95/1.0 x seeds 11-14 (control-set theory disproved: 799 sets, 42k FFs) Sun Dec 20 12:29:12 CET 2026
 rev2b-c: placer beta 0.7/0.8 seeds 11-14 2026-12-20T11:59:25Z
 rev2b-diag: legaliser rejection histogram + ctrl-set tracker audit, seeds 6,10 2026-12-20T16:19:56Z
+rev2b-evict: legaliser evicts whole small slices for ctrl-set starved FFs, seeds 1,2,3,5,6,10 2026-12-20T16:58:44Z
