@@ -366,3 +366,10 @@ Order, each step gated by the golden frame CRC (fix3 frame, 4861 unique colours)
  4 memory side behind the arbiter on the mem clock
  5 CC becomes command processor; feeder becomes a pipeline stage
 Rule for new blocks until then: no new MMIO-window peripherals poking CC RAM.
+
+## Stats event pool (Dec 20, for DSP column relief; local commit on RasterIX rev2, nothing pushed to RasterIX)
+- JoyGpuStats v4 (ID 0x4A475004): POOL=16 counters (-DJGS_POOL=n, sims use 44), each with a 6 bit event select: write word 4+k (clears the counter), read 4+k counter, 4+16+k select, word 51 = POOL. Reset: counter k counts event k (events 0..15 = block loads). Event mux output registered (1 cycle).
+- yosys (standalone JoyGpuStats, -DJGS_DSP_CNT): DSP48E1 44 -> 16, LUT ~1555 -> ~958, FF ~1628 -> ~860 (read mux + shadow regs shrink more than the 16 x 44:1 select muxes cost). Full-design number still to measure.
+- Tests: unittest/vsu/rtl/stats/stats_pool.sh 16|44 PASS (defaults, select, clear on select, out of range, sw events, ring copy, clear-all, reset); fwsim run_rev2.sh SPEC=1 JTEX=1 -DTRIFEED: FW SIM PASS, command stream identical to the CC-only reference (1390 lines).
+- Host: JoyGpuStats.hpp selectSet(SET_BLOCKS | SET_CC | SET_MEM | SET_FEEDER), snapshot() puts pool values back at their event index (unwatched events = 0, `watched`). ringread.py decodes v3 + v4 records (rotated sets: value since select).
+- Firmware unchanged (stats_frame copies words 0..47, record now carries counters 4..19 + selects 20..35). Rotating sets per frame in the firmware = later (ROM space).
