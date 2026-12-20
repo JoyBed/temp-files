@@ -49,7 +49,7 @@ jobs:
       fail-fast: false
       matrix:
         seed: [11, 12, 13, 14]
-        beta: [0.95, 1.0]   # HeAP max placement density (default 0.9: at ~88% LUT the spreader has no slack left)
+        beta: [0.7, 0.8]   # lower = less compact spreading (default 0.9)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
