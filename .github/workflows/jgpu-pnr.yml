@@ -22,7 +22,7 @@ jobs:
           yosys -q -l out/yosys.log synth.ys
           echo "yosys $(( $(date +%s) - start )) s" | tee out/synth_time.txt
           python3 ../ci/mmcm.py out/nr7.json out/nr.json.gz
-          python3 ../ci/fanout.py out/nr.json.gz out/nr_f.json.gz 200 80 | tee out/fanout.txt && mv out/nr_f.json.gz out/nr.json.gz
+          python3 ../ci/fanout.py out/nr.json.gz out/nr_f.json.gz 200 80 lut | tee out/fanout.txt && mv out/nr_f.json.gz out/nr.json.gz
           grep -A60 "Number of cells" out/yosys.log | tail -60 > out/stat.txt || true
       - name: commit the logs of a failed build (the run logs need a sign-in to read)
         if: failure()

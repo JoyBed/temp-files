@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Netlist level fanout replication: every net with more than THR sinks that is driven by one single-output LUT/FF/INV gets its driver cloned,
 each clone drives a slice of the sinks (<= PER sinks). Clock buffers, ports and multi-output cells are left alone.
-usage: fanout.py in.json.gz out.json.gz [THR=200] [PER=80]"""
+usage: fanout.py in.json.gz out.json.gz [THR=200] [PER=80] [lut]"""
 import gzip, json, sys, math, collections
 src, dst = sys.argv[1], sys.argv[2]
 THR = int(sys.argv[3]) if len(sys.argv) > 3 else 200
@@ -9,8 +9,9 @@ PER = int(sys.argv[4]) if len(sys.argv) > 4 else 80
 d = json.load(gzip.open(src))
 top = d['modules']['fb_top_rix_vsu720']
 cells = top['cells']
-OK = ('LUT1', 'LUT2', 'LUT3', 'LUT4', 'LUT5', 'LUT6', 'INV', 'FDRE', 'FDSE', 'FDCE', 'FDPE')
-def okt(t): return t in OK or t.startswith('$paramod\\FDCE') or t.startswith('$paramod\\FDPE')
+LUTONLY = len(sys.argv) > 5 and sys.argv[5] == 'lut'
+OK = ('LUT1', 'LUT2', 'LUT3', 'LUT4', 'LUT5', 'LUT6', 'INV') if LUTONLY else ('LUT1', 'LUT2', 'LUT3', 'LUT4', 'LUT5', 'LUT6', 'INV', 'FDRE', 'FDSE', 'FDCE', 'FDPE')
+def okt(t): return t in OK or (not LUTONLY and (t.startswith('$paramod\\FDCE') or t.startswith('$paramod\\FDPE')))
 nxt = 1 + max([b for c in cells.values() for v in c['connections'].values() for b in v if isinstance(b, int)] +
               [b for p in top['ports'].values() for b in p['bits'] if isinstance(b, int)] +
               [b for n in top['netnames'].values() for b in n['bits'] if isinstance(b, int)])
