@@ -1,0 +1,83 @@
+// Control core view of the hardware (see rtl/Vsu/VsuCtl.v). All accesses are 32 bit.
+#pragma once
+#include <stdint.h>
+
+#define VSU_BASE ((volatile uint32_t*)0x40000000u)
+#define CS_BASE ((volatile uint32_t*)0x40000100u)
+
+enum { VSU_ROM_ADDR = 0x10, VSU_ROM_LO = 0x11, VSU_ROM_HI = 0x12 };   // microcode ROM write window (HI commits, address auto increments)
+enum { VSU_CTL = 0, VSU_CYCLES = 1, VSU_HADDR = 2, VSU_COMMIT = 3, VSU_STAGE = 4, VSU_RDATA = 8 };
+enum { VSU_BUSY = 1, VSU_DONE = 2, VSU_REJECTED = 4, VSU_PK_BUSY = 8 };
+enum { VSU_PK_LEN = 0x14, VSU_PK_GO = 0x15, VSU_PK_TAB = 0x16, VSU_PK_CONST = 0x18 };   // triangle packer (rtl/Vsu/VsuCtl.v)
+
+#ifdef VPROF
+struct VProf { uint32_t e, n, c; };
+extern volatile struct VProf g_vprof[64];                      // -DVPROF: per microcode entry run count and VSU cycles (read by gpu_sim, VPROF_ADDR)
+#endif
+#ifdef VPROF
+static inline void vp_mark(uint32_t id) { int i = 0; while (i < 63 && g_vprof[i].n && g_vprof[i].e != id) { i++; } g_vprof[i].e = id; g_vprof[i].n++; }
+#endif
+static inline void vsu_run(uint32_t entry)
+{
+    while (VSU_BASE[VSU_CTL] & VSU_PK_BUSY) { }               // the packer still streams the previous triangle out of the register file
+    VSU_BASE[VSU_CTL] = (1u << 16) | entry;
+    while (VSU_BASE[VSU_CTL] & VSU_BUSY) { }
+#ifdef VPROF
+    const uint32_t c = VSU_BASE[1];
+    int i = 0;
+    while (i < 63 && g_vprof[i].n && g_vprof[i].e != entry) { i++; }
+    g_vprof[i].e = entry; g_vprof[i].n++; g_vprof[i].c += c;
+#endif
+}
+static inline uint32_t vsu_status(void) { return VSU_BASE[VSU_CTL]; }
+
+// vec4 register access through the word-per-lane windows (rtl/Vsu/VsuCtl.v): 4 stores / 4 loads, no address or commit register in between
+#define VSU_VW ((volatile uint32_t*)0x40001000u)      // write: word (reg * 4 + lane), lane 3 commits the register
+#define VSU_VR ((volatile uint32_t*)0x40002000u)      // read:  word (reg * 4 + lane)
+static inline void vsu_reg_write(uint32_t reg, const uint32_t w[4])
+{
+    volatile uint32_t* p = VSU_VW + 4 * reg;
+    const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
+    p[0] = a; p[1] = b; p[2] = c; p[3] = d;
+}
+static inline void vsu_reg_read(uint32_t reg, uint32_t w[4])
+{
+    volatile const uint32_t* p = VSU_VR + 4 * reg;
+    const uint32_t a = p[0], b = p[1], c = p[2], d = p[3];
+    w[0] = a; w[1] = b; w[2] = c; w[3] = d;
+}
+
+// RasterIX command stream push (blocks while the push register is full)
+static inline void cs_push(uint32_t word, int last)
+{
+    while (!(CS_BASE[2] & 1)) { }
+    CS_BASE[last ? 1 : 0] = word;
+}
+
+// DMA: fetch (len64 = 1..16) 64 bit beats from DDR (address 8 byte aligned) into the buffer, then read the words with dma_word()
+#define DMA_BASE ((volatile uint32_t*)0x40000200u)
+static inline void dma_fetch(uint32_t addr, uint32_t len64)
+{
+    DMA_BASE[0] = addr;
+    DMA_BASE[1] = (1u << 8) | (len64 - 1);
+    while (DMA_BASE[1] & 1) { }
+}
+static inline __attribute__((always_inline)) uint32_t dma_word(uint32_t k) { return DMA_BASE[0x20 + k]; }
+// DMA write: fill the buffer with dma_put() while idle, then burst it out (len64 = 1..16 beats, address 8 byte aligned). Returns the sticky AXI error bit.
+static inline __attribute__((always_inline)) void dma_put(uint32_t k, uint32_t v) { DMA_BASE[0x20 + k] = v; }
+static inline uint32_t dma_store(uint32_t addr, uint32_t len64)
+{
+    DMA_BASE[0] = addr;
+    DMA_BASE[1] = (3u << 8) | (len64 - 1);
+    uint32_t s;
+    while ((s = DMA_BASE[1]) & 1) { }
+    return s & 2;
+}
+
+// JoyGpuStats window (rtl/Vsu/JoyGpuStats.v): the control core reports its idle state and the triangle / frame events, the A9 reads the counters
+#define STATS_BASE ((volatile uint32_t*)0x40000300u)
+#define STATS_FRAME_PULSE 60
+#define STATS_TRI_PULSE   61
+#define STATS_IDLE        62
+#define STATS_SNAPSHOT    63
+#define STATS_SW_EVENT0   56   // software event counters 28..31: any write counts +1 (56 vertex cache hit, 57 vertex transformed)
