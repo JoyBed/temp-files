@@ -9,3 +9,4 @@ rev2b-evict: legaliser evicts whole small slices for ctrl-set starved FFs, seeds
 rev2b-prebin: control-set prebin + evict v2 legaliser, seeds 1,2,3,5,6,10 2026-12-20T23:32:40Z
 rev2b-prebin2: prebin hooked in serial legaliser path, seeds 1,2,3,5,6,10 2026-12-20T23:59:49Z
 rev2b-axb: axis_broadcast data regs no longer gated by tvalid (cuts smp_empty fanout), per-seed cap 180 min, seeds 1,2,3,5,6,10 2026-12-21T05:14:42Z
+rev2b-rst: sfifo reset tree (per-group registered reset), per-child ResetCopy in RasterIX_EF/CoreEF/StreamFramebuffer, registered per-block reset copies in VsuCtl; seeds 1,2,3,5,6,10 cap 180 min 2026-12-21T08:42:06Z

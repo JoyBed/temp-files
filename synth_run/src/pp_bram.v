@@ -17315,6 +17315,14 @@ module RasterIXCoreEF #(
     output wire perfTmu0Active,
     output wire perfTmu1Active
 );
+    wire rstq_depth;
+    (* keep *) ResetCopy rc_depth (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_depth));
+    wire rstq_color;
+    (* keep *) ResetCopy rc_color (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_color));
+    wire rstq_stencil;
+    (* keep *) ResetCopy rc_stencil (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_stencil));
+    wire rstq_core;
+    (* keep *) ResetCopy rc_core (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_core));
  
  
  
@@ -18015,7 +18023,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .STRB_WIDTH(STRB_WIDTH)
             ) depthBuffer (
                 .aclk(aclk),
-                .resetn(resetn),
+                .resetn(rstq_depth),
                 .active(depthBufferWriteActive),
 
                 .confAddr(depthBufferAddr),
@@ -18122,7 +18130,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .STRB_WIDTH(STRB_WIDTH)
     ) colorBuffer (
         .aclk(aclk),
-        .resetn(resetn),
+        .resetn(rstq_color),
         .active(colorBufferWriteActive),
 
         .confAddr(colorBufferAddr),
@@ -18196,7 +18204,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .STRB_WIDTH(STRB_WIDTH)
             ) stencilBuffer (
                 .aclk(aclk),
-                .resetn(resetn),
+                .resetn(rstq_stencil),
                 .active(stencilBufferWriteActive),
 
                 .confAddr(stencilBufferAddr),
@@ -18320,7 +18328,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION)
     ) graphicCore (
         .aclk(aclk),
-        .resetn(resetn),
+        .resetn(rstq_core),
         
         .s_cmd_axis_tvalid(s_cmd_axis_tvalid),
         .s_cmd_axis_tready(s_cmd_axis_tready),
@@ -23267,6 +23275,10 @@ module RasterIX_EF #(
     output wire perfTmu1Active,
     output wire [11:0] perfClient
 );
+    wire rstq_dma;
+    (* keep *) ResetCopy rc_dma (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_dma));
+    wire rstq_rixef;
+    (* keep *) ResetCopy rc_rixef (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_rixef));
     localparam ID_WIDTH_LOC = ID_WIDTH - 3;
     localparam NRS = 6;
 
@@ -23629,7 +23641,7 @@ module RasterIX_EF #(
         .ID_WIDTH(ID_WIDTH_LOC)
     ) dma (
         .aclk(aclk),
-        .resetn(resetn),
+        .resetn(rstq_dma),
         .idle(dmaIdle),
 
         .m_st1_axis_tvalid(cmd_axis_tvalid),
@@ -23719,7 +23731,7 @@ module RasterIX_EF #(
         .ENABLE_MEMORY_COALESCING(ENABLE_MEMORY_COALESCING)
     ) rixef (
         .aclk(aclk),
-        .resetn(resetn),
+        .resetn(rstq_rixef),
         
         .s_cmd_axis_tvalid(cmd_axis_tvalid),
         .s_cmd_axis_tready(cmd_axis_tready),
@@ -26835,6 +26847,10 @@ module StreamFramebuffer
     input  wire                             m_mem_axi_rvalid,
     output wire                             m_mem_axi_rready
 );
+    wire rstq_fba;
+    (* keep *) ResetCopy rc_fba (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_fba));
+    wire rstq_coal;
+    (* keep *) ResetCopy rc_coal (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_coal));
     // The write path has a register stage behind the MMU (base address add): the add, the tag compare and the line
     // update of the packer would otherwise form one long combinational path. Full throughput (ready is combinational).
     reg                              write_mmu_tvalid;
@@ -26949,7 +26965,7 @@ module StreamFramebuffer
         .TRACK_WRITE_RESPONSES(0)
     ) fba (
         .aclk(aclk),
-        .resetn(resetn),
+        .resetn(rstq_fba),
         .active(adapter_active),
 
         .s_fetch_arvalid(fetch_mmu_tvalid),
@@ -27018,7 +27034,7 @@ module StreamFramebuffer
         .MAX_BEATS_TO_COALESCE(MAX_BEATS_TO_COALESCE)
     ) coalescer (
         .aclk(aclk),
-        .resetn(resetn),
+        .resetn(rstq_coal),
         .active(coalescer_active),
 
         .s_mem_axi_awid(coal_awid),
@@ -36159,6 +36175,10 @@ module sfifo #(
 		// }}}
 	);
 
+	// reset copy: one registered reset for the control logic; each data group and bypass flag has its own copy, so no reset net spans a whole wide FIFO
+	(* keep *) reg rstm = 1'b1;
+	always @(posedge i_clk) rstm <= i_reset;
+
 	// Register/net declarations
 	// {{{
 	reg			r_full, r_empty;
@@ -36174,7 +36194,7 @@ module sfifo #(
 	// {{{
 	initial	o_fill = 0;
 	always @(posedge i_clk)
-	if (i_reset)
+	if (rstm)
 		o_fill <= 0;
 	else case({ w_wr, w_rd })
 	2'b01: o_fill <= o_fill - 1;
@@ -36187,7 +36207,7 @@ module sfifo #(
 	// {{{
 	initial	r_full = 0;
 	always @(posedge i_clk)
-	if (i_reset)
+	if (rstm)
 		r_full <= 0;
 	else case({ w_wr, w_rd})
 	2'b01: r_full <= 1'b0;
@@ -36206,7 +36226,7 @@ module sfifo #(
 	// {{{
 	initial	wr_addr = 0;
 	always @(posedge i_clk)
-	if (i_reset)
+	if (rstm)
 		wr_addr <= 0;
 	else if (w_wr)
 		wr_addr <= wr_addr + 1'b1;
@@ -36223,7 +36243,7 @@ module sfifo #(
 	// {{{
 	initial	rd_addr = 0;
 	always @(posedge i_clk)
-	if (i_reset)
+	if (rstm)
 		rd_addr <= 0;
 	else if (w_rd)
 		rd_addr <= rd_addr + 1;
@@ -36239,13 +36259,13 @@ module sfifo #(
 	begin : DELAYED_EMPTY
 		// A word becomes readable two cycles after its write, so the registered read never collides with it
 		always @(posedge i_clk)
-		if (i_reset)
+		if (rstm)
 			r_empty <= 1'b1;
 		else
 			r_empty <= (wr_addr == (w_rd ? (rd_addr + 1'b1) : rd_addr));
 	end else begin : IMMEDIATE_EMPTY
 		always @(posedge i_clk)
-		if (i_reset)
+		if (rstm)
 			r_empty <= 1'b1;
 		else case ({ w_wr, w_rd })
 		2'b01: r_empty <= (o_fill <= 1);
@@ -36292,9 +36312,11 @@ module sfifo #(
 		genvar bvk;
 		for (bvk = 0; bvk < BVC; bvk = bvk + 1) begin : bvcopy
 			(* keep *) reg bv;
+			(* keep *) reg bv_rq = 1'b1;
 			initial bv = 0;
+			(* keep *) always @(posedge i_clk) bv_rq <= i_reset;
 			(* keep *) always @(posedge i_clk)
-			if (i_reset)
+			if (bv_rq)
 				bv <= 0;
 			else begin
 				bv <= 1'b0;
@@ -36320,6 +36342,8 @@ module sfifo #(
 			(* keep *) reg [LGFLEN:0]	g_wa;
 			(* keep *) reg [LGFLEN:0]	g_ra;
 			(* keep *) reg			g_er;
+			(* keep *) reg			g_rq = 1'b1;
+			(* keep *) always @(posedge i_clk) g_rq <= i_reset;
 			reg [GW-1:0]			g_rd_data;
 			wire g_wr = i_wr && !o_full;
 			wire g_oe = (OPT_READ_ON_EMPTY && i_wr) ? 1'b0 : g_er;
@@ -36328,24 +36352,24 @@ module sfifo #(
 			initial g_ra = 0;
 			initial g_er = 1'b1;
 			(* keep *) always @(posedge i_clk)
-			if (i_reset)
+			if (g_rq)
 				g_wa <= 0;
 			else if (g_wr)
 				g_wa <= g_wa + 1'b1;
 			(* keep *) always @(posedge i_clk)
-			if (i_reset)
+			if (g_rq)
 				g_ra <= 0;
 			else if (g_rd)
 				g_ra <= g_ra + 1'b1;
 			if (!OPT_ASYNC_READ && !OPT_READ_BYPASS) begin : gdel
 				(* keep *) always @(posedge i_clk)
-				if (i_reset)
+				if (g_rq)
 					g_er <= 1'b1;
 				else
 					g_er <= (g_wa == (g_rd ? (g_ra + 1'b1) : g_ra));
 			end else begin : gimm
 				(* keep *) always @(posedge i_clk)
-				if (i_reset)
+				if (g_rq)
 					g_er <= 1'b1;
 				else case ({ g_wr, g_rd })
 				2'b01: g_er <= (o_fill <= 1);
