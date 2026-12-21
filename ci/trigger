@@ -11,3 +11,4 @@ rev2b-prebin2: prebin hooked in serial legaliser path, seeds 1,2,3,5,6,10 2026-1
 rev2b-axb: axis_broadcast data regs no longer gated by tvalid (cuts smp_empty fanout), per-seed cap 180 min, seeds 1,2,3,5,6,10 2026-12-21T05:14:42Z
 rev2b-rst: sfifo reset tree (per-group registered reset), per-child ResetCopy in RasterIX_EF/CoreEF/StreamFramebuffer, registered per-block reset copies in VsuCtl; seeds 1,2,3,5,6,10 cap 180 min 2026-12-21T08:42:06Z
 rev2b-rst-long: same RTL as run 18 (reset trees), per-seed cap 330 min, router iteration lines in fail logs; rev1 ref: iter1 163 s / 97 iters / 61 min 2026-12-21T12:17:27Z
+rev2b-fanout: every net >200 sinks driven by a single LUT/FF/INV gets its driver cloned (<=80 sinks each, ci/fanout.py), seeds 1,2,3,5,6,10 2026-12-21T18:09:36Z
