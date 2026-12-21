@@ -7020,7 +7020,8 @@ assign s_axis_tready = out_free;
 always @(posedge clk) begin
     if (out_free) begin
         m_axis_tvalid_reg <= {M_COUNT{s_axis_tvalid}};
-        if (s_axis_tvalid) begin
+        // data regs load whenever the output stage is free: tvalid_reg qualifies them, so tvalid is kept off the CE of every data flop
+        begin
             m_axis_tdata_reg <= s_axis_tdata;
             m_axis_tkeep_reg <= s_axis_tkeep;
             m_axis_tlast_reg <= s_axis_tlast;

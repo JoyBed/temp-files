@@ -8,3 +8,4 @@ rev2b-diag: legaliser rejection histogram + ctrl-set tracker audit, seeds 6,10 2
 rev2b-evict: legaliser evicts whole small slices for ctrl-set starved FFs, seeds 1,2,3,5,6,10 2026-12-20T16:58:44Z
 rev2b-prebin: control-set prebin + evict v2 legaliser, seeds 1,2,3,5,6,10 2026-12-20T23:32:40Z
 rev2b-prebin2: prebin hooked in serial legaliser path, seeds 1,2,3,5,6,10 2026-12-20T23:59:49Z
+rev2b-axb: axis_broadcast data regs no longer gated by tvalid (cuts smp_empty fanout), per-seed cap 180 min, seeds 1,2,3,5,6,10 2026-12-21T05:14:42Z
