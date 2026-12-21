@@ -3,7 +3,7 @@
 #define CNT(x) do {} while (0)
 #ifdef PROFC
 #include <stdint.h>
-enum { P_FLUSH, P_F1, P_F2, P_F3, P_F4, P_XFORM, P_READ_VERTEX, P_EMIT, P_TEXTURE, P_RECORD, P_CLIP, P_WAIT_PK, P_IDLE, C_vtx = 16, C_ntri, C_tri, C_frm };
+enum { P_FLUSH, P_F1, P_F2, P_F3, P_F4, P_XFORM, P_READ_VERTEX, P_EMIT, P_TEXTURE, P_RECORD, P_CLIP, P_WAIT_PK, P_IDLE, P_SPIN, P_COLLECT, P_PUSH, C_vtx = 16, C_ntri, C_tri, C_frm };
 extern volatile uint32_t g_ps[24];
 typedef struct { uint32_t t, id; } ps_t;
 static inline uint32_t ps_rdc(void) { uint32_t c; __asm__ volatile("csrr %0, mcycle" : "=r"(c)); return c; }
