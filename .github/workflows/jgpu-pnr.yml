@@ -44,7 +44,7 @@ jobs:
   pnr:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 358
     strategy:
       fail-fast: false
       matrix:
@@ -63,7 +63,7 @@ jobs:
           # rev2b: line-buffered log (stdbuf), a heartbeat into the step log every 5 min, a per-seed wall clock limit (the job then still uploads pnr.log),
           # and a placement attempt cap: max(10000, cells^2 / N) attempts per cell (default N = 8 means ~1e9: a seed that cannot legalise a cell never gave up)
           ( while sleep 300; do echo "--- $(date +%T) $(grep -aE 'Info: (at|Placed|HeAP|Checksum|Routing|Running)|iter|overuse|Max freq' pnr.log | tail -1 | cut -c1-150)"; done ) &
-          timeout 180m stdbuf -oL ../in/np/build/nextpnr-himbaechel --device xc7z020clg400-2 --chipdb ../ci/chipdb-xc7z020.bin --json nr.json \
+          timeout 330m stdbuf -oL ../in/np/build/nextpnr-himbaechel --device xc7z020clg400-2 --chipdb ../ci/chipdb-xc7z020.bin --json nr.json \
             -o xdc=../ci/fb_top.xdc -o fasm=top.fasm -o lutpair=1 --seed ${{ matrix.seed }} \
             --freq 62.5 --timing-allow-fail --threads $(nproc) \
             --placer-heap-cell-placement-timeout 1000 --placer-heap-beta ${{ matrix.beta }} \
@@ -75,7 +75,7 @@ jobs:
       - name: commit tail of log on failure
         if: failure()
         run: |
-          mkdir -p results && { grep -aE 'prebin|legaliseThreads|parallel legalise' work/pnr.log | head -30; tail -n 200 work/pnr.log; } > results/fail-${{ github.run_number }}-seed-${{ matrix.seed }}-b${{ matrix.beta }}.txt
+          mkdir -p results && { grep -aE 'prebin|legaliseThreads|parallel legalise' work/pnr.log | head -30; grep -aE 'iter [0-9]+ took|Running main router|Max freq' work/pnr.log | awk 'NR<=10||NR%10==0' | head -60; tail -n 200 work/pnr.log; } > results/fail-${{ github.run_number }}-seed-${{ matrix.seed }}-b${{ matrix.beta }}.txt
           git config user.name ci && git config user.email ci@x
           git add -f results && git commit -qm "ci: fail log seed ${{ matrix.seed }}" && \
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((RANDOM%10+3)); done
