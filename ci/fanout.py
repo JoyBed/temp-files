@@ -23,6 +23,10 @@ for cn, c in cells.items():
             if not isinstance(b, int): continue
             if pd.get(p) == 'output': drv[b] = (cn, p, i); nout[cn] += 1
             else: sinks[b].append((cn, p, i))
+CTRLP = ('C', 'CE', 'R', 'S', 'CLR', 'PRE')
+def isctrl(sc, sp):
+    t = cells[sc]['type']
+    return (t.startswith('FD') or t.startswith('$paramod\\FD')) and sp in CTRLP     # FF control pins: moving them splits control sets, which breaks legalisation
 ports = {b for p in top['ports'].values() for b in p['bits'] if isinstance(b, int)}
 big = sorted(((len(v), b) for b, v in sinks.items() if len(v) > THR), reverse=True)
 done = 0; added = 0; rep = []
@@ -30,8 +34,10 @@ for n, b in big:
     if b not in drv or b in ports: continue
     cn, p, i = drv[b]; c = cells[cn]
     if not okt(c['type']) or nout[cn] != 1 or len(c['connections'][p]) != 1: continue
+    sl = [x for x in sinks[b] if not isctrl(x[0], x[1])]       # only the data sinks move, control sinks stay on the original net
+    n = len(sl)
+    if n <= THR: continue
     k = math.ceil(n / PER)
-    sl = sinks[b]
     for g in range(1, k):
         part = sl[g * n // k:(g + 1) * n // k]
         nb = nxt; nxt += 1

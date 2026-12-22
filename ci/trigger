@@ -13,3 +13,4 @@ rev2b-rst: sfifo reset tree (per-group registered reset), per-child ResetCopy in
 rev2b-rst-long: same RTL as run 18 (reset trees), per-seed cap 330 min, router iteration lines in fail logs; rev1 ref: iter1 163 s / 97 iters / 61 min 2026-12-21T12:17:27Z
 rev2b-fanout: every net >200 sinks driven by a single LUT/FF/INV gets its driver cloned (<=80 sinks each, ci/fanout.py), seeds 1,2,3,5,6,10 2026-12-21T18:09:36Z
 rev2b-fanout-lut: fanout replication of LUT/INV drivers only (FF clones broke HeAP legalisation in run 50865941855), seeds 1,2,3,5,6,10 2026-12-21T21:09:24Z
+rev2b-fanout-data: replicate LUT/INV drivers but move only data sinks (FF control sinks stay) - run 21 raised control sets 756->792 and failed FF legalisation, seeds 1,2,3,5,6,10 2026-12-22T00:04:16Z
