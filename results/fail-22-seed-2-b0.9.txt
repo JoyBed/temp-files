@@ -1,0 +1,213 @@
+Info:         [prebin] 9929 FFs bound in 5313 buckets over 756 control sets, 19755 left for the legaliser
+Info:         [prebin] 10487 FFs bound in 5195 buckets over 756 control sets, 19197 left for the legaliser
+Info:         [prebin] 10781 FFs bound in 5102 buckets over 756 control sets, 18903 left for the legaliser
+Info:         [prebin] 11061 FFs bound in 5133 buckets over 756 control sets, 18623 left for the legaliser
+Info:         [prebin] 10869 FFs bound in 5186 buckets over 756 control sets, 18815 left for the legaliser
+Info:         [prebin] 10862 FFs bound in 5233 buckets over 756 control sets, 18822 left for the legaliser
+Info:         [prebin] 11307 FFs bound in 5154 buckets over 756 control sets, 18377 left for the legaliser
+Info:         [prebin] 11295 FFs bound in 5202 buckets over 756 control sets, 18389 left for the legaliser
+Info: Max frequency for clock 'pclk': 94.60 MHz (PASS at 62.50 MHz)
+Info: Max frequency for clock 'vclk': 77.61 MHz (PASS at 62.50 MHz)
+Info: Max frequency for clock 'cclk': 66.97 MHz (PASS at 62.50 MHz)
+Info: Running main router loop...
+Info:         [diag] iter 1 took 893s, 59432 nets queued for next iter, worst wire shared by 7 nets
+Info: 	                 PS7:       1/      1   100%
+Info: 	               BSCAN:       0/      4     0%
+Info: 	            DCIRESET:       0/      1     0%
+Info: 	            DNA_PORT:       0/      1     0%
+Info: 	           EFUSE_USR:       0/      1     0%
+Info: 	                BUFG:       0/     32     0%
+Info: 	              BUFHCE:       0/     72     0%
+Info: 	            FIFO18E1:       0/    140     0%
+Info: 	          IDELAYCTRL:       0/      4     0%
+Info: 	            INVERTER:       4/     61     6%
+Info: 	          MMCME2_ADV:       3/      4    75%
+Info: 	        OLOGICE2_TFF:       0/    125     0%
+Info: 	      OLOGICE2_OUTFF:       0/    125     0%
+Info: 	           PLLE2_ADV:       0/      4     0%
+Info: 	            RAMB18E1:      76/    280    27%
+Info: 	            RAMB36E1:      67/    140    47%
+Info: 	           SELMUX2_1:     610/  40400     1%
+Info: 	        RAMBFIFO36E1:       0/    140     0%
+Info: 	           FRAME_ECC:       0/      1     0%
+Info: 	                ICAP:       0/      2     0%
+Info: 	             STARTUP:       0/      1     0%
+Info: 	          USR_ACCESS:       0/      1     0%
+Info: 	        ILOGICE2_IFF:       0/    125     0%
+Info: 	       OLOGICE2_MISR:       0/    125     0%
+
+Info:     source at X92Y77 reached 768 of 2401 offsets
+Info:     source at X81Y84 reached 752 of 2401 offsets
+Info:     source at X103Y68 reached 517 of 2401 offsets
+Info: Delay matrix: 1484 of 2401 offsets measured from 3 sources in 1.87s (window 24).
+Info: Delay matrix: interpolated 917 structural holes.
+Info: Delay matrix: out-of-window rates 16.1 ps/tile (x), 20.0 ps/tile (y).
+Info: clock-tree: no clock delays measured for xc7z020, global clocks keep their routed delay
+Info: Indexed 1075 control sets.
+Info: Placed 33 cells based on constraints.
+Info: Creating initial analytic placement for 51338 cells, random placement wirelen = 14001148.
+Info:     at initial placer iter 0, wirelen = 45476
+Info:     at initial placer iter 1, wirelen = 43497
+Info:     at initial placer iter 2, wirelen = 42767
+Info:     at initial placer iter 3, wirelen = 43015
+Info: Running main analytical placer, max placement attempts per cell = 8520028.
+Info:         [prebin] 9929 FFs bound in 5313 buckets over 756 control sets, 19755 left for the legaliser
+Info:     at iteration #1, type ALL: wirelen solved = 43040, spread = 3909297, legal = 7819494; time = 1070.87s
+Info:         [diag] solve 1.7s, spread 0.5s, legalise 1068.7s
+Info:         [prebin] 10487 FFs bound in 5195 buckets over 756 control sets, 19197 left for the legaliser
+Info:     at iteration #2, type ALL: wirelen solved = 281100, spread = 2966850, legal = 6010500; time = 570.87s
+Info:         [diag] solve 1.7s, spread 0.5s, legalise 568.6s
+Info:         [prebin] 10781 FFs bound in 5102 buckets over 756 control sets, 18903 left for the legaliser
+Info:     at iteration #3, type ALL: wirelen solved = 413611, spread = 2813258, legal = 5123665; time = 888.94s
+Info:         [diag] solve 1.6s, spread 0.5s, legalise 886.8s
+Info:         [prebin] 11061 FFs bound in 5133 buckets over 756 control sets, 18623 left for the legaliser
+Info:     at iteration #4, type ALL: wirelen solved = 501264, spread = 2365039, legal = 4786121; time = 731.24s
+Info:         [diag] solve 1.5s, spread 0.6s, legalise 729.1s
+Info:         [prebin] 10869 FFs bound in 5186 buckets over 756 control sets, 18815 left for the legaliser
+Info:     at iteration #5, type ALL: wirelen solved = 544323, spread = 2240187, legal = 4630982; time = 758.02s
+Info:         [diag] solve 1.4s, spread 0.5s, legalise 756.1s
+Info:         [prebin] 10862 FFs bound in 5233 buckets over 756 control sets, 18822 left for the legaliser
+Info:     at iteration #6, type ALL: wirelen solved = 603627, spread = 2168838, legal = 4833268; time = 599.86s
+Info:         [diag] solve 1.5s, spread 0.6s, legalise 597.8s
+Info:         [prebin] 11307 FFs bound in 5154 buckets over 756 control sets, 18377 left for the legaliser
+Info:     at iteration #7, type ALL: wirelen solved = 673860, spread = 2072369, legal = 4713878; time = 557.48s
+Info:         [diag] solve 1.5s, spread 0.6s, legalise 555.4s
+Info:         [prebin] 11295 FFs bound in 5202 buckets over 756 control sets, 18389 left for the legaliser
+Info:     at iteration #8, type ALL: wirelen solved = 763673, spread = 2166864, legal = 4707201; time = 548.63s
+Info:         [diag] solve 1.4s, spread 0.6s, legalise 546.6s
+Info: HeAP Placer Time: 5739.35s
+Info:   of which solving equations: 20.18s
+Info:   of which spreading cells: 3.70s
+Info:   of which strict legalisation: 5709.02s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 1507, wirelen = 4630982
+Info:   at iteration #5: temp = 0.000000, timing cost = 1909, wirelen = 4298339
+Info:   at iteration #10: temp = 0.000000, timing cost = 2016, wirelen = 4174056
+Info:   at iteration #15: temp = 0.000000, timing cost = 2205, wirelen = 4133954
+Info:   at iteration #20: temp = 0.000000, timing cost = 2174, wirelen = 4108112
+Info:   at iteration #25: temp = 0.000000, timing cost = 2281, wirelen = 4089601
+Info:   at iteration #30: temp = 0.000000, timing cost = 2342, wirelen = 4075536
+Info:   at iteration #35: temp = 0.000000, timing cost = 2332, wirelen = 4065406
+Info:   at iteration #40: temp = 0.000000, timing cost = 2208, wirelen = 4057773
+Info:   at iteration #45: temp = 0.000000, timing cost = 2217, wirelen = 4051662
+Info:   at iteration #50: temp = 0.000000, timing cost = 2203, wirelen = 4046343
+Info:   at iteration #55: temp = 0.000000, timing cost = 2187, wirelen = 4042418
+Info:   at iteration #60: temp = 0.000000, timing cost = 2185, wirelen = 4041247
+Info:   at iteration #65: temp = 0.000000, timing cost = 2185, wirelen = 4040838
+Info:   at iteration #70: temp = 0.000000, timing cost = 2183, wirelen = 4040720
+Info:   at iteration #73: temp = 0.000000, timing cost = 2183, wirelen = 4040686 
+Info: SA placement time 429.72s
+
+Info: Max frequency for clock 'pclk': 94.60 MHz (PASS at 62.50 MHz)
+Info: Max frequency for clock 'vclk': 77.61 MHz (PASS at 62.50 MHz)
+Info: Max frequency for clock 'cclk': 66.97 MHz (PASS at 62.50 MHz)
+
+Info: Clock '$PACKER_VCC_NET' has no interior paths
+
+Info: Max delay negedge $PACKER_VCC_NET -> posedge vclk: 5.32 ns
+Info: Max delay posedge cclk            -> posedge pclk: 2.81 ns
+Info: Max delay posedge cclk            -> posedge vclk: 9.53 ns
+Info: Max delay posedge pclk            -> posedge cclk: 1.54 ns
+Info: Max delay posedge vclk            -> posedge cclk: 2.31 ns
+
+Info: Slack histogram:
+Info:  legend: * represents 294 endpoint(s)
+Info:          + represents [1,294) endpoint(s)
+Info: [  1069,   1794) |+
+Info: [  1794,   2519) |+
+Info: [  2519,   3244) |+
+Info: [  3244,   3969) |*+
+Info: [  3969,   4694) |*+
+Info: [  4694,   5419) |**+
+Info: [  5419,   6144) |***+
+Info: [  6144,   6869) |***+
+Info: [  6869,   7594) |*****+
+Info: [  7594,   8319) |*******+
+Info: [  8319,   9044) |**************+
+Info: [  9044,   9769) |***********+
+Info: [  9769,  10494) |**********+
+Info: [ 10494,  11219) |**********+
+Info: [ 11219,  11944) |**********+
+Info: [ 11944,  12669) |******************+
+Info: [ 12669,  13394) |**************************+
+Info: [ 13394,  14119) |********************************+
+Info: [ 14119,  14844) |*******************************************************+
+Info: [ 14844,  15569) |************************************************************ 
+Info: Checksum: 0x97796e2b
+Info: bram-place: no clock delays measured for xc7z020, block RAMs keep the heap placement (-o bram-place=force to run it)
+Info: Running post-placement legalisation...
+Info: Tieing unused PS7 inputs to constants...
+Info: Routing global clocks...
+Info:     routing clock 'pclk'
+Info:     routing clock 'vclk'
+Info:     routing clock 'cclk'
+Info:     routing clock 'o3'
+Info:     routing clock 'sclk'
+Info:     routing clock 'o1'
+Info:     routing clock 'o0'
+Info:     routing clock 'o2'
+Info: Running router2...
+Info: Setting up routing resources...
+Info:     partition cuts moved from (86, 90) to (40, 67): nets straddling both 4901 -> 956
+Info: Running main router loop...
+Info:         [diag] multithreaded part done; single-threaded part: 53138 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 5313/53138 nets, 5s elapsed, slowest net so far $techmap1305077$abc$1292858$lut$auto$rtlil.cc:2607:AndnotGate$395228.A[1] (46 ms)
+Info:         [diag] cross-partition: 0 nets routed in 9101 parallel batches, 0 to retry serially, 44037 serial
+Info:         [diag] single-threaded: 10626/53138 nets, 25s elapsed, slowest net so far u_rix.rixef.graphicCore.cmd_xxx_axis_tdata[4] (245 ms)
+Info:         [diag] single-threaded: 15939/53138 nets, 128s elapsed, slowest net so far u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk3.specularDelay.genblk1.delay[5][23] (1341 ms)
+Info:         [diag] single-threaded: 21252/53138 nets, 179s elapsed, slowest net so far u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk3.specularDelay.genblk1.delay[5][23] (1341 ms)
+Info:         [diag] single-threaded: 26565/53138 nets, 192s elapsed, slowest net so far hp_rdata[25] (2467 ms)
+Info:         [diag] single-threaded: 31878/53138 nets, 260s elapsed, slowest net so far hp_rdata[7] (4754 ms)
+Info:         [diag] single-threaded: 37191/53138 nets, 365s elapsed, slowest net so far hp_rdata[7] (4754 ms)
+Info:         [diag] single-threaded: 42504/53138 nets, 490s elapsed, slowest net so far hp_rdata[7] (4754 ms)
+Info:         [diag] single-threaded: 47817/53138 nets, 638s elapsed, slowest net so far hp_rdata[8] (5523 ms)
+Info:         [diag] single-threaded: 53130/53138 nets, 816s elapsed, slowest net so far hp_rdata[8] (5523 ms)
+Info:     iter=1 wires=1794282 overused=132432 overuse=152361 archfail=NA
+Info:         [diag] iter 1 took 893s, 59432 nets queued for next iter, worst wire shared by 7 nets
+Info:         [diag] overuse by wire type: DOUBLE=24870 VQUAD=20236 PINFEED=19689 LUTINPUT=19177 BENTQUAD=19149
+Info:         [diag] hottest 4x4 tile blocks: (x104..107,y28..31)=516 (x104..107,y80..83)=498 (x104..107,y32..35)=490 (x108..111,y80..83)=489 (x108..111,y100..103)=488
+Info:         [diag] hier overuse-wires 59773 : (anon)
+Info:         [diag] hier overuse-wires 18004 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] hier overuse-wires 13247 : u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1
+Info:         [diag] hier overuse-wires 6088 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk2
+Info:         [diag] hier overuse-wires 4834 : u_ps7
+Info:         [diag] hier overuse-wires 4481 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.samplerFifo
+Info:         [diag] hier overuse-wires 4052 : u_rix.rixef.graphicCore.genblk6.textureMemoryTMU0.cache
+Info:         [diag] hier overuse-wires 3553 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.texFilter
+Info:         [diag] hier overuse-wires 3540 : u_rix.rixef.graphicCore.genblk7.genblk1.textureMemoryTMU1
+Info:         [diag] hier overuse-wires 3474 : u_rix.rixef.graphicCore.alrpFifo.genblk2.REGISTERED_READ
+Info:         [diag] hier overuse-wires 2799 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hier overuse-wires 2743 : u_rix.rixef.graphicCore.pixelPipeline.tmu0.tmuOutFifo
+Info:         [diag] hier overuse-wires 2707 : u_rix.rixef.colorBuffer.fba.genblk1.genblk1
+Info:         [diag] hier overuse-wires 2642 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.cmd
+Info:         [diag] block(x104,y28) hier 124 : (anon)
+Info:         [diag] block(x104,y28) hier 18 : u_ctl.u_ctl.u_cpu._zz_decode_RS2_2[10]\LUT5
+Info:         [diag] block(x104,y28) hier 15 : u_ctl.u_ctl.u_cpu._zz_decode_RS2_1[0]\LUT5
+Info:         [diag] block(x104,y28) hier 14 : u_ctl.u_ctl.u_cpu.RegFilePlugin_regFile.0.0
+Info:         [diag] block(x104,y28) hier 13 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y28) hier 13 : u_ctl.u_ctl.u_cpu._zz_decode_RS2_2[0]\LUT5
+Info:         [diag] block(x104,y80) hier 139 : (anon)
+Info:         [diag] block(x104,y80) hier 32 : u_ctl.u_ctl.u_vsu.g_rd[2].u_rf.m
+Info:         [diag] block(x104,y80) hier 31 : u_ctl.u_ctl.u_vsu.g_rd[0].u_rf.m
+Info:         [diag] block(x104,y80) hier 28 : u_ctl.u_ctl.u_vsu.g_rd[3].u_rf.m
+Info:         [diag] block(x104,y80) hier 21 : u_ctl.u_ctl.u_vsu.g_rd[1].u_rf.m
+Info:         [diag] block(x104,y80) hier 18 : u_rix.rixef.graphicCore.pixelPipeline.genblk3.tmu1
+Info:         [diag] block(x104,y32) hier 158 : (anon)
+Info:         [diag] block(x104,y32) hier 19 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.interpolation
+Info:         [diag] block(x104,y32) hier 14 : u_ctl.u_ctl.u_cpu.RegFilePlugin_regFile.0.0
+Info:         [diag] block(x104,y32) hier 13 : u_ctl.u_ctl.u_cpu._zz_decode_RS2_1[0]\LUT5
+Info:         [diag] block(x104,y32) hier 9 : u_rix.rixef.graphicCore.genblk8.attributeInterpolator.genblk2
+Info:         [diag] block(x104,y32) hier 8 : u_rix.rixef.genblk1.depthBuffer.fba.genblk1
+Info:         [diag] hog net #1: u_rix.rixef.graphicCore.pixelPipeline.tmu0.genblk2.textureSliceExpander.pending (overuse 478, 381 sinks)
+Info:         [diag] hog net #2: $abc$1292858$auto$opt_dff.cc:219:make_patterns_logic$108690 (overuse 353, 374 sinks)
+Info:         [diag] hog net #3: $techmap1305077$abc$1292858$lut$auto$rtlil.cc:2607:AndnotGate$395228.A[1] (overuse 306, 487 sinks)
+Info:         [diag] hog net #4: u_ctl.u_ctl.d_adr[0] (overuse 283, 140 sinks)
+Info:         [diag] hog net #5: u_rix.rixef.graphicCore.genblk5.triangleParameters.shiftEnable[9] (overuse 281, 126 sinks)
+Info:         [diag] multithreaded part done; single-threaded part: 24749 cross-partition + 0 failed nets
+Info:         [diag] single-threaded: 2474/24749 nets, 370s elapsed, slowest net so far u_rix.rixef.genblk2.stencilBuffer.fba.genblk1.genblk1.reader.fetchAddrFifo.genblk2.REGISTERED_READ.rd_data[1] (16757 ms)
+Info:         [diag] single-threaded: 4948/24749 nets, 401s elapsed, slowest net so far u_rix.rixef.genblk2.stencilBuffer.fba.genblk1.genblk1.reader.fetchAddrFifo.genblk2.REGISTERED_READ.rd_data[1] (16757 ms)
+Info:         [diag] cross-partition: 0 nets routed in 4963 parallel batches, 0 to retry serially, 19786 serial
+Info:         [diag] single-threaded: 7422/24749 nets, 4869s elapsed, slowest net so far u_rix.rixef.graphicCore.pixelPipeline.tmu0.texFilter.filteredTexel[12] (54710 ms)
+nextpnr exit 124
+pnr 19800 s on 4 cores
