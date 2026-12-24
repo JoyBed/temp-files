@@ -129,13 +129,23 @@ module JgFpStage #(
         rgba8(s_primary)                                                                                                                    // 0
     };
 
+    // ---------------- input register (the conversions are a cycle of their own: Fmax)
+    wire         c_ready;
+    reg          iv; reg [1023:0] fin_r; reg [UW-1:0] u_r;
+    assign s_ready = !iv || c_ready;
+    always @(posedge aclk) begin
+        if (!resetn) iv <= 1'b0;
+        else if (s_valid && s_ready) begin iv <= 1'b1; fin_r <= fin; u_r <= s_user; end
+        else if (c_ready) iv <= 1'b0;
+    end
+
     // ---------------- core
     wire         fv, fk; wire [127:0] fc; wire [UW-1:0] fu; wire fr;
     JgFp #(.UW(UW)) core (
         .clk(aclk), .rst(!resetn),
         .iw_we(iw_we), .iw_addr(iw_addr), .iw_data(iw_data),
         .cw_we(cw_we), .cw_addr(cw_addr), .cw_data(cw_data), .entry(entry),
-        .s_valid(s_valid), .s_ready(s_ready), .s_in(fin), .s_user(s_user),
+        .s_valid(iv), .s_ready(c_ready), .s_in(fin_r), .s_user(u_r),
         .m_valid(fv), .m_ready(fr), .m_color(fc), .m_kill(fk), .m_user(fu),
         .t_req_valid(), .t_req_ready(1'b1), .t_req_ctx(), .t_req_dst(), .t_req_mask(), .t_req_unit(), .t_req_mode(), .t_req_coord(),
         .t_rsp_valid(1'b0), .t_rsp_ready(), .t_rsp_ctx(3'd0), .t_rsp_dst(4'd0), .t_rsp_mask(4'd0), .t_rsp_texel(128'd0)

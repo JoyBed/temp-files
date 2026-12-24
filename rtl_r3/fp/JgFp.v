@@ -50,7 +50,7 @@ module JgFp #(
     localparam [5:0] OP_NOP = 0, OP_MAD = 1, OP_MUL = 2, OP_ADD = 3, OP_MOV = 4, OP_MIN = 5, OP_MAX = 6, OP_SLT = 7, OP_SGE = 8,
                      OP_CMP = 9, OP_FLR = 10, OP_RCP0 = 11, OP_RSQ0 = 12, OP_TEX = 13, OP_KIL = 14, OP_END = 15, OP_ABS = 16,
                      OP_FREXP = 17, OP_LDEXP = 18;
-    localparam LAT = 8;                    // issue -> writeback (S1 read, 7 cycles MAD)
+    localparam LAT = 9;                    // issue -> writeback (S1 register file read + swizzle, S2 operand register, 7 cycles MAD)
     localparam NC = 8;
 
     // ---------------- storage
@@ -90,7 +90,8 @@ module JgFp #(
     wire [5:0]  op0 = ins0[63:58];
     // texture request FIFO space (2 entries) and texel write-back injection: a pending texel takes the issue slot
     reg  [1:0]  tq_n;
-    wire        tex_ok = ({1'b0, tq_n} + ((s1_v && !s1_texwb && s1_ins[63:58] == OP_TEX) ? 3'd1 : 3'd0)) < 3'd2;   // S1 may hold one more
+    wire        tex_ok = ({1'b0, tq_n} + ((s1_v && !s1_texwb && s1_ins[63:58] == OP_TEX) ? 3'd1 : 3'd0)
+                          + ((r_v && !r_texwb && r_ins[63:58] == OP_TEX) ? 3'd1 : 3'd0)) < 3'd2;   // S1 / S2 may hold more
     assign t_rsp_ready = !rst;                 // a returning texel takes the issue slot (its write back has priority over the loader)
     wire        inject = t_rsp_valid && t_rsp_ready;
     wire        issue = !inject && pick_v && !(op0 == OP_TEX && !tex_ok);
@@ -106,8 +107,15 @@ module JgFp #(
         swz = { pick32(v, s[7:6]) ^ {s[8], 31'd0}, pick32(v, s[5:4]) ^ {s[8], 31'd0}, pick32(v, s[3:2]) ^ {s[8], 31'd0}, pick32(v, s[1:0]) ^ {s[8], 31'd0} };
     endfunction
     wire [127:0] ra = rfa[sidx(s1_ctx, s1_ins[47:32])], rb = rfb[sidx(s1_ctx, s1_ins[31:16])], rc = rfc[sidx(s1_ctx, s1_ins[15:0])];
-    wire [127:0] va = swz(ra, s1_ins[47:32]), vb = swz(rb, s1_ins[31:16]), vc = swz(rc, s1_ins[15:0]);
-    wire [5:0]   op1 = s1_ins[63:58];
+    wire [127:0] va0 = swz(ra, s1_ins[47:32]), vb0 = swz(rb, s1_ins[31:16]), vc0 = swz(rc, s1_ins[15:0]);
+    // S2: operand register (Fmax: the LUTRAM read + swizzle and the misc unit / multiplier inputs are separate cycles)
+    reg          r_v, r_texwb; reg [2:0] r_ctx; reg [63:0] r_ins; reg [127:0] va, vb, vc;
+    reg [3:0]    r_twd, r_twm; reg [127:0] r_twt;
+    always @(posedge clk) begin
+        r_v <= s1_v && !rst; r_texwb <= s1_texwb; r_ctx <= s1_ctx; r_ins <= s1_ins; va <= va0; vb <= vb0; vc <= vc0;
+        r_twd <= tw_dst; r_twm <= tw_mask; r_twt <= tw_texel;
+    end
+    wire [5:0]   op1 = r_ins[63:58];
     localparam [31:0] F1 = 32'h3f800000;
     // MAD operands: MUL c = 0, ADD b = 1, MOV b = 1 c = 0
     wire [127:0] mb = (op1 == OP_ADD || op1 == OP_MOV) ? {F1, F1, F1, F1} : vb;
@@ -194,14 +202,14 @@ module JgFp #(
         end
     end
     // control pipeline (LAT - 1 stages after S1)
-    localparam PL = LAT - 1;
+    localparam PL = LAT - 2;
     reg          p_v [0:PL-1]; reg [2:0] p_ctx [0:PL-1]; reg [5:0] p_op [0:PL-1]; reg [3:0] p_dst [0:PL-1], p_mask [0:PL-1];
     reg          p_sat [0:PL-1]; reg p_tw [0:PL-1]; reg [127:0] p_misc [0:PL-1];
     integer s;
     always @(posedge clk) begin
-        p_v[0] <= s1_v; p_ctx[0] <= s1_ctx; p_op[0] <= s1_texwb ? OP_MOV : op1; p_dst[0] <= s1_texwb ? tw_dst : s1_ins[56:53];
-        p_mask[0] <= s1_texwb ? tw_mask : s1_ins[52:49]; p_sat[0] <= s1_texwb ? 1'b0 : s1_ins[48]; p_tw[0] <= s1_texwb;
-        p_misc[0] <= s1_texwb ? tw_texel : misc;
+        p_v[0] <= r_v; p_ctx[0] <= r_ctx; p_op[0] <= r_texwb ? OP_MOV : op1; p_dst[0] <= r_texwb ? r_twd : r_ins[56:53];
+        p_mask[0] <= r_texwb ? r_twm : r_ins[52:49]; p_sat[0] <= r_texwb ? 1'b0 : r_ins[48]; p_tw[0] <= r_texwb;
+        p_misc[0] <= r_texwb ? r_twt : misc;
         for (s = 1; s < PL; s = s + 1) begin
             p_v[s] <= p_v[s-1]; p_ctx[s] <= p_ctx[s-1]; p_op[s] <= p_op[s-1]; p_dst[s] <= p_dst[s-1]; p_mask[s] <= p_mask[s-1];
             p_sat[s] <= p_sat[s-1]; p_tw[s] <= p_tw[s-1]; p_misc[s] <= p_misc[s-1];
@@ -219,7 +227,7 @@ module JgFp #(
     // texture request queue (2 deep): coordinates come from S1
     reg [2:0] tq_ctx [0:1]; reg [3:0] tq_dst [0:1], tq_mask [0:1]; reg [1:0] tq_unit [0:1], tq_mode [0:1]; reg [127:0] tq_coord [0:1];
     wire t_pop = t_req_valid && t_req_ready;
-    wire t_push = s1_v && !s1_texwb && op1 == OP_TEX;
+    wire t_push = r_v && !r_texwb && op1 == OP_TEX;
     assign t_req_valid = tq_n != 0;
     assign t_req_ctx = tq_ctx[0]; assign t_req_dst = tq_dst[0]; assign t_req_mask = tq_mask[0];
     assign t_req_unit = tq_unit[0]; assign t_req_mode = tq_mode[0]; assign t_req_coord = tq_coord[0];
@@ -242,20 +250,20 @@ module JgFp #(
             end
             // texture queue
             if (t_push && !t_pop) begin
-                tq_ctx[tq_n[0]] <= s1_ctx; tq_dst[tq_n[0]] <= s1_ins[56:53]; tq_mask[tq_n[0]] <= s1_ins[52:49];
-                tq_unit[tq_n[0]] <= s1_ins[25:24]; tq_mode[tq_n[0]] <= s1_ins[17:16]; tq_coord[tq_n[0]] <= va; tq_n <= tq_n + 2'd1;
+                tq_ctx[tq_n[0]] <= r_ctx; tq_dst[tq_n[0]] <= r_ins[56:53]; tq_mask[tq_n[0]] <= r_ins[52:49];
+                tq_unit[tq_n[0]] <= r_ins[25:24]; tq_mode[tq_n[0]] <= r_ins[17:16]; tq_coord[tq_n[0]] <= va; tq_n <= tq_n + 2'd1;
             end else if (t_pop && !t_push) begin
                 tq_ctx[0] <= tq_ctx[1]; tq_dst[0] <= tq_dst[1]; tq_mask[0] <= tq_mask[1]; tq_unit[0] <= tq_unit[1]; tq_mode[0] <= tq_mode[1];
                 tq_coord[0] <= tq_coord[1]; tq_n <= tq_n - 2'd1;
             end else if (t_pop && t_push) begin
                 if (tq_n == 2'd1) begin
-                    tq_ctx[0] <= s1_ctx; tq_dst[0] <= s1_ins[56:53]; tq_mask[0] <= s1_ins[52:49]; tq_unit[0] <= s1_ins[25:24];
-                    tq_mode[0] <= s1_ins[17:16]; tq_coord[0] <= va;
+                    tq_ctx[0] <= r_ctx; tq_dst[0] <= r_ins[56:53]; tq_mask[0] <= r_ins[52:49]; tq_unit[0] <= r_ins[25:24];
+                    tq_mode[0] <= r_ins[17:16]; tq_coord[0] <= va;
                 end else begin
                     tq_ctx[0] <= tq_ctx[1]; tq_dst[0] <= tq_dst[1]; tq_mask[0] <= tq_mask[1]; tq_unit[0] <= tq_unit[1]; tq_mode[0] <= tq_mode[1];
                     tq_coord[0] <= tq_coord[1];
-                    tq_ctx[1] <= s1_ctx; tq_dst[1] <= s1_ins[56:53]; tq_mask[1] <= s1_ins[52:49]; tq_unit[1] <= s1_ins[25:24];
-                    tq_mode[1] <= s1_ins[17:16]; tq_coord[1] <= va;
+                    tq_ctx[1] <= r_ctx; tq_dst[1] <= r_ins[56:53]; tq_mask[1] <= r_ins[52:49]; tq_unit[1] <= r_ins[25:24];
+                    tq_mode[1] <= r_ins[17:16]; tq_coord[1] <= va;
                 end
             end
             // writeback: register write, END / KIL, retire
