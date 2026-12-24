@@ -742,7 +742,11 @@ static uint32_t pk_n, pk_words;
 static void pk_entry(uint32_t e, uint32_t words) { VSU_BASE[VSU_PK_TAB] = (pk_n << 16) | e; pk_n++; pk_words += words; }
 static void pk_init(void)
 {
+#ifdef TRI_VFOG
+    VSU_BASE[VSU_PK_CONST + 0] = TRI_CMD + 12u;                  // RasterIX stream size + the 3 fog words (ENABLE_VERTEX_FOG)
+#else
     VSU_BASE[VSU_PK_CONST + 0] = TRI_CMD;
+#endif
     VSU_BASE[VSU_PK_CONST + 1] = 0;                                // reserved word
     pk_entry((2u << 10) | 0, 1); pk_entry((2u << 10) | 1, 1);
     pk_entry((1u << 10) | (26u << 4) | (1u << 2) | 0, 1);          // BBS: startX | startY << 16
