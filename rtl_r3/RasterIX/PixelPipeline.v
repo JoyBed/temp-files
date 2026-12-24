@@ -31,9 +31,11 @@ module PixelPipeline
     input  wire [31 : 0]                            confStencilBufferConfig,
     input  wire [31 : 0]                            confTMU0TexEnvConfig,
     input  wire [31 : 0]                            confTMU0TextureConfig,
+    input  wire [31 : 0]                            confTMU0TextureConfig2,
     input  wire [PIXEL_WIDTH - 1 : 0]               confTMU0TexEnvColor,
     input  wire [31 : 0]                            confTMU1TexEnvConfig,
     input  wire [31 : 0]                            confTMU1TextureConfig,
+    input  wire [31 : 0]                            confTMU1TextureConfig2,
     input  wire [PIXEL_WIDTH - 1 : 0]               confTMU1TexEnvColor,
     output wire                                     s_attrb_tready,
     input  wire                                     s_attrb_tvalid,
@@ -129,7 +131,16 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 20;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 22;
+// rev3 (GL 1.4/1.5): second texture config word per TMU
+localparam OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 = 20 * OP_RENDER_CONFIG_REG_WIDTH;
+localparam OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 = 21 * OP_RENDER_CONFIG_REG_WIDTH;
+localparam RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_POS = 0;      // signed, whole mip levels
+localparam RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_SIZE = 5;
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS = 5;  // GL_COMPARE_R_TO_TEXTURE
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_SIZE = 1;
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS = 6;  // TestFunc encoding (NEVER..ALWAYS)
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_SIZE = 3;
 localparam OP_FRAMEBUFFER = 2;
 localparam OP_FRAMEBUFFER_COMMIT_POS = 0;  
 localparam OP_FRAMEBUFFER_MEMSET_POS = 1;  
@@ -458,6 +469,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .confFunc(confTMU0TexEnvConfig),
         .confTextureEnvColor(confTMU0TexEnvColor),
         .confTextureConfig(confTMU0TextureConfig),
+        .confTextureConfig2(confTMU0TextureConfig2),
         .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU0_POS]),
         .m_tr_valid(m_tr0_valid),
         .m_tr_ready(m_tr0_ready),
@@ -541,6 +553,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .confFunc(confTMU1TexEnvConfig),
                 .confTextureEnvColor(confTMU1TexEnvColor),
                 .confTextureConfig(confTMU1TextureConfig),
+                .confTextureConfig2(confTMU1TextureConfig2),
                 .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU1_POS]),
                 .m_tr_valid(m_tr1_valid),
                 .m_tr_ready(m_tr1_ready),

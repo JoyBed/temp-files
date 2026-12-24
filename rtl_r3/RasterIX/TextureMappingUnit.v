@@ -19,6 +19,7 @@ module TextureMappingUnit
     input  wire [31 : 0]                confFunc,  
     input  wire [PIXEL_WIDTH - 1 : 0]   confTextureEnvColor,  
     input  wire [31 : 0]                confTextureConfig,
+    input  wire [31 : 0]                confTextureConfig2,
     input  wire                         confEnable,
     output wire                         m_tr_valid,
     input wire                          m_tr_ready,
@@ -73,7 +74,16 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 20;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 22;
+// rev3 (GL 1.4/1.5): second texture config word per TMU
+localparam OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 = 20 * OP_RENDER_CONFIG_REG_WIDTH;
+localparam OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 = 21 * OP_RENDER_CONFIG_REG_WIDTH;
+localparam RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_POS = 0;      // signed, whole mip levels
+localparam RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_SIZE = 5;
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS = 5;  // GL_COMPARE_R_TO_TEXTURE
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_SIZE = 1;
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS = 6;  // TestFunc encoding (NEVER..ALWAYS)
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_SIZE = 3;
 localparam OP_FRAMEBUFFER = 2;
 localparam OP_FRAMEBUFFER_COMMIT_POS = 0;  
 localparam OP_FRAMEBUFFER_MEMSET_POS = 1;  
@@ -404,10 +414,15 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 }),
                 .m_lod(step0_lodUnclamped)
             );
+            // GL 1.4 TEXTURE_LOD_BIAS (whole levels): added before the MIN/MAX_LOD clamp, only when mipmapping
+            wire signed [5 : 0] lodBiasSum = $signed({2'b00, step0_lodUnclamped})
+                + $signed(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_POS +: RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_SIZE]);
+            wire [3 : 0] step0_lodBiased = (!confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_MIN_FILTER_POS]) ? step0_lodUnclamped
+                : lodBiasSum[5] ? 4'd0 : (lodBiasSum[4] ? 4'd15 : lodBiasSum[3 : 0]);
             LodClamp lodClamp (
                 .lodMin(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_LOD_MIN_POS +: RENDER_CONFIG_TMU_TEXTURE_LOD_MIN_SIZE]),
                 .lodMax(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_LOD_MAX_POS +: RENDER_CONFIG_TMU_TEXTURE_LOD_MAX_SIZE]),
-                .lod(step0_lodUnclamped),
+                .lod(step0_lodBiased),
                 .lodClamped(step0_lod)
             );
         end

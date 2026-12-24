@@ -328,7 +328,16 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH; // constant color for glBlendColor (RGBA, see PixelUtil.vh)
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 20;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 22;
+// rev3 (GL 1.4/1.5): second texture config word per TMU
+localparam OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 = 20 * OP_RENDER_CONFIG_REG_WIDTH;
+localparam OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 = 21 * OP_RENDER_CONFIG_REG_WIDTH;
+localparam RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_POS = 0;      // signed, whole mip levels
+localparam RENDER_CONFIG_TMU_TEXTURE2_LOD_BIAS_SIZE = 5;
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS = 5;  // GL_COMPARE_R_TO_TEXTURE
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_SIZE = 1;
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS = 6;  // TestFunc encoding (NEVER..ALWAYS)
+localparam RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_SIZE = 3;
 
 
 
@@ -1064,6 +1073,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confFragmentPipelineBlendColor;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TexEnvConfig;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TextureConfig;
+    wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TextureConfig2;
+    wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU1TextureConfig2;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TexEnvColor;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confScissorStartXY;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confScissorEndXY;
@@ -1099,6 +1110,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     assign confTMU0TexEnvColor = renderConfigs[OP_RENDER_CONFIG_TMU0_TEX_ENV_COLOR +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU1TexEnvConfig = renderConfigs[OP_RENDER_CONFIG_TMU1_TEX_ENV +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU1TextureConfig = renderConfigs[OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG +: OP_RENDER_CONFIG_REG_WIDTH];
+    assign confTMU0TextureConfig2 = renderConfigs[OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 +: OP_RENDER_CONFIG_REG_WIDTH];
+    assign confTMU1TextureConfig2 = renderConfigs[OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU1TexEnvColor = renderConfigs[OP_RENDER_CONFIG_TMU1_TEX_ENV_COLOR +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confScissorStartXY = renderConfigs[OP_RENDER_CONFIG_SCISSOR_START_XY +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confScissorEndXY = renderConfigs[OP_RENDER_CONFIG_SCISSOR_END_XY +: OP_RENDER_CONFIG_REG_WIDTH];
@@ -2173,9 +2186,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .confStencilBufferConfig(confStencilBufferConfig),
         .confTMU0TexEnvConfig(confTMU0TexEnvConfig),
         .confTMU0TextureConfig(confTMU0TextureConfig),
+        .confTMU0TextureConfig2(confTMU0TextureConfig2),
         .confTMU0TexEnvColor(confTMU0TexEnvColor),
         .confTMU1TexEnvConfig(confTMU1TexEnvConfig),
         .confTMU1TextureConfig(confTMU1TextureConfig),
+        .confTMU1TextureConfig2(confTMU1TextureConfig2),
         .confTMU1TexEnvColor(confTMU1TexEnvColor),
 
         .s_attrb_tready(alrp_tready),
