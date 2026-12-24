@@ -764,7 +764,10 @@ static void pk_init(void)
     // FOG (const 2 = 1.0), FOG_X, FOG_Y (const 1 = 0). PK_PAD: NOP words up to whole 64 byte transfers as in rev2 (the DMA moved 16 word
     // bursts); the rev3 stream path (VsuCtlCdc -> FrameStreamingCore ST0 -> ST1) counts single beats, and on rev2 / rev3 bitstreams before
     // run7 every NOP behind a triangle drained the pixel pipeline in the command parser
-    pk_entry((2u << 10) | 2, 1); pk_entry((2u << 10) | 1, 1); pk_entry((2u << 10) | 1, 1);
+    // run7: FOG, FOG_X, FOG_Y = lane w of the interpolated specular rows (setup interpolates specular.w, the per vertex fog factor of the
+    // fog coordinate source); FEATURE_ENABLE bit 16 decides whether the fog unit uses them
+    if (TRI_SPEC) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((46u + k) << 4) | 0x8, 1); } }
+    else { pk_entry((2u << 10) | 2, 1); pk_entry((2u << 10) | 1, 1); pk_entry((2u << 10) | 1, 1); }
 #ifdef PK_PAD
     while (pk_words & 15u) { pk_entry((2u << 10) | 1, 1); }
 #endif
