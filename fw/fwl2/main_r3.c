@@ -57,7 +57,7 @@ __attribute__((used, optimize("no-tree-loop-distribute-patterns"))) void* memcpy
 #define RING ((volatile uint32_t*)0x7800u)
 #define RING_WORDS 512u
 #ifdef RING_ACP
-#define RG ((volatile uint32_t*)0x40000500u)   // rev3 ring window: +0 R pop, +4 R {fence_busy@1, valid@0}, +8 W fence
+#define RG ((volatile uint32_t*)0x40001400u)   // rev3 ring window (VsuCtl d_adr[11:8]==5 is a WORD address: byte 0x1400): RG[0] R pop, RG[4] R {fence_busy@1, valid@0}, RG[8] W fence
 #endif
 
 enum { C_NOP, C_SET_STATE, C_LOAD_MATRIX, C_MULT_MATRIX, C_PUSH_POP, C_SET_VIEWPORT, C_SET_LIGHT, C_SET_MATERIAL, C_BIND_ARRAYS, C_DRAW_ARRAYS, C_DRAW_ELEMENTS, C_CALL_LIST, C_TEXTURE_CMD, C_FENCE, C_LOAD_PAGES, C_SET_TEXGEN, C_SET_CULL, C_SET_SHADE, C_SET_LINE, C_SET_POINT, C_SET_CURRENT, C_SET_POLYGON_MODE, C_SET_POLYGON_OFFSET, C_SET_CLIP_PLANE, C_SET_LINE_STIPPLE, C_SET_POLY_STIPPLE, C_SET_STENCIL2, C_LOAD_PROGRAM, C_SET_PROGRAM, C_SET_PROGRAM_PARAMS, C_TEX_CONVERT = 30, C_TEX_MIP, C_TEX_SWIZZLE };
@@ -1692,8 +1692,8 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
         fence_value = ring_word(first);
         PROF_COUNT(frm); STATS_BASE[STATS_FRAME_PULSE] = 1;      // a fence ends a frame in the call stream
 #ifdef RING_ACP
-        while (RG[1] & 2u) { }          // fence FIFO full
-        RG[2] = fence_value;            // rev3: the memory system writes it coherently to FENCE_ADDR (ACP)
+        while (RG[4] & 2u) { }          // fence FIFO full
+        RG[8] = fence_value;            // rev3: the memory system writes it coherently to FENCE_ADDR (ACP)
 #else
         RING_CTL[3] = fence_value;     // reserved word doubles as the fence status read by the A9
 #endif
@@ -1740,12 +1740,12 @@ int main(void)
     // and executed through the alt pointer, so the record decoder is unchanged.
     for (;;)
     {
-        if (!(RG[1] & 1u)) { STATS_BASE[STATS_IDLE] = 1; PROF_SCOPE(P_IDLE); while (!(RG[1] & 1u)) { } }
+        if (!(RG[4] & 1u)) { STATS_BASE[STATS_IDLE] = 1; PROF_SCOPE(P_IDLE); while (!(RG[4] & 1u)) { } }
         STATS_BASE[STATS_IDLE] = 0;
         const uint32_t h = RG[0];
         uint32_t words = h & 0xFFFFu;
         if (words > 270u) { STATS_BASE[STATS_SW_EVENT0 + 3] = 1; words = 270u; }   // oversized record: consume what fits, flag it
-        for (uint32_t i = 0; i < words; i++) { while (!(RG[1] & 1u)) { } rec[1 + i] = RG[0]; }
+        for (uint32_t i = 0; i < words; i++) { while (!(RG[4] & 1u)) { } rec[1 + i] = RG[0]; }
         alt = rec;
         do_record(h >> 24, 1, words);
         alt = 0;
