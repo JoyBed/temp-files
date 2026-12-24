@@ -36,7 +36,6 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMmu___024root final : public VerilatedModu
     CData/*0:0*/ __Vtrigprevexpr___TOP__clk__0;
     CData/*0:0*/ __VactContinue;
     SData/*15:0*/ JgMmu__DOT__t_val;
-    SData/*15:0*/ JgMmu__DOT__t_coh;
     VL_IN(pt_base,31,0);
     VL_IN(s_addr,31,0);
     VL_OUT(m_addr,31,0);
@@ -44,8 +43,7 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMmu___024root final : public VerilatedModu
     VL_IN(w_data,31,0);
     VL_OUT(fault_va,31,0);
     IData/*31:0*/ __VactIterCount;
-    VlUnpacked<SData/*15:0*/, 16> JgMmu__DOT__t_tag;
-    VlUnpacked<IData/*19:0*/, 16> JgMmu__DOT__t_ppn;
+    VlUnpacked<QData/*37:0*/, 16> JgMmu__DOT__t_e;
     VlTriggerVec<1> __VstlTriggered;
     VlTriggerVec<1> __VicoTriggered;
     VlTriggerVec<1> __VactTriggered;

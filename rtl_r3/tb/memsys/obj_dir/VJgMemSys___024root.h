@@ -102,18 +102,14 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMemSys___024root final : public VerilatedM
         CData/*1:0*/ JgMemSys__DOT__u_xar__DOT__st;
         CData/*0:0*/ JgMemSys__DOT__u_xar__DOT__pass;
         CData/*7:0*/ JgMemSys__DOT__u_xaw__DOT__t_val;
-        CData/*7:0*/ JgMemSys__DOT__u_xaw__DOT__t_wr;
         CData/*0:0*/ JgMemSys__DOT__u_xaw__DOT__hit;
-        CData/*0:0*/ JgMemSys__DOT__u_xaw__DOT__perm;
         CData/*1:0*/ JgMemSys__DOT__u_xaw__DOT__st;
         CData/*0:0*/ JgMemSys__DOT__u_xaw__DOT__pass;
         CData/*7:0*/ JgMemSys__DOT__u_var__DOT__t_val;
         CData/*0:0*/ JgMemSys__DOT__u_var__DOT__hit;
         CData/*1:0*/ JgMemSys__DOT__u_var__DOT__st;
         CData/*3:0*/ JgMemSys__DOT__u_vaw__DOT__t_val;
-        CData/*3:0*/ JgMemSys__DOT__u_vaw__DOT__t_wr;
         CData/*0:0*/ JgMemSys__DOT__u_vaw__DOT__hit;
-        CData/*0:0*/ JgMemSys__DOT__u_vaw__DOT__perm;
         CData/*1:0*/ JgMemSys__DOT__u_vaw__DOT__st;
         CData/*0:0*/ JgMemSys__DOT__u_split__DOT__arp;
         CData/*3:0*/ JgMemSys__DOT__u_split__DOT__wq;
@@ -146,12 +142,12 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMemSys___024root final : public VerilatedM
         VL_IN(x_araddr,31,0);
         VL_IN(x_awaddr,31,0);
         VL_INW(h_rdata,127,0,4);
-    };
-    struct {
         VL_OUTW(h_wdata,127,0,4);
         VL_IN(v_araddr,31,0);
         VL_OUT(p3_araddr,31,0);
         VL_IN(v_awaddr,31,0);
+    };
+    struct {
         VL_OUT(p3_awaddr,31,0);
         VL_OUT(acp_araddr,31,0);
         IData/*31:0*/ JgMemSys__DOT__w_data;
@@ -171,16 +167,14 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMemSys___024root final : public VerilatedM
         VL_OUT64(h_araddr,63,0);
         VL_OUT64(h_awaddr,63,0);
         VL_IN64(acp_rdata,63,0);
+        QData/*38:0*/ JgMemSys__DOT__u_xaw__DOT__te;
+        QData/*39:0*/ JgMemSys__DOT__u_vaw__DOT__te;
         VlUnpacked<IData/*31:0*/, 4> JgMemSys__DOT__w_addr;
         VlUnpacked<IData/*31:0*/, 4> JgMemSys__DOT__f_va;
-        VlUnpacked<SData/*15:0*/, 16> JgMemSys__DOT__u_xar__DOT__t_tag;
-        VlUnpacked<IData/*19:0*/, 16> JgMemSys__DOT__u_xar__DOT__t_ppn;
-        VlUnpacked<IData/*16:0*/, 8> JgMemSys__DOT__u_xaw__DOT__t_tag;
-        VlUnpacked<IData/*19:0*/, 8> JgMemSys__DOT__u_xaw__DOT__t_ppn;
-        VlUnpacked<IData/*16:0*/, 8> JgMemSys__DOT__u_var__DOT__t_tag;
-        VlUnpacked<IData/*19:0*/, 8> JgMemSys__DOT__u_var__DOT__t_ppn;
-        VlUnpacked<IData/*17:0*/, 4> JgMemSys__DOT__u_vaw__DOT__t_tag;
-        VlUnpacked<IData/*19:0*/, 4> JgMemSys__DOT__u_vaw__DOT__t_ppn;
+        VlUnpacked<QData/*37:0*/, 16> JgMemSys__DOT__u_xar__DOT__t_e;
+        VlUnpacked<QData/*38:0*/, 8> JgMemSys__DOT__u_xaw__DOT__t_e;
+        VlUnpacked<QData/*38:0*/, 8> JgMemSys__DOT__u_var__DOT__t_e;
+        VlUnpacked<QData/*39:0*/, 4> JgMemSys__DOT__u_vaw__DOT__t_e;
     };
     VlTriggerVec<1> __VstlTriggered;
     VlTriggerVec<1> __VicoTriggered;

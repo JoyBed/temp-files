@@ -173,16 +173,11 @@ VL_ATTR_COLD void VJgMmu___024root___ctor_var_reset(VJgMmu___024root* vlSelf) {
     vlSelf->fault_clr = VL_RAND_RESET_I(1);
     vlSelf->ev_miss = VL_RAND_RESET_I(1);
     for (int __Vi0 = 0; __Vi0 < 16; ++__Vi0) {
-        vlSelf->JgMmu__DOT__t_tag[__Vi0] = VL_RAND_RESET_I(16);
-    }
-    for (int __Vi0 = 0; __Vi0 < 16; ++__Vi0) {
-        vlSelf->JgMmu__DOT__t_ppn[__Vi0] = VL_RAND_RESET_I(20);
+        vlSelf->JgMmu__DOT__t_e[__Vi0] = VL_RAND_RESET_Q(38);
     }
     vlSelf->JgMmu__DOT__t_val = VL_RAND_RESET_I(16);
-    vlSelf->JgMmu__DOT__t_wr = VL_RAND_RESET_I(16);
-    vlSelf->JgMmu__DOT__t_coh = VL_RAND_RESET_I(16);
+    vlSelf->JgMmu__DOT__te = VL_RAND_RESET_Q(38);
     vlSelf->JgMmu__DOT__hit = VL_RAND_RESET_I(1);
-    vlSelf->JgMmu__DOT__perm = VL_RAND_RESET_I(1);
     vlSelf->JgMmu__DOT__st = VL_RAND_RESET_I(2);
     vlSelf->__Vtrigprevexpr___TOP__clk__0 = VL_RAND_RESET_I(1);
 }

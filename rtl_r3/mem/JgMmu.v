@@ -39,16 +39,17 @@ module JgMmu #(
 );
     localparam TAGW = 20 - TLB_LG;
     localparam N = 1 << TLB_LG;
-    reg [TAGW-1:0] t_tag  [0:N-1];
-    reg [19:0]     t_ppn  [0:N-1];
-    reg [N-1:0]    t_val;
-    reg [N-1:0]    t_wr;
-    reg [N-1:0]    t_coh;
+    // one packed entry per index (one LUTRAM array, 6 bits per RAM32M), valid bits in FFs for the one-cycle flush
+    reg [TAGW+21:0] t_e [0:N-1];          // {tag, ppn[19:0], coherent, writable}
+    reg [N-1:0]     t_val;
+    wire [TAGW+21:0] te = t_e[s_addr[12 +: TLB_LG]];
+    wire [TAGW-1:0] t_tag_q = te[TAGW+21:22];
+    wire [19:0]     t_ppn_q = te[21:2];
 
     wire [TLB_LG-1:0] ix  = s_addr[12 +: TLB_LG];
     wire [TAGW-1:0]   tg  = s_addr[31 -: TAGW];
-    wire hit  = t_val[ix] && t_tag[ix] == tg;
-    wire perm = !IS_WRITE || t_wr[ix];
+    wire hit  = t_val[ix] && t_tag_q == tg;
+    wire perm = !IS_WRITE || te[0];
 
     localparam S_IDLE = 0, S_L1 = 1, S_L2 = 2, S_FAULT = 3;
     reg [1:0] st;
@@ -56,8 +57,8 @@ module JgMmu #(
     wire pass = !enable || (st == S_IDLE && hit && perm);
     assign m_valid    = s_valid && pass;
     assign s_ready    = m_ready && pass;
-    assign m_addr     = enable ? {t_ppn[ix], s_addr[11:0]} : s_addr;
-    assign m_coherent = enable && t_coh[ix];
+    assign m_addr     = enable ? {t_ppn_q, s_addr[11:0]} : s_addr;
+    assign m_coherent = enable && te[1];
     assign ev_miss    = enable && s_valid && st == S_IDLE && !hit;
 
     always @(posedge clk) begin
@@ -90,8 +91,8 @@ module JgMmu #(
                     if (!w_data[0]) begin
                         fault <= 1'b1; fault_va <= s_addr; fault_kind <= 2'd2; st <= S_FAULT;
                     end else begin
-                        t_tag[ix] <= tg; t_ppn[ix] <= w_data[31:12];
-                        t_val[ix] <= 1'b1; t_wr[ix] <= w_data[1]; t_coh[ix] <= w_data[2];
+                        t_e[ix] <= {tg, w_data[31:12], w_data[2], w_data[1]};
+                        t_val[ix] <= 1'b1;
                         st <= S_IDLE;        // retry: hits next cycle (or faults on permission)
                     end
                 end
