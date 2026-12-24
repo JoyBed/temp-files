@@ -125,6 +125,7 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMemSys___024root final : public VerilatedM
         CData/*0:0*/ JgMemSys__DOT__u_split__DOT__r_pick;
         CData/*0:0*/ JgMemSys__DOT__u_split__DOT__b_sel;
         CData/*0:0*/ JgMemSys__DOT__u_split__DOT__b_pick;
+        CData/*0:0*/ __VdfgTmp_hb0a38848__0;
         CData/*0:0*/ __VstlFirstIteration;
         CData/*0:0*/ __VicoFirstIteration;
         CData/*0:0*/ __Vtrigprevexpr___TOP__clk__0;
@@ -145,9 +146,9 @@ class alignas(VL_CACHE_LINE_BYTES) VJgMemSys___024root final : public VerilatedM
         VL_OUTW(h_wdata,127,0,4);
         VL_IN(v_araddr,31,0);
         VL_OUT(p3_araddr,31,0);
-        VL_IN(v_awaddr,31,0);
     };
     struct {
+        VL_IN(v_awaddr,31,0);
         VL_OUT(p3_awaddr,31,0);
         VL_OUT(acp_araddr,31,0);
         IData/*31:0*/ JgMemSys__DOT__w_data;

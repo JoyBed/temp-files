@@ -53,6 +53,9 @@ module JgMmu #(
 
     localparam S_IDLE = 0, S_L1 = 1, S_L2 = 2, S_FAULT = 3;
     reg [1:0] st;
+    // TLB fill: a plain write port in its own block (no reset / state mux on it) so it maps to LUTRAM 6 bits per RAM32M
+    wire tlb_we = (st == S_L2) && w_ack && w_data[0] && !rst;
+    always @(posedge clk) if (tlb_we) t_e[ix] <= {tg, w_data[31:12], w_data[2], w_data[1]};
 
     wire pass = !enable || (st == S_IDLE && hit && perm);
     assign m_valid    = s_valid && pass;
@@ -91,7 +94,6 @@ module JgMmu #(
                     if (!w_data[0]) begin
                         fault <= 1'b1; fault_va <= s_addr; fault_kind <= 2'd2; st <= S_FAULT;
                     end else begin
-                        t_e[ix] <= {tg, w_data[31:12], w_data[2], w_data[1]};
                         t_val[ix] <= 1'b1;
                         st <= S_IDLE;        // retry: hits next cycle (or faults on permission)
                     end

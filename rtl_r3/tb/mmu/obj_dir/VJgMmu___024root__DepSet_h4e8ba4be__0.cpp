@@ -89,17 +89,36 @@ VL_INLINE_OPT void VJgMmu___024root___nba_sequent__TOP__0(VJgMmu___024root* vlSe
     JgMmu__DOT__te = 0;
     CData/*0:0*/ JgMmu__DOT__pass;
     JgMmu__DOT__pass = 0;
-    CData/*1:0*/ __Vdly__JgMmu__DOT__st;
-    __Vdly__JgMmu__DOT__st = 0;
     CData/*3:0*/ __Vdlyvdim0__JgMmu__DOT__t_e__v0;
     __Vdlyvdim0__JgMmu__DOT__t_e__v0 = 0;
     QData/*37:0*/ __Vdlyvval__JgMmu__DOT__t_e__v0;
     __Vdlyvval__JgMmu__DOT__t_e__v0 = 0;
     CData/*0:0*/ __Vdlyvset__JgMmu__DOT__t_e__v0;
     __Vdlyvset__JgMmu__DOT__t_e__v0 = 0;
+    CData/*1:0*/ __Vdly__JgMmu__DOT__st;
+    __Vdly__JgMmu__DOT__st = 0;
     // Body
     __Vdly__JgMmu__DOT__st = vlSelf->JgMmu__DOT__st;
     __Vdlyvset__JgMmu__DOT__t_e__v0 = 0U;
+    if (((2U == (IData)(vlSelf->JgMmu__DOT__st)) & 
+         ((IData)(vlSelf->w_ack) & ((~ (IData)(vlSelf->rst)) 
+                                    & vlSelf->w_data)))) {
+        __Vdlyvval__JgMmu__DOT__t_e__v0 = (((QData)((IData)(
+                                                            (vlSelf->s_addr 
+                                                             >> 0x10U))) 
+                                            << 0x16U) 
+                                           | (QData)((IData)(
+                                                             ((0x3ffffcU 
+                                                               & (vlSelf->w_data 
+                                                                  >> 0xaU)) 
+                                                              | (3U 
+                                                                 & (vlSelf->w_data 
+                                                                    >> 1U))))));
+        __Vdlyvset__JgMmu__DOT__t_e__v0 = 1U;
+        __Vdlyvdim0__JgMmu__DOT__t_e__v0 = (0xfU & 
+                                            (vlSelf->s_addr 
+                                             >> 0xcU));
+    }
     if (vlSelf->rst) {
         __Vdly__JgMmu__DOT__st = 0U;
         vlSelf->JgMmu__DOT__t_val = 0U;
@@ -143,19 +162,6 @@ VL_INLINE_OPT void VJgMmu___024root___nba_sequent__TOP__0(VJgMmu___024root* vlSe
             if (vlSelf->w_ack) {
                 vlSelf->w_req = 0U;
                 if ((1U & vlSelf->w_data)) {
-                    __Vdlyvval__JgMmu__DOT__t_e__v0 
-                        = (((QData)((IData)((vlSelf->s_addr 
-                                             >> 0x10U))) 
-                            << 0x16U) | (QData)((IData)(
-                                                        ((0x3ffffcU 
-                                                          & (vlSelf->w_data 
-                                                             >> 0xaU)) 
-                                                         | (3U 
-                                                            & (vlSelf->w_data 
-                                                               >> 1U))))));
-                    __Vdlyvset__JgMmu__DOT__t_e__v0 = 1U;
-                    __Vdlyvdim0__JgMmu__DOT__t_e__v0 
-                        = (0xfU & (vlSelf->s_addr >> 0xcU));
                     vlSelf->JgMmu__DOT__t_val = ((IData)(vlSelf->JgMmu__DOT__t_val) 
                                                  | (0xffffU 
                                                     & ((IData)(1U) 
@@ -180,11 +186,11 @@ VL_INLINE_OPT void VJgMmu___024root___nba_sequent__TOP__0(VJgMmu___024root* vlSe
             }
         }
     }
-    vlSelf->JgMmu__DOT__st = __Vdly__JgMmu__DOT__st;
     if (__Vdlyvset__JgMmu__DOT__t_e__v0) {
         vlSelf->JgMmu__DOT__t_e[__Vdlyvdim0__JgMmu__DOT__t_e__v0] 
             = __Vdlyvval__JgMmu__DOT__t_e__v0;
     }
+    vlSelf->JgMmu__DOT__st = __Vdly__JgMmu__DOT__st;
     JgMmu__DOT__te = vlSelf->JgMmu__DOT__t_e[(0xfU 
                                               & (vlSelf->s_addr 
                                                  >> 0xcU))];

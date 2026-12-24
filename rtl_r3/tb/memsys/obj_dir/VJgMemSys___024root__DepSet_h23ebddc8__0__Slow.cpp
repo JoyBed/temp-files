@@ -126,6 +126,8 @@ VL_ATTR_COLD void VJgMemSys___024root___stl_sequent__TOP__0(VJgMemSys___024root*
                                    >> 0x20U));
     vlSelf->h_wstrb = (0xffffU & (((IData)(vlSelf->x_wstrb) 
                                    << 8U) | (IData)(vlSelf->x_wstrb)));
+    vlSelf->__VdfgTmp_hb0a38848__0 = (1U & ((~ (IData)(vlSelf->rst)) 
+                                            & vlSelf->JgMemSys__DOT__w_data));
     vlSelf->fault = (((IData)(vlSelf->JgMemSys__DOT____Vcellout__u_vaw__fault) 
                       << 3U) | (((IData)(vlSelf->JgMemSys__DOT____Vcellout__u_var__fault) 
                                  << 2U) | (((IData)(vlSelf->JgMemSys__DOT____Vcellout__u_xaw__fault) 
@@ -639,5 +641,6 @@ VL_ATTR_COLD void VJgMemSys___024root___ctor_var_reset(VJgMemSys___024root* vlSe
     vlSelf->JgMemSys__DOT__u_split__DOT__r_pick = VL_RAND_RESET_I(1);
     vlSelf->JgMemSys__DOT__u_split__DOT__b_sel = VL_RAND_RESET_I(1);
     vlSelf->JgMemSys__DOT__u_split__DOT__b_pick = VL_RAND_RESET_I(1);
+    vlSelf->__VdfgTmp_hb0a38848__0 = 0;
     vlSelf->__Vtrigprevexpr___TOP__clk__0 = VL_RAND_RESET_I(1);
 }
