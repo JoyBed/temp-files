@@ -78,7 +78,11 @@ static uint32_t vp16[4] = { 0, 0, 0x3e800000, 0x3f000000 }, vp17[4] = { 0, 0, 0x
 
 static uint32_t rec[272];                // a record executed from a display list (CALL_LIST) is copied here, alt != 0 redirects ring_word to it
 static const uint32_t* alt;
+#ifdef RING_ACP
+static uint32_t ring_word(uint32_t idx) { return alt[idx]; }   // rev3: every record runs from rec[] or a display list buffer
+#else
 static uint32_t ring_word(uint32_t idx) { return alt ? alt[idx] : RING[idx & (RING_WORDS - 1)]; }
+#endif
 
 static void upload_matrix(uint32_t base, const uint32_t* m)
 {
@@ -749,6 +753,12 @@ static void pk_init(void)
     for (int t = 0; t < TRI_TMU; t++) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((49u + 3u * t + k) << 4) | 0x7, 3); } }
     if (TRI_SPEC) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((46u + k) << 4) | 0x7, 3); } }
     for (int t = 0; t < TRI_TMU; t++) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((55u + 3u * t + k) << 4) | 0x1, 1); } }   // texR (3D / cube): r, rXInc, rYInc
+#ifdef TRI_VFOG
+    // rev3 vertex fog words behind texR (RTL ENABLE_VERTEX_FOG): constant fog factor 1.0 with zero increments until the VSU emits
+    // a per-vertex factor; FEATURE_ENABLE bit 16 stays off, the fog unit keeps using LUT(depth)
+    VSU_BASE[VSU_PK_CONST + 2] = 0x3f800000u;                     // 1.0f
+    for (uint32_t k = 0; k < 3; k++) { pk_entry((2u << 10) | (k ? 1u : 2u), 1); }   // FOG, FOG_X, FOG_Y (const 1 = 0)
+#endif
     VSU_BASE[VSU_PK_LEN] = pk_words;
 }
 
@@ -1702,7 +1712,9 @@ int main(void)
 #ifdef ROM_PATCH
     rom_patch_apply();
 #endif
+#ifndef RING_ACP
     RING_CTL[2] = RING_WORDS;
+#endif
     g_knob = 0; g_cnt[0] = g_cnt[1] = g_cnt[2] = 0;
 #ifdef BENCH
     { static volatile uint32_t ram[16]; uint32_t t0, s = 0;
