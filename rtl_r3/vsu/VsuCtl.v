@@ -21,7 +21,8 @@
 //   0x4000_0300     STATS (JoyGpuStats, word k at +4k): R snapshot values, W 60 frame pulse / 61 triangle pulse / 62 idle flag / 63 snapshot
 // PS side also sees the stats block at 0xE000 + 4k (same map); 0xF000 + 4n reads frame ring word n (n < 1024).
 module VsuCtl #(
-    parameter ROM_FILE = "vsu_ucode.hex"
+    parameter ROM_FILE = "vsu_ucode.hex",
+    parameter ENABLE_TRIFEED = 0        // rev2 triangle feeder (0x4000_0C00); rev3 firmware does not use it
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -321,11 +322,18 @@ module VsuCtl #(
         .v_start(vfu_start), .v_entry(vfu_entry), .v_busy(v_busy), .v_we(vfu_we), .v_waddr(vfu_waddr), .v_wdata(vfu_wdata), .v_raddr(vfu_raddr), .v_rdata(h_rdata),
         .m_araddr(vfu_araddr), .m_arlen(vfu_arlen), .m_arvalid(vfu_arvalid), .m_arready(m_arready), .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid & vfu_own), .m_rready(vfu_rready));
     wire per_win_tf = (pa_adr[11:8] == 4'd3);                            // triangle feeder window (VsuTriFeed.v), byte 0x4000_0C00
-    VsuTriFeed u_tf (.clk(clk), .rst(rst_tf), .w_addr(pa_adr[2:0]), .w_we(pa_stb && pa_we && per_win_tf), .w_data(pa_dat), .r_data(tf_q),
-        .b_addr(tf_baddr), .b_req(tf_breq), .b_vfu(tf_bvfu), .b_gnt(tf_bgnt), .b_q(tf_bvfu ? vfu_tq : qb_w),
-        .own(tf_own), .vfu_own(vfu_own), .v_start(tf_start), .v_entry(tf_entry), .v_busy(v_busy), .v_rej(v_rej),
-        .v_we(tf_we), .v_waddr(tf_waddr), .v_wdata(tf_wdata), .v_raddr(tf_raddr), .v_sign(h_rdata[31]),
-        .pk_go(tf_pk_go), .pk_busy(pk_busy), .tri_pulse(tf_tri));
+    generate if (ENABLE_TRIFEED) begin : g_tf
+        VsuTriFeed u_tf (.clk(clk), .rst(rst_tf), .w_addr(pa_adr[2:0]), .w_we(pa_stb && pa_we && per_win_tf), .w_data(pa_dat), .r_data(tf_q),
+            .b_addr(tf_baddr), .b_req(tf_breq), .b_vfu(tf_bvfu), .b_gnt(tf_bgnt), .b_q(tf_bvfu ? vfu_tq : qb_w),
+            .own(tf_own), .vfu_own(vfu_own), .v_start(tf_start), .v_entry(tf_entry), .v_busy(v_busy), .v_rej(v_rej),
+            .v_we(tf_we), .v_waddr(tf_waddr), .v_wdata(tf_wdata), .v_raddr(tf_raddr), .v_sign(h_rdata[31]),
+            .pk_go(tf_pk_go), .pk_busy(pk_busy), .tri_pulse(tf_tri));
+    end else begin : g_no_tf
+        // run7: the rev2 triangle feeder is not used by the rev3 firmware (VFU batches + packer): removed, its ports tied off
+        assign tf_q = 32'd0; assign tf_baddr = 14'd0; assign tf_breq = 1'b0; assign tf_bvfu = 1'b0; assign tf_own = 1'b0;
+        assign tf_start = 1'b0; assign tf_entry = 11'd0; assign tf_we = 1'b0; assign tf_waddr = 6'd0; assign tf_wdata = 128'd0;
+        assign tf_raddr = 6'd0; assign tf_pk_go = 1'b0; assign tf_tri = 1'b0;
+    end endgenerate
     // ------------------------------------------------------------ performance counters
     // What the control core waits for: a read that returns "busy" starts a wait state, it ends with the next data bus access (the polling loop
     // only fetches instructions in between), so the cycles of the loop are charged to the right resource.

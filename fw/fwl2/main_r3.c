@@ -761,8 +761,13 @@ static void pk_init(void)
     // rev3 vertex fog words behind texR (RTL ENABLE_VERTEX_FOG): constant fog factor 1.0 with zero increments until the VSU emits
     // a per-vertex factor; FEATURE_ENABLE bit 16 stays off, the fog unit keeps using LUT(depth)
     VSU_BASE[VSU_PK_CONST + 2] = 0x3f800000u;                     // 1.0f
-    // FOG (const 2 = 1.0), FOG_X, FOG_Y (const 1 = 0), then NOP words up to whole 64 byte transfers (FrameStreamingCore moves 16 word bursts)
-    { uint32_t c = 2; do { pk_entry((2u << 10) | c, 1); c = 1; } while (pk_words & 15u); }
+    // FOG (const 2 = 1.0), FOG_X, FOG_Y (const 1 = 0). PK_PAD: NOP words up to whole 64 byte transfers as in rev2 (the DMA moved 16 word
+    // bursts); the rev3 stream path (VsuCtlCdc -> FrameStreamingCore ST0 -> ST1) counts single beats, and on rev2 / rev3 bitstreams before
+    // run7 every NOP behind a triangle drained the pixel pipeline in the command parser
+    pk_entry((2u << 10) | 2, 1); pk_entry((2u << 10) | 1, 1); pk_entry((2u << 10) | 1, 1);
+#ifdef PK_PAD
+    while (pk_words & 15u) { pk_entry((2u << 10) | 1, 1); }
+#endif
 #endif
     VSU_BASE[VSU_PK_LEN] = pk_words;
 }

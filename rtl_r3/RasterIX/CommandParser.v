@@ -713,9 +713,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     && (fbControlClearState == FB_CONTROL_CLEAR_WAITFORCOMMAND)
                     && !framebufferClearApply;
                 tmuFinished = m_cmd_tmu0_axis_tready && m_cmd_tmu1_axis_tready;
-                triangleFastPath = !dataInTriangleInterpolator
-                    && s_cmd_axis_tvalid 
-                    && (s_cmd_axis_tdata[OP_POS +: OP_SIZE] == OP_TRIANGLE_STREAM);
+                // run7: a NOP has no side effect either, so it does not wait for the pixel pipeline to drain (the control core pads
+                // command streams with NOPs: before, every padded triangle drained the whole pipeline)
+                triangleFastPath = s_cmd_axis_tvalid
+                    && ((!dataInTriangleInterpolator && (s_cmd_axis_tdata[OP_POS +: OP_SIZE] == OP_TRIANGLE_STREAM))
+                        || (s_cmd_axis_tdata[OP_POS +: OP_SIZE] == OP_NOP_STREAM));
 
                 if (rasterizerRunning && !rasterizerIsStarted)
                     rasterizerIsStarted <= 1;
