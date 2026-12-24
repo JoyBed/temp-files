@@ -74,6 +74,7 @@ module VsuCtl #(
     // rev3 command ring (JgRing over the ACP, crossed into vclk by VsuCtlCdc)
     input  wire [31:0] rg_data,
     input  wire        rg_valid,
+    input  wire [6:0]  rg_fill,             // run7: ring words ready to pop (RG[4] bits 14:8)
     output wire        rg_pop,
     output wire [31:0] fence_val,
     output wire        fence_we,
@@ -390,7 +391,7 @@ module VsuCtl #(
         end else if (per_win_tf) begin
             per_q = tf_q;
         end else if (per_win_rg) begin
-            per_q = (pa_adr[3:2] == 2'd0) ? rg_data : {30'd0, fence_busy, rg_valid};
+            per_q = (pa_adr[3:2] == 2'd0) ? rg_data : {17'd0, rg_fill, 6'd0, fence_busy, rg_valid};
         end else if (per_win_dma) begin
             per_q = pa_adr[5] ? dma_q : {30'd0, dma_err, dma_busy};
         end else if (per_win_st) begin

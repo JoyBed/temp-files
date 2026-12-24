@@ -1753,12 +1753,22 @@ int main(void)
     // and executed through the alt pointer, so the record decoder is unchanged.
     for (;;)
     {
-        if (!(RG[4] & 1u)) { STATS_BASE[STATS_IDLE] = 1; PROF_SCOPE(P_IDLE); while (!(RG[4] & 1u)) { } }
+        // run7: RG[4] bits 14:8 = words ready in the ring FIFO (0 on older bitstreams: then one word per status read, as before)
+        uint32_t st = RG[4];
+        if (!(st & 1u)) { STATS_BASE[STATS_IDLE] = 1; PROF_SCOPE(P_IDLE); while (!((st = RG[4]) & 1u)) { } }
         STATS_BASE[STATS_IDLE] = 0;
+        uint32_t avail = (st >> 8) & 0x7Fu;
+        if (!avail) { avail = 1; }
         const uint32_t h = RG[0];
+        avail--;
         uint32_t words = h & 0xFFFFu;
         if (words > 270u) { STATS_BASE[STATS_SW_EVENT0 + 3] = 1; words = 270u; }   // oversized record: consume what fits, flag it
-        for (uint32_t i = 0; i < words; i++) { while (!(RG[4] & 1u)) { } rec[1 + i] = RG[0]; }
+        for (uint32_t i = 0; i < words; i++)
+        {
+            if (!avail) { while (!((st = RG[4]) & 1u)) { } avail = (st >> 8) & 0x7Fu; if (!avail) { avail = 1; } }
+            rec[1 + i] = RG[0];
+            avail--;
+        }
         alt = rec;
         do_record(h >> 24, 1, words);
         alt = 0;

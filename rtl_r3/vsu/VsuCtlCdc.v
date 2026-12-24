@@ -144,6 +144,7 @@ module VsuCtlCdc #(
     wire [31:0] v_cs_data;
     wire        fifo_full;
 
+    wire [6:0]  v_rg_fill;
     wire [31:0] v_rg_q, v_fence_val; wire v_rg_empty, v_rg_pop, v_fence_we, rg_full, fn_full, fn_empty; wire [31:0] fn_q;
     wire v_fence_busy;
     VsuCtl #(.ROM_FILE(ROM_FILE)) u_ctl (
@@ -156,14 +157,14 @@ module VsuCtlCdc #(
         .m_wdata(m_wdata), .m_wstrb(m_wstrb), .m_wlast(m_wlast), .m_wvalid(m_wvalid), .m_wready(m_wready),
         .m_bresp(m_bresp), .m_bvalid(m_bvalid), .m_bready(m_bready),
         .perf_ev(ev_s1[7:0]), .perf_cl(ev_s1[19:8]), .perf_frame(frame_v),
-        .rg_data(v_rg_q), .rg_valid(!v_rg_empty), .rg_pop(v_rg_pop), .fence_val(v_fence_val), .fence_we(v_fence_we), .fence_busy(v_fence_busy));
+        .rg_data(v_rg_q), .rg_valid(!v_rg_empty), .rg_fill(v_rg_fill), .rg_pop(v_rg_pop), .fence_val(v_fence_val), .fence_we(v_fence_we), .fence_busy(v_fence_busy));
 
     ////////////////////////////////////////////////////////////////////////////
     // rev3: command ring words cclk -> vclk, fences vclk -> cclk (async FIFOs, first word fall through)
     ////////////////////////////////////////////////////////////////////////////
     afifo #(.LGFIFO(5), .WIDTH(32)) rgFifo (
         .i_wclk(cclk), .i_wr_reset_n(!rst_c), .i_wr(c_rg_valid && !rg_full), .i_wr_data(c_rg_data), .o_wr_full(rg_full),
-        .i_rclk(vclk), .i_rd_reset_n(!rst_v), .i_rd(v_rg_pop), .o_rd_data(v_rg_q), .o_rd_empty(v_rg_empty));
+        .i_rclk(vclk), .i_rd_reset_n(!rst_v), .i_rd(v_rg_pop), .o_rd_data(v_rg_q), .o_rd_empty(v_rg_empty), .o_rd_fill(v_rg_fill));
     assign c_rg_ready = !rg_full;
     afifo #(.LGFIFO(2), .WIDTH(32)) fenceFifo (
         .i_wclk(vclk), .i_wr_reset_n(!rst_v), .i_wr(v_fence_we && !fn_full), .i_wr_data(v_fence_val), .o_wr_full(fn_full),

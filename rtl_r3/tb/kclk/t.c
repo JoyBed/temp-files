@@ -20,7 +20,8 @@ void main(void)
     n++; if (VSU[2] != 5) err |= 16;
     for (int i = 0; i < 6; i++) { while (!(CS[2] & 1)) { } if (i == 5) CS[1] = 0xC0DE0000u + i; else CS[0] = 0xC0DE0000u + i; }
     uint32_t sum = 0;
-    for (int i = 0; i < 5; i++) { while (!(RG[4] & 1)) { } uint32_t w = RG[0]; RES[4 + i] = w; sum += w; }
+    { int i = 0; uint32_t av = 0; while (i < 5) { if (!av) { uint32_t st; while (!((st = RG[4]) & 1)) { } av = (st >> 8) & 0x7F; RES[12 + i] = av; if (!av) av = 1; }
+        uint32_t w = RG[0]; RES[4 + i] = w; sum += w; av--; i++; } }
     n++; if (sum != 0x100 + 0x101 + 0x102 + 0x103 + 0x104) err |= 32;
     n++; if (ST[0] == 0) err |= 64;
     RES[1] = n; RES[2] = sum; RES[0] = err ? (0xBAD00000u | err) : 0x600D600Du;

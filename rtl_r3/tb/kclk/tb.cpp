@@ -14,7 +14,7 @@ static void vtick()   // one clk period
     m->clk = 0; if (ratio == 2) m->cpu_clk = 0; else m->cpu_clk = 0; m->eval();
     // inputs driven at clk low
     m->cs_r = (rand() % 3) != 0;
-    m->rg_valid = rg_left > 0; m->rg_data = rg_next;
+    m->rg_valid = rg_left > 0; m->rg_data = rg_next; m->rg_fill = rg_left > 3 ? 3 : rg_left;
     m->m_arready = 1; m->m_rvalid = 0; m->m_awready = 1; m->m_wready = 1; m->m_bvalid = 0; m->fence_busy = 0;
     m->eval();
     bool cs_fire = m->cs_v && m->cs_r; uint32_t csd = m->cs_data;
@@ -47,6 +47,7 @@ int main(int argc, char** argv)
     bool ok = res == 0x600D600Du && cs.size() == 6;
     for (int i = 0; i < (int)cs.size(); i++) ok = ok && cs[i] == 0xC0DE0000u + i;
     for (int i = 0; i < 5; i++) printf(" rd%d=%x", i, pr(0x7010 + 4 * i));
+    for (int i = 0; i < 5; i++) printf(" fill%d=%u", i, pr(0x7030 + 4 * i));
     printf("\n%s\n", ok ? "PASS" : "FAIL");
     return ok ? 0 : 1;
 }

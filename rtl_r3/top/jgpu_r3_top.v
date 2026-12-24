@@ -62,7 +62,6 @@ module jgpu_r3_top (
     wire [63:0] x_rdata, x_wdata; wire [7:0] x_wstrb;
     wire [31:0] v_araddr; wire [7:0] v_arlen8; wire [2:0] v_arsize3; wire [1:0] v_arburst; wire v_arvalid, v_arready, v_rlast, v_rvalid, v_rready; wire [63:0] v_rdata; wire [1:0] v_rresp;
     wire [31:0] v_awaddr; wire [7:0] v_awlen8; wire [2:0] v_awsize3; wire [1:0] v_awburst; wire v_awvalid, v_awready, v_wlast, v_wvalid, v_wready, v_bvalid, v_bready; wire [63:0] v_wdata; wire [7:0] v_wstrb; wire [1:0] v_bresp;
-    wire [31:0] c_araddr; wire [3:0] c_arlen; wire c_arvalid, c_arready, c_rvalid, c_rready; wire [63:0] c_rdata;
     // rev3: JgMemSys HP ports (packed in the module, unpacked here for the PS7) and the ACP
     wire [5:0] h0_arid, h0_awid, h0_wid, h0_rid, h0_bid, h1_arid, h1_awid, h1_wid, h1_rid, h1_bid;
     wire [31:0] h0_araddr, h0_awaddr, h1_araddr, h1_awaddr; wire [3:0] h0_arlen, h0_awlen, h1_arlen, h1_awlen;
@@ -76,7 +75,6 @@ module jgpu_r3_top (
     wire [31:0] rg_araddr; wire [7:0] rg_arlen; wire rg_arvalid, rg_arready, rg_rvalid, rg_rready, rg_rlast; wire [63:0] rgm_rdata;
     wire [31:0] rg_word, rg_fence_val, rg_tail; wire rg_word_v, rg_word_r, rg_fence_v, rg_fence_busy, rg_starve;
     reg  [31:0] rg_base, rg_head, rg_faddr; reg [4:0] rg_lg; reg rg_reset;
-    wire [31:0] i_araddr; wire [3:0] i_arlen; wire i_arvalid, i_arready, i_rvalid, i_rready, i_rlast; wire [63:0] i_rdata;
     wire [31:0] a_araddr; wire [3:0] a_arlen; wire a_arvalid, a_arready, a_rlast, a_rvalid, a_rready; wire [63:0] a_rdata;
     PS7 u_ps7 (
         .FCLKCLK(fclk_unused), .FCLKRESETN(fclk_rstn),
@@ -182,10 +180,10 @@ module jgpu_r3_top (
     assign l_awready = wfire; assign l_wready = wfire;
     assign l_bvalid = bv; assign l_bresp = 2'b00;
     always @(posedge cclk) if (rst_c) bv <= 0; else if (wfire) bv <= 1; else if (l_bready) bv <= 0;
-    reg [31:0] cmd_addr = GRAM_BASE + 32'h0E00_0000; reg [15:0] cmd_len; reg rix_hold = 1'b1; reg cmd_start; wire cmd_busy, rix_idle;
+    reg rix_hold = 1'b1; wire rix_idle;   // run7: the rev2 command DMA (0x20 CMD_ADDR / 0x24 CMD_LEN) is gone, the control core owns the stream
     reg [1:0] hpd_s; always @(posedge cclk) hpd_s <= {hpd_s[0], hdmi_hpd};   // read-back in the core domain
     reg [1:0] hpd_p; always @(posedge pclk) hpd_p <= {hpd_p[0], hdmi_hpd};   // LED
-    wire [31:0] rg_rdata = (l_araddr[12] && !wfire) ? mm_rdata : rg_addr[5] ? ((rg_addr[3:2] == 2'd0) ? cmd_addr : (rg_addr[3:2] == 2'd1) ? {16'd0, cmd_len} : (rg_addr[3:2] == 2'd2) ? {29'd0, rix_idle, cmd_busy, rix_hold} : {31'd0, rix_hold}) : (rg_addr[4:2] == 3'd5) ? {31'd0, hpd_s[1]} : (rg_addr[4:2] == 3'd6) ? {31'd0, out_en_r} : 32'd0;   // 0x14: HDMI hot-plug detect from the sink
+    wire [31:0] rg_rdata = (l_araddr[12] && !wfire) ? mm_rdata : rg_addr[5] ? ((rg_addr[3:2] == 2'd2) ? {29'd0, rix_idle, 1'b0, rix_hold} : (rg_addr[3:2] == 2'd3) ? {31'd0, rix_hold} : 32'd0) : (rg_addr[4:2] == 3'd5) ? {31'd0, hpd_s[1]} : (rg_addr[4:2] == 3'd6) ? {31'd0, out_en_r} : 32'd0;   // 0x14: HDMI hot-plug detect from the sink
     assign l_rvalid = rv; assign l_rresp = 2'b00; assign l_rdata = rd;
     wire ctl_rd = l_araddr[16];
     wire fb_acc_r = !ctl_rd && !l_araddr[12] && !l_araddr[5] && (l_araddr[4:2] != 3'd5) && (l_araddr[4:2] != 3'd6);
@@ -265,22 +263,14 @@ module jgpu_r3_top (
         .swap_req(sw_req_p), .swap_addr(sw_addr_p), .swapped(swapped_p),
         .rg_addr({br_a, 2'b00}), .rg_wdata(br_wd), .rg_we(br_new && br_we_p), .rg_rdata(rg_rdata_fb));
 
-    // ---------------- command DMA + RasterIX_EF
+    // ---------------- RasterIX_EF control
     always @(posedge cclk) begin
-        cmd_start <= 1'b0;
         if (rst_c) rix_hold <= 1'b1;
-        else if (wfire && l_awaddr[5] && !l_awaddr[16] && !l_awaddr[12]) begin
-            case (l_awaddr[3:2])
-                2'd0: cmd_addr <= l_wdata;
-                2'd1: begin cmd_len <= l_wdata[15:0]; cmd_start <= 1'b1; end   // write starts the transfer
-                2'd3: rix_hold <= l_wdata[0];                                   // 0x2C: 1 = hold RasterIX in reset
-                default: ;
-            endcase
-        end
+        else if (wfire && l_awaddr[5] && !l_awaddr[16] && !l_awaddr[12] && l_awaddr[3:2] == 2'd3) rix_hold <= l_wdata[0];   // 0x2C: 1 = hold RasterIX in reset
     end
     wire [7:0] perf_ev; wire perf_frame, pf_busy, pf_tri, pf_stall, pf_t0, pf_t1;
     wire cs_valid, cs_ready, cs_last; wire [31:0] cs_data;      // to RasterIX_EF
-    wire dma_v, dma_last; wire [31:0] dma_data; wire ctl_v, ctl_last, cs_sel; wire [31:0] ctl_data, ctl_rdata;
+    wire ctl_v, ctl_last, cs_sel; wire [31:0] ctl_data, ctl_rdata;
     wire ctl_w = wfire && l_awaddr[16];
     wire [15:0] ctl_addr = ctl_w ? l_awaddr[15:0] : l_araddr[15:0];
     wire ctl_issue = ctl_w || (rd_go && ctl_rd);
@@ -299,23 +289,14 @@ module jgpu_r3_top (
         .perf_busy(pf_busy), .perf_triangle(pf_tri), .perf_rast_stall(pf_stall), .perf_tmu0(pf_t0), .perf_tmu1(pf_t1),
         .awvalid(x_awvalid), .awready(x_awready), .wvalid(x_wvalid), .wready(x_wready), .arvalid(x_arvalid), .arready(x_arready), .rvalid(x_rvalid), .rready(x_rready),
         .perf_ev(perf_ev), .perf_frame(perf_frame));
-    assign cs_valid = cs_sel ? ctl_v : dma_v;
-    assign cs_last  = cs_sel ? ctl_last : dma_last;
-    assign cs_data  = cs_sel ? ctl_data : dma_data;
-    wire dma_ready = cs_ready && !cs_sel;
-    wire [7:0] c_arlen8;
-    cmddma u_cmd (.aclk(cclk), .resetn(aresetn && !rix_hold), .addr(cmd_addr), .len(cmd_len), .start(cmd_start), .busy(cmd_busy),
-        .ar_addr(c_araddr), .ar_len(c_arlen), .ar_valid(c_arvalid), .ar_ready(c_arready), .r_data(c_rdata), .r_valid(c_rvalid), .r_ready(c_rready),
-        .m_tvalid(dma_v), .m_tready(dma_ready), .m_tlast(dma_last), .m_tdata(dma_data));
+    assign cs_valid = ctl_v;          // run7: the command stream always comes from the control core
+    assign cs_last  = ctl_last;
+    assign cs_data  = ctl_data;
     // ---------------- ACP: command DMA and the MMU walker (one burst at a time)
     wire [31:0] w_acp_araddr; wire w_acp_arvalid, w_acp_arready, w_acp_rvalid; wire [63:0] w_acp_rdata;
-    JgAcpRd2 u_acp (.clk(cclk), .rst(rst_c),
-        .a_araddr(c_araddr), .a_arlen({4'd0, c_arlen}), .a_arvalid(c_arvalid), .a_arready(c_arready), .a_rdata(c_rdata), .a_rvalid(c_rvalid), .a_rready(c_rready),
-        .b_araddr(w_acp_araddr), .b_arlen(8'd0), .b_arvalid(w_acp_arvalid), .b_arready(w_acp_arready), .b_rdata(w_acp_rdata), .b_rvalid(w_acp_rvalid), .b_rready(1'b1),
-        .a_rlast(), .b_rlast(),
-        .m_araddr(i_araddr), .m_arlen(i_arlen), .m_arvalid(i_arvalid), .m_arready(i_arready), .m_rdata(i_rdata), .m_rlast(i_rlast), .m_rvalid(i_rvalid), .m_rready(i_rready));
+    // run7: the first ACP level (command DMA + walker) is gone, the MMU walker goes straight into u_acp2 next to the ring prefetch
     JgAcpRd2 u_acp2 (.clk(cclk), .rst(rst_c),   // second level: (command DMA + walker) and the command ring prefetch
-        .a_araddr(i_araddr), .a_arlen({4'd0, i_arlen}), .a_arvalid(i_arvalid), .a_arready(i_arready), .a_rdata(i_rdata), .a_rvalid(i_rvalid), .a_rready(i_rready), .a_rlast(i_rlast),
+        .a_araddr(w_acp_araddr), .a_arlen(8'd0), .a_arvalid(w_acp_arvalid), .a_arready(w_acp_arready), .a_rdata(w_acp_rdata), .a_rvalid(w_acp_rvalid), .a_rready(1'b1), .a_rlast(),
         .b_araddr(rg_araddr), .b_arlen(rg_arlen), .b_arvalid(rg_arvalid), .b_arready(rg_arready), .b_rdata(rgm_rdata), .b_rvalid(rg_rvalid), .b_rready(rg_rready), .b_rlast(rg_rlast),
         .m_araddr(a_araddr), .m_arlen(a_arlen), .m_arvalid(a_arvalid), .m_arready(a_arready), .m_rdata(a_rdata), .m_rlast(a_rlast), .m_rvalid(a_rvalid), .m_rready(a_rready));
     JgRing u_ring (.clk(cclk), .rst(rst_c),

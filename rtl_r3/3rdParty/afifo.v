@@ -45,7 +45,8 @@ module afifo #(
 		 
 		input	wire			i_rclk, i_rd_reset_n, i_rd,
 		output	reg	[WIDTH-1:0]	o_rd_data,
-		output	reg			o_rd_empty
+		output	reg			o_rd_empty,
+		output	reg	[LGFIFO+1:0]	o_rd_fill	// JoyGPU run7: words the reader can pop now (conservative)
 	
 		  		
 
@@ -175,6 +176,19 @@ module afifo #(
 
 	always @(*)
 		lcl_rd_empty = (rd_wgray == rgray);
+
+	// fill level in the read domain: synchronised write pointer (gray -> binary) minus the read pointer, plus the output register
+	reg	[LGFIFO:0]	rd_wbin;
+	integer		gi;
+	always @(*)
+	begin
+		rd_wbin[LGFIFO] = rd_wgray[LGFIFO];
+		for (gi = LGFIFO - 1; gi >= 0; gi = gi - 1)
+			rd_wbin[gi] = rd_wbin[gi + 1] ^ rd_wgray[gi];
+	end
+	// combinational from registers only (rd_wgray, rd_addr, o_rd_empty): never stale after a pop; consumer registers it
+	always @(*)
+		o_rd_fill = o_rd_empty ? 0 : ({ 1'b0, rd_wbin - rd_addr } + { {LGFIFO{1'b0}}, (OPT_REGISTER_READS != 0) });
 
 	 
 	 
