@@ -16,6 +16,8 @@
 //   0x4000_0100     CS:   +00 W data word   +04 W data word + tlast   +08 R bit0 = push register empty
 //   0x4000_0C00     TRIFEED: triangle feeder (VsuTriFeed.v, rev2): vertex records -> VSU rows, divide + setup, cull, packer kick
 //   0x4000_0400     VFU:  vertex fetch unit (VsuVfu.v: input / output tables, index push, result read), owns the DMA read channel and the VSU ports while it runs
+//   0x4000_0500     RING (rev3): +00 R pop the next command ring word (only when +04 bit 0 is set)  +04 R {fence_busy@1, word_valid@0}
+//                   +08 W fence value: the memory system writes it coherently to the fence address (ACP)
 //   0x4000_0300     STATS (JoyGpuStats, word k at +4k): R snapshot values, W 60 frame pulse / 61 triangle pulse / 62 idle flag / 63 snapshot
 // PS side also sees the stats block at 0xE000 + 4k (same map); 0xF000 + 4n reads frame ring word n (n < 1024).
 module VsuCtl #(
@@ -66,6 +68,14 @@ module VsuCtl #(
     input  wire [7:0]  perf_ev,
     input  wire [11:0] perf_cl,
     input  wire        perf_frame
+    ,
+    // rev3 command ring (JgRing over the ACP, crossed into vclk by VsuCtlCdc)
+    input  wire [31:0] rg_data,
+    input  wire        rg_valid,
+    output wire        rg_pop,
+    output wire [31:0] fence_val,
+    output wire        fence_we,
+    input  wire        fence_busy
 );
     // registered reset copies, one per sub-block: the reset net spans the whole VSU otherwise (router hog); 1 cycle skew is harmless, rst is held for long
     (* keep *) reg rst_vsu = 1'b1;
@@ -264,7 +274,11 @@ module VsuCtl #(
     wire        per_win_st  = base_win && (d_adr[7:6] == 2'b11);
     wire        per_win_vfu = (d_adr[11:8] == 4'd1);                    // VFU window (VsuVfu.v)
     wire        per_win_vw  = (d_adr[11:8] == 4'd4);                    // vec4 register write window: word {reg[5:0], lane[1:0]}, lane 3 commits
-    wire        per_win_vr  = (d_adr[11:8] == 4'd8);                    // vec4 register read window:  word {reg[5:0], lane[1:0]}
+    wire        per_win_vr  = (d_adr[11:8] == 4'd8);
+    wire        per_win_rg  = (d_adr[11:8] == 4'd5);                    // rev3 command ring window
+    assign rg_pop   = g_pd && per_win_rg && (d_adr[3:2] == 2'd0) && rg_valid;
+    assign fence_we = per_wr && per_win_rg && (d_adr[3:2] == 2'd2);
+    assign fence_val = d_dat_o;                    // vec4 register read window:  word {reg[5:0], lane[1:0]}
     reg  [31:0] dma_addr;
     reg         dma_go;
     reg  [3:0]  dma_len;
@@ -343,6 +357,8 @@ module VsuCtl #(
             per_q = vfu_q;
         end else if (per_win_tf) begin
             per_q = tf_q;
+        end else if (per_win_rg) begin
+            per_q = (d_adr[3:2] == 2'd0) ? rg_data : {30'd0, fence_busy, rg_valid};
         end else if (per_win_dma) begin
             per_q = d_adr[5] ? dma_q : {30'd0, dma_err, dma_busy};
         end else if (per_win_st) begin

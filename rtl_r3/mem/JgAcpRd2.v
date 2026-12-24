@@ -3,9 +3,9 @@
 module JgAcpRd2 (
     input  wire clk, input wire rst,
     input  wire [31:0] a_araddr, input wire [7:0] a_arlen, input wire a_arvalid, output wire a_arready,
-    output wire [63:0] a_rdata, output wire a_rvalid, input wire a_rready,
+    output wire [63:0] a_rdata, output wire a_rvalid, input wire a_rready, output wire a_rlast,
     input  wire [31:0] b_araddr, input wire [7:0] b_arlen, input wire b_arvalid, output wire b_arready,
-    output wire [63:0] b_rdata, output wire b_rvalid, input wire b_rready,
+    output wire [63:0] b_rdata, output wire b_rvalid, input wire b_rready, output wire b_rlast,
     output wire [31:0] m_araddr, output wire [3:0] m_arlen, output wire m_arvalid, input wire m_arready,
     input  wire [63:0] m_rdata, input wire m_rlast, input wire m_rvalid, output wire m_rready
 );
@@ -17,7 +17,7 @@ module JgAcpRd2 (
     assign m_arvalid = !busy && (a_arvalid || b_arvalid);
     assign a_arready = !busy && !pick && m_arready;
     assign b_arready = !busy &&  pick && m_arready;
-    assign a_rdata = m_rdata; assign b_rdata = m_rdata;
+    assign a_rdata = m_rdata; assign b_rdata = m_rdata; assign a_rlast = m_rlast; assign b_rlast = m_rlast;
     assign a_rvalid = busy && !sel && m_rvalid;
     assign b_rvalid = busy &&  sel && m_rvalid;
     assign m_rready = busy && (sel ? b_rready : a_rready);

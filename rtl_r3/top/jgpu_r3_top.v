@@ -67,6 +67,12 @@ module jgpu_r3_top (
     wire h1_arvalid, h1_arready, h1_rlast, h1_rvalid, h1_rready, h1_awvalid, h1_awready, h1_wlast, h1_wvalid, h1_wready, h1_bvalid, h1_bready;
     wire [63:0] h0_rdata, h0_wdata, h1_rdata, h1_wdata; wire [7:0] h0_wstrb, h1_wstrb;
     wire [31:0] q_samples; wire [15:0] q_id;   // occlusion query result (GL 1.5)
+    // rev3 command ring (JgRing) on the ACP
+    wire [31:0] rg_awaddr; wire rg_awvalid, rg_awready, rg_wvalid, rg_wready, rg_bvalid, rg_bready; wire [63:0] rg_wdata; wire [7:0] rg_wstrb;
+    wire [31:0] rg_araddr; wire [7:0] rg_arlen; wire rg_arvalid, rg_arready, rg_rvalid, rg_rready, rg_rlast; wire [63:0] rg_rdata;
+    wire [31:0] rg_word, rg_fence_val, rg_tail; wire rg_word_v, rg_word_r, rg_fence_v, rg_fence_busy, rg_starve;
+    reg  [31:0] rg_base, rg_head, rg_faddr; reg [4:0] rg_lg; reg rg_reset;
+    wire [31:0] i_araddr; wire [3:0] i_arlen; wire i_arvalid, i_arready, i_rvalid, i_rready, i_rlast; wire [63:0] i_rdata;
     wire [31:0] a_araddr; wire [3:0] a_arlen; wire a_arvalid, a_arready, a_rlast, a_rvalid, a_rready; wire [63:0] a_rdata;
     PS7 u_ps7 (
         .FCLKCLK(fclk_unused), .FCLKRESETN(fclk_rstn),
@@ -116,7 +122,11 @@ module jgpu_r3_top (
         .SAXIACPARLOCK(2'b00), .SAXIACPARCACHE(4'b1111), .SAXIACPARPROT(3'b000), .SAXIACPARQOS(4'd0), .SAXIACPARUSER(5'b00001),
         .SAXIACPARVALID(a_arvalid), .SAXIACPARREADY(a_arready),
         .SAXIACPRDATA(a_rdata), .SAXIACPRLAST(a_rlast), .SAXIACPRVALID(a_rvalid), .SAXIACPRREADY(a_rready),
-        .SAXIACPAWVALID(1'b0), .SAXIACPWVALID(1'b0), .SAXIACPBREADY(1'b1),
+        .SAXIACPAWID(3'd0), .SAXIACPAWADDR(rg_awaddr), .SAXIACPAWLEN(4'd0), .SAXIACPAWSIZE(2'b11), .SAXIACPAWBURST(2'b01),
+        .SAXIACPAWLOCK(2'b00), .SAXIACPAWCACHE(4'b1111), .SAXIACPAWPROT(3'b000), .SAXIACPAWQOS(4'd0), .SAXIACPAWUSER(5'b00001),
+        .SAXIACPAWVALID(rg_awvalid), .SAXIACPAWREADY(rg_awready),
+        .SAXIACPWID(3'd0), .SAXIACPWDATA(rg_wdata), .SAXIACPWSTRB(rg_wstrb), .SAXIACPWLAST(1'b1), .SAXIACPWVALID(rg_wvalid), .SAXIACPWREADY(rg_wready),
+        .SAXIACPBVALID(rg_bvalid), .SAXIACPBREADY(rg_bready),
         // HP3: VSU DMA (VsuDma): vertex / index fetch (read) and texture conversion output (write), bursts <= 16 beats
         .SAXIHP3ACLK(vclk),
         .SAXIHP3ARADDR(v_araddr), .SAXIHP3ARLEN(v_arlen8[3:0]), .SAXIHP3ARSIZE(v_arsize3[1:0]), .SAXIHP3ARBURST(v_arburst), .SAXIHP3ARID(6'd0),
@@ -202,7 +212,7 @@ module jgpu_r3_top (
     always @(posedge cclk) begin
         mm_flush <= 1'b0; mm_fclr <= 1'b0;
         if (rst_c) begin mm_en <= 1'b0; mm_pt <= 0; mm_rar <= 0; mm_raw <= 0; end
-        else if (wfire && !l_awaddr[16] && l_awaddr[12]) case (l_awaddr[5:2])
+        else if (wfire && !l_awaddr[16] && l_awaddr[12] && !l_awaddr[6]) case (l_awaddr[5:2])
             4'h0: begin mm_en <= l_wdata[0]; mm_flush <= l_wdata[1]; end
             4'h1: mm_pt <= l_wdata;
             4'h2: mm_rar[31:0] <= l_wdata;  4'h3: mm_rar[63:32] <= l_wdata;
@@ -211,7 +221,19 @@ module jgpu_r3_top (
             default: ;
         endcase
     end
-    wire [31:0] mm_rdata = (l_araddr[5:2] == 4'h0) ? {31'd0, mm_en} : (l_araddr[5:2] == 4'h1) ? mm_pt :
+    //   0x40 RING_BASE (PA, 4 KB aligned)  0x44 RING_SIZE_LG  0x48 HEAD (byte offset, doorbell)  0x4C R TAIL  0x50 FENCE_ADDR  0x54 W bit0 = ring reset
+    always @(posedge cclk) begin
+        rg_reset <= 1'b0;
+        if (rst_c) begin rg_base <= 0; rg_lg <= 5'd16; rg_head <= 0; rg_faddr <= 0; end
+        else if (wfire && !l_awaddr[16] && l_awaddr[12] && l_awaddr[6]) case (l_awaddr[4:2])
+            3'd0: rg_base <= l_wdata;  3'd1: rg_lg <= l_wdata[4:0];  3'd2: rg_head <= l_wdata;
+            3'd4: rg_faddr <= l_wdata; 3'd5: begin rg_reset <= l_wdata[0]; if (l_wdata[0]) rg_head <= 0; end
+            default: ;
+        endcase
+    end
+    wire [31:0] rg_rdata_r = (l_araddr[4:2] == 3'd0) ? rg_base : (l_araddr[4:2] == 3'd1) ? {27'd0, rg_lg} : (l_araddr[4:2] == 3'd2) ? rg_head :
+                             (l_araddr[4:2] == 3'd3) ? rg_tail : (l_araddr[4:2] == 3'd4) ? rg_faddr : 32'd0;
+    wire [31:0] mm_rdata = l_araddr[6] ? rg_rdata_r : (l_araddr[5:2] == 4'h0) ? {31'd0, mm_en} : (l_araddr[5:2] == 4'h1) ? mm_pt :
                            (l_araddr[5:2] == 4'h2) ? mm_rar[31:0] : (l_araddr[5:2] == 4'h3) ? mm_rar[63:32] :
                            (l_araddr[5:2] == 4'h4) ? mm_raw[31:0] : (l_araddr[5:2] == 4'h5) ? mm_raw[63:32] :
                            (l_araddr[5:2] == 4'h6) ? {28'd0, mm_fsrc} : (l_araddr[5:2] == 4'h7) ? mm_fva :
@@ -267,7 +289,8 @@ module jgpu_r3_top (
         .m_awaddr(v_awaddr), .m_awlen(v_awlen8), .m_awsize(v_awsize3), .m_awburst(v_awburst), .m_awvalid(v_awvalid), .m_awready(v_awready),
         .m_wdata(v_wdata), .m_wstrb(v_wstrb), .m_wlast(v_wlast), .m_wvalid(v_wvalid), .m_wready(v_wready),
         .m_bresp(v_bresp), .m_bvalid(v_bvalid), .m_bready(v_bready),
-        .perf_ev(perf_ev), .perf_cl(12'd0), .perf_frame(perf_frame));
+        .perf_ev(perf_ev), .perf_cl(12'd0), .perf_frame(perf_frame),
+        .c_rg_data(rg_word), .c_rg_valid(rg_word_v), .c_rg_ready(rg_word_r), .c_fence_val(rg_fence_val), .c_fence_v(rg_fence_v), .c_fence_busy(rg_fence_busy));
     JoyGpuPerfEvents u_perf (.clk(cclk), .rst(rst_c), .clk_p(pclk), .rst_p(rst_p), .frame_pclk_pulse(fpulse),
         .perf_busy(pf_busy), .perf_triangle(pf_tri), .perf_rast_stall(pf_stall), .perf_tmu0(pf_t0), .perf_tmu1(pf_t1),
         .awvalid(x_awvalid), .awready(x_awready), .wvalid(x_wvalid), .wready(x_wready), .arvalid(x_arvalid), .arready(x_arready), .rvalid(x_rvalid), .rready(x_rready),
@@ -285,7 +308,20 @@ module jgpu_r3_top (
     JgAcpRd2 u_acp (.clk(cclk), .rst(rst_c),
         .a_araddr(c_araddr), .a_arlen({4'd0, c_arlen}), .a_arvalid(c_arvalid), .a_arready(c_arready), .a_rdata(c_rdata), .a_rvalid(c_rvalid), .a_rready(c_rready),
         .b_araddr(w_acp_araddr), .b_arlen(8'd0), .b_arvalid(w_acp_arvalid), .b_arready(w_acp_arready), .b_rdata(w_acp_rdata), .b_rvalid(w_acp_rvalid), .b_rready(1'b1),
+        .a_rlast(), .b_rlast(),
+        .m_araddr(i_araddr), .m_arlen(i_arlen), .m_arvalid(i_arvalid), .m_arready(i_arready), .m_rdata(i_rdata), .m_rlast(i_rlast), .m_rvalid(i_rvalid), .m_rready(i_rready));
+    JgAcpRd2 u_acp2 (.clk(cclk), .rst(rst_c),   // second level: (command DMA + walker) and the command ring prefetch
+        .a_araddr(i_araddr), .a_arlen({4'd0, i_arlen}), .a_arvalid(i_arvalid), .a_arready(i_arready), .a_rdata(i_rdata), .a_rvalid(i_rvalid), .a_rready(i_rready), .a_rlast(i_rlast),
+        .b_araddr(rg_araddr), .b_arlen(rg_arlen), .b_arvalid(rg_arvalid), .b_arready(rg_arready), .b_rdata(rg_rdata), .b_rvalid(rg_rvalid), .b_rready(rg_rready), .b_rlast(rg_rlast),
         .m_araddr(a_araddr), .m_arlen(a_arlen), .m_arvalid(a_arvalid), .m_arready(a_arready), .m_rdata(a_rdata), .m_rlast(a_rlast), .m_rvalid(a_rvalid), .m_rready(a_rready));
+    JgRing u_ring (.clk(cclk), .rst(rst_c),
+        .base(rg_base), .size_lg(rg_lg), .head(rg_head), .tail(rg_tail), .reset_ring(rg_reset), .fence_addr(rg_faddr),
+        .cp_data(rg_word), .cp_valid(rg_word_v), .cp_pop(rg_word_v && rg_word_r), .fence_val(rg_fence_val), .fence_we(rg_fence_v), .fence_busy(rg_fence_busy),
+        .m_araddr(rg_araddr), .m_arlen(rg_arlen), .m_arvalid(rg_arvalid), .m_arready(rg_arready),
+        .m_rdata(rg_rdata), .m_rlast(rg_rlast), .m_rvalid(rg_rvalid), .m_rready(rg_rready),
+        .m_awaddr(rg_awaddr), .m_awvalid(rg_awvalid), .m_awready(rg_awready),
+        .m_wdata(rg_wdata), .m_wstrb(rg_wstrb), .m_wvalid(rg_wvalid), .m_wready(rg_wready),
+        .m_bvalid(rg_bvalid), .m_bready(rg_bready), .ev_starve(rg_starve));
     wire [7:0] x_arlen8, x_awlen8; wire [2:0] x_arsize3, x_awsize3; wire [7:0] x_arid8, x_awid8, x_rid8, x_bid8;
     wire [27:0] x_awaddr29, x_araddr29, fb_addr29; // 256 MB GRAM window; offsets inside it, GRAM_BASE is added here
     assign x_awaddr = GRAM_BASE | {4'b0000, x_awaddr29}; assign x_araddr = GRAM_BASE | {4'b0000, x_araddr29}; assign fb_addr = GRAM_BASE | {4'b0000, fb_addr29};

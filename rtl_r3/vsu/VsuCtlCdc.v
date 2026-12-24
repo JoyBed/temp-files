@@ -66,6 +66,14 @@ module VsuCtlCdc #(
     input  wire [7:0]  perf_ev,
     input  wire [11:0] perf_cl,
     input  wire        perf_frame
+    ,
+    // rev3 command ring words (cclk, from JgRing) and fences (to JgRing, cclk)
+    input  wire [31:0] c_rg_data,
+    input  wire        c_rg_valid,
+    output wire        c_rg_ready,
+    output wire [31:0] c_fence_val,
+    output wire        c_fence_v,
+    input  wire        c_fence_busy
 );
     ////////////////////////////////////////////////////////////////////////////
     // PS register bridge
@@ -135,6 +143,8 @@ module VsuCtlCdc #(
     wire [31:0] v_cs_data;
     wire        fifo_full;
 
+    wire [31:0] v_rg_q, v_fence_val; wire v_rg_empty, v_rg_pop, v_fence_we, rg_full, fn_full, fn_empty; wire [31:0] fn_q;
+    wire v_fence_busy;
     VsuCtl #(.ROM_FILE(ROM_FILE)) u_ctl (
         .clk(vclk), .rst(rst_v),
         .p_addr(a), .p_we(p_new & we), .p_wdata(wd), .p_re((t_s[0] ^ t_s[1]) | p_new), .p_rdata(v_rdata), .cs_src(v_cs_src),   // rev2: p_re = the PS owns RAM port B (one cycle before the access and in it)
@@ -144,7 +154,22 @@ module VsuCtlCdc #(
         .m_awaddr(m_awaddr), .m_awlen(m_awlen), .m_awsize(m_awsize), .m_awburst(m_awburst), .m_awvalid(m_awvalid), .m_awready(m_awready),
         .m_wdata(m_wdata), .m_wstrb(m_wstrb), .m_wlast(m_wlast), .m_wvalid(m_wvalid), .m_wready(m_wready),
         .m_bresp(m_bresp), .m_bvalid(m_bvalid), .m_bready(m_bready),
-        .perf_ev(ev_s1[7:0]), .perf_cl(ev_s1[19:8]), .perf_frame(frame_v));
+        .perf_ev(ev_s1[7:0]), .perf_cl(ev_s1[19:8]), .perf_frame(frame_v),
+        .rg_data(v_rg_q), .rg_valid(!v_rg_empty), .rg_pop(v_rg_pop), .fence_val(v_fence_val), .fence_we(v_fence_we), .fence_busy(v_fence_busy));
+
+    ////////////////////////////////////////////////////////////////////////////
+    // rev3: command ring words cclk -> vclk, fences vclk -> cclk (async FIFOs, first word fall through)
+    ////////////////////////////////////////////////////////////////////////////
+    afifo #(.LGFIFO(5), .WIDTH(32)) rgFifo (
+        .i_wclk(cclk), .i_wr_reset_n(!rst_c), .i_wr(c_rg_valid && !rg_full), .i_wr_data(c_rg_data), .o_wr_full(rg_full),
+        .i_rclk(vclk), .i_rd_reset_n(!rst_v), .i_rd(v_rg_pop), .o_rd_data(v_rg_q), .o_rd_empty(v_rg_empty));
+    assign c_rg_ready = !rg_full;
+    afifo #(.LGFIFO(2), .WIDTH(32)) fenceFifo (
+        .i_wclk(vclk), .i_wr_reset_n(!rst_v), .i_wr(v_fence_we && !fn_full), .i_wr_data(v_fence_val), .o_wr_full(fn_full),
+        .i_rclk(cclk), .i_rd_reset_n(!rst_c), .i_rd(!fn_empty && !c_fence_busy), .o_rd_data(fn_q), .o_rd_empty(fn_empty));
+    assign c_fence_val = fn_q;
+    assign c_fence_v   = !fn_empty && !c_fence_busy;
+    assign v_fence_busy = fn_full;   // the firmware waits while the fence FIFO is full
 
     ////////////////////////////////////////////////////////////////////////////
     // Command stream vclk -> cclk
