@@ -295,7 +295,7 @@ module jgpu_r3_top (
     // ---------------- ACP: command DMA and the MMU walker (one burst at a time)
     wire [31:0] w_acp_araddr; wire w_acp_arvalid, w_acp_arready, w_acp_rvalid; wire [63:0] w_acp_rdata;
     // run7: the first ACP level (command DMA + walker) is gone, the MMU walker goes straight into u_acp2 next to the ring prefetch
-    JgAcpRd2 u_acp2 (.clk(cclk), .rst(rst_c),   // second level: (command DMA + walker) and the command ring prefetch
+    JgAcpRd2 u_acp2 (.clk(cclk), .rst(rst_c),   // a-port: MMU walker, b-port: command ring prefetch
         .a_araddr(w_acp_araddr), .a_arlen(8'd0), .a_arvalid(w_acp_arvalid), .a_arready(w_acp_arready), .a_rdata(w_acp_rdata), .a_rvalid(w_acp_rvalid), .a_rready(1'b1), .a_rlast(),
         .b_araddr(rg_araddr), .b_arlen(rg_arlen), .b_arvalid(rg_arvalid), .b_arready(rg_arready), .b_rdata(rgm_rdata), .b_rvalid(rg_rvalid), .b_rready(rg_rready), .b_rlast(rg_rlast),
         .m_araddr(a_araddr), .m_arlen(a_arlen), .m_arvalid(a_arvalid), .m_arready(a_arready), .m_rdata(a_rdata), .m_rlast(a_rlast), .m_rvalid(a_rvalid), .m_rready(a_rready));
