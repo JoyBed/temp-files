@@ -47,6 +47,15 @@ module TextureMappingUnit
     output wire [USER_WIDTH - 1 : 0]    m_user,
     output wire [PIXEL_WIDTH - 1 : 0]   m_fragmentColor
 );
+    // rev3 shadow compare: the fragment's r (r/q, S3.28, delivered in the mipmap slot when the texture config enables 3D) is clamped to
+    // [0, 1] as a 16 bit depth reference and travels with the fragment as 16 extra user bits through the whole TMU.
+    localparam UWI = USER_WIDTH + 16;
+    wire [31 : 0] rIn = s_mipmapS;
+    wire [15 : 0] rRefIn = rIn[31] ? 16'd0 : (|rIn[30 : 28]) ? 16'hffff : rIn[27 : 12];
+    wire [UWI - 1 : 0] s_userI = { rRefIn, s_user };
+    wire [UWI - 1 : 0] m_userI;
+    assign m_user = m_userI[0 +: USER_WIDTH];
+
 localparam OP_POS = 28;
 localparam OP_SIZE = 4;
 localparam OP_IMM_POS = 0;
@@ -380,12 +389,12 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [ 3 : 0]               step0_lodUnclamped;
     wire                        step0_ready;
     wire                        step0_valid;
-    wire [USER_WIDTH - 1 : 0]   step0_user;
+    wire [UWI - 1 : 0]   step0_user;
     generate 
         if (ENABLE_LOD_CALC)
         begin
             LodCalculator #(
-                .USER_WIDTH((PIXEL_WIDTH * 4) + USER_WIDTH + R_WIDTH)
+                .USER_WIDTH((PIXEL_WIDTH * 4) + UWI + R_WIDTH)
             ) lodCalculator (
                 .aclk(aclk),
                 .resetn(resetn),
@@ -397,7 +406,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     s_previousColor,
                     s_textureS,
                     s_textureT,
-                    s_user,
+                    s_userI,
                     s_mipmapS[0 +: R_WIDTH]
                 }),
                 .s_textureSizeWidth(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_WIDTH_POS +: RENDER_CONFIG_TMU_TEXTURE_WIDTH_SIZE]),
@@ -439,14 +448,14 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign step0_textureS = s_textureS;
             assign step0_textureT = s_textureT;
             assign step0_r = s_mipmapS[0 +: R_WIDTH];
-            assign step0_user = s_user; 
+            assign step0_user = s_userI; 
             assign step0_valid = s_valid;
             assign s_ready = step0_ready;
         end
     endgenerate
     wire [PIXEL_WIDTH - 1 : 0]      stepE_primaryColor;
     wire [PIXEL_WIDTH - 1 : 0]      stepE_previousColor;
-    wire [USER_WIDTH - 1 : 0]       stepE_user;
+    wire [UWI - 1 : 0]       stepE_user;
     wire [PIXEL_WIDTH - 1 : 0]      stepE_textureS;
     wire [PIXEL_WIDTH - 1 : 0]      stepE_textureT;
     wire [ 3 : 0]                   stepE_lod;
@@ -457,7 +466,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     generate
         if (ENABLE_TEXTURE_3D)
         begin
-            localparam EXPANDER_USER_WIDTH = (4 * PIXEL_WIDTH) + USER_WIDTH + 4;
+            localparam EXPANDER_USER_WIDTH = (4 * PIXEL_WIDTH) + UWI + 4;
             wire                    expanderPair;
             wire                    expanderSecond;
             wire [ 7 : 0]           expanderFrac;
@@ -509,7 +518,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     endgenerate
     wire [PIXEL_WIDTH - 1 : 0]  step1_primaryColor;
     wire [PIXEL_WIDTH - 1 : 0]  step1_previousColor;
-    wire [USER_WIDTH - 1 : 0]   step1_user;
+    wire [UWI - 1 : 0]   step1_user;
     wire [SLICE_CTL_WIDTH - 1 : 0] step1_ctl;
     wire [15 : 0]               step1_subCoordS;
     wire [15 : 0]               step1_subCoordT;
@@ -526,7 +535,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire                        smp_valid;
     wire [PIXEL_WIDTH - 1 : 0]  smp_primaryColor;
     wire [PIXEL_WIDTH - 1 : 0]  smp_previousColor;
-    wire [USER_WIDTH - 1 : 0]   smp_user;
+    wire [UWI - 1 : 0]   smp_user;
     wire [SLICE_CTL_WIDTH - 1 : 0] smp_ctl;
     wire [15 : 0]               smp_subCoordS;
     wire [15 : 0]               smp_subCoordT;
@@ -536,7 +545,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [ADDR_WIDTH - 1 : 0]   smp_addr11;
     assign stepE_ready = smp_credit;
     TextureSampler #(
-        .USER_WIDTH((2 * PIXEL_WIDTH) + USER_WIDTH + SLICE_CTL_WIDTH)
+        .USER_WIDTH((2 * PIXEL_WIDTH) + UWI + SLICE_CTL_WIDTH)
     ) textureSampler (
         .aclk(aclk),
         .resetn(resetn),
@@ -574,7 +583,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .m_texelSubCoordS(smp_subCoordS),
         .m_texelSubCoordT(smp_subCoordT)
     );
-    localparam SMP_BW = (2 * PIXEL_WIDTH) + USER_WIDTH + SLICE_CTL_WIDTH + 16 + 16 + (4 * ADDR_WIDTH);
+    localparam SMP_BW = (2 * PIXEL_WIDTH) + UWI + SLICE_CTL_WIDTH + 16 + 16 + (4 * ADDR_WIDTH);
     wire [SMP_FIFO_LG : 0]      smp_fill;
     wire                        smp_empty;
     wire [SMP_BW - 1 : 0]       smp_data;
@@ -600,7 +609,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     assign step1_valid = !smp_empty;
     assign { step1_primaryColor, step1_previousColor, step1_user, step1_ctl, step1_subCoordS, step1_subCoordT, step1_addr00, step1_addr01, step1_addr10, step1_addr11 } = smp_data;
     localparam ADDRESS_STREAM_WIDTH = 4 * ADDR_WIDTH;
-    localparam CONTEXT_STREAM_WIDTH = (2 * PIXEL_WIDTH) + USER_WIDTH + SLICE_CTL_WIDTH + 16 + 16;
+    localparam CONTEXT_STREAM_WIDTH = (2 * PIXEL_WIDTH) + UWI + SLICE_CTL_WIDTH + 16 + 16;
     localparam TEXEL_STREAM_WIDTH = 4 * TEXEL_WIDTH;
     wire                                    step2_ready;
     wire                                    tmu_credit_unused;
@@ -611,7 +620,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire                                    step2_valid;
     wire [PIXEL_WIDTH - 1 : 0]              step2_primaryColor;
     wire [PIXEL_WIDTH - 1 : 0]              step2_previousColor;
-    wire [USER_WIDTH - 1 : 0]               step2_user;
+    wire [UWI - 1 : 0]               step2_user;
     wire [SLICE_CTL_WIDTH - 1 : 0]          step2_ctl;
     wire [15 : 0]                           step2_subCoordS;
     wire [15 : 0]                           step2_subCoordT;
@@ -728,49 +737,62 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [PIXEL_WIDTH - 1 : 0]  step3_texel01;
     wire [PIXEL_WIDTH - 1 : 0]  step3_texel10;
     wire [PIXEL_WIDTH - 1 : 0]  step3_texel11;
+    wire [PIXEL_WIDTH - 1 : 0]  step3_texel00_c, step3_texel01_c, step3_texel10_c, step3_texel11_c;
     TexelColorUnpack #(
         .TEXEL_WIDTH(TEXEL_WIDTH)
     ) texelColorUnpack00 (
         .confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
         .texelInput(step2_texel00),
-        .texelOutput(step3_texel00)
+        .texelOutput(step3_texel00_c)
     );
+    TexelShadow shadow00 (.confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
+        .confCompare(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS]), .confFunc(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS +: 3]),
+        .rRef(step2_user[UWI - 1 -: 16]), .texelRaw(step2_texel00[15 : 0]), .colorIn(step3_texel00_c), .colorOut(step3_texel00));
     TexelColorUnpack #(
         .TEXEL_WIDTH(TEXEL_WIDTH)
     ) texelColorUnpack01 (
         .confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
         .texelInput(step2_texel01),
-        .texelOutput(step3_texel01)
+        .texelOutput(step3_texel01_c)
     );
+    TexelShadow shadow01 (.confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
+        .confCompare(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS]), .confFunc(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS +: 3]),
+        .rRef(step2_user[UWI - 1 -: 16]), .texelRaw(step2_texel01[15 : 0]), .colorIn(step3_texel01_c), .colorOut(step3_texel01));
     TexelColorUnpack #(
         .TEXEL_WIDTH(TEXEL_WIDTH)
     ) texelColorUnpack10 (
         .confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
         .texelInput(step2_texel10),
-        .texelOutput(step3_texel10)
+        .texelOutput(step3_texel10_c)
     );
+    TexelShadow shadow10 (.confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
+        .confCompare(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS]), .confFunc(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS +: 3]),
+        .rRef(step2_user[UWI - 1 -: 16]), .texelRaw(step2_texel10[15 : 0]), .colorIn(step3_texel10_c), .colorOut(step3_texel10));
     TexelColorUnpack #(
         .TEXEL_WIDTH(TEXEL_WIDTH)
     ) texelColorUnpack11 (
         .confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
         .texelInput(step2_texel11),
-        .texelOutput(step3_texel11)
+        .texelOutput(step3_texel11_c)
     );
+    TexelShadow shadow11 (.confPixelFormat(confTextureConfig[RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_POS +: RENDER_CONFIG_TMU_TEXTURE_PIXEL_FORMAT_SIZE]),
+        .confCompare(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_MODE_POS]), .confFunc(confTextureConfig2[RENDER_CONFIG_TMU_TEXTURE2_COMPARE_FUNC_POS +: 3]),
+        .rRef(step2_user[UWI - 1 -: 16]), .texelRaw(step2_texel11[15 : 0]), .colorIn(step3_texel11_c), .colorOut(step3_texel11));
     wire [PIXEL_WIDTH - 1 : 0]  step4_primaryColor;
     wire [PIXEL_WIDTH - 1 : 0]  step4_previousColor;
     wire [PIXEL_WIDTH - 1 : 0]  step4_texel;
     wire [PIXEL_WIDTH - 1 : 0]  step4b_primaryColor;
     wire [PIXEL_WIDTH - 1 : 0]  step4b_previousColor;
-    wire [USER_WIDTH - 1 : 0]   step4b_user;
+    wire [UWI - 1 : 0]   step4b_user;
     wire                        step4_ready;
     wire                        step4_valid;
-    wire [USER_WIDTH - 1 : 0]   step4_user;
+    wire [UWI - 1 : 0]   step4_user;
     wire [SLICE_CTL_WIDTH - 1 : 0] step4_ctl;
     wire [PIXEL_WIDTH - 1 : 0]  step4_filteredTexel;
     wire                        step4_filteredValid;
     wire                        step4_filteredReady;
     TextureFilter #(
-        .USER_WIDTH((2 * PIXEL_WIDTH) + USER_WIDTH + SLICE_CTL_WIDTH),
+        .USER_WIDTH((2 * PIXEL_WIDTH) + UWI + SLICE_CTL_WIDTH),
         .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION)
     ) texFilter (
         .aclk(aclk),
@@ -804,7 +826,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         if (ENABLE_TEXTURE_3D)
         begin
             TextureSliceBlend #(
-                .USER_WIDTH((2 * PIXEL_WIDTH) + USER_WIDTH),
+                .USER_WIDTH((2 * PIXEL_WIDTH) + UWI),
                 .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
                 .FREE_RUN(1)
             ) textureSliceBlend (
@@ -845,9 +867,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [PIXEL_WIDTH - 1 : 0]  step5_previousColor;
     wire                        step5_ready;
     wire                        step5_valid;
-    wire [USER_WIDTH - 1 : 0]   step5_user;
+    wire [UWI - 1 : 0]   step5_user;
     TexEnv #(
-        .USER_WIDTH(PIXEL_WIDTH + USER_WIDTH),
+        .USER_WIDTH(PIXEL_WIDTH + UWI),
         .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
         .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION)
     ) texEnv (
@@ -872,7 +894,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         }),
         .m_color(step5_texel)
     );
-    localparam TMU_OUT_BW = USER_WIDTH + PIXEL_WIDTH;
+    localparam TMU_OUT_BW = UWI + PIXEL_WIDTH;
     wire [TMU_OUT_FIFO_LG : 0]  tmu_fill;
     wire                        tmu_empty;
     wire [TMU_OUT_BW - 1 : 0]   tmu_data;
@@ -896,6 +918,6 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .o_empty(tmu_empty)
     );
     assign m_valid = !tmu_empty;
-    assign { m_user, m_fragmentColor } = tmu_data;
+    assign { m_userI, m_fragmentColor } = tmu_data;
     assign step5_ready = m_ready;
 endmodule
