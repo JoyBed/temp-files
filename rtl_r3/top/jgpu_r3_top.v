@@ -31,19 +31,23 @@ module jgpu_r3_top (
     BUFG u_bp (.I(o0), .O(pclk));
     BUFG u_bs (.I(o1), .O(sclk));
     // core clock: its own MMCM so it can be tuned freely. f = 125 MHz / CC_DIVCLK * CC_MULT / CC_DIV  (VCO 600..1200 MHz). Default 125 * 8 / 16 = 62.5 MHz.
-    localparam real CC_MULT = 8.000, CC_DIV = 16.000; localparam integer CC_DIVCLK = 1;
+    localparam real CC_MULT = 14.000, CC_DIV = 12.500; localparam integer CC_DIVCLK = 2;   // 70 MHz (rev3 runs)
     MMCME2_BASE #(
         .CLKIN1_PERIOD(8.000), .DIVCLK_DIVIDE(CC_DIVCLK), .CLKFBOUT_MULT_F(CC_MULT),
         .CLKOUT0_DIVIDE_F(CC_DIV), .CLKOUT0_PHASE(0.000), .BANDWIDTH("OPTIMIZED")
     ) u_mmcm_c (.CLKIN1(clk_in), .CLKFBIN(clkfb_c), .CLKFBOUT(clkfb_c), .CLKOUT0(o2), .LOCKED(locked_c), .PWRDWN(1'b0), .RST(1'b0));
     BUFG u_bc (.I(o2), .O(cclk));
-    // control core / VSU clock: its own MMCM. f = 125 MHz / VC_DIVCLK * VC_MULT / VC_DIV (VCO 600..1200 MHz). Default 125 * 8.5 / 12.5 = 85 MHz (isolated CC/VSU post-route Fmax 88.4 MHz with the 4 stage VsuFAdd, rounded down).
-    localparam real VC_MULT = 8.500, VC_DIV = 12.500; localparam integer VC_DIVCLK = 1;
+    // control core / VSU clocks (run7): one MMCM, two phase aligned outputs. VCO = 125 MHz * VC_MULT / VC_DIVCLK (600..1200 MHz);
+    // kclk = VCO / VC_KDIV drives the VexRiscv control core and its RAM port A, vclk = VCO / (2 * VC_KDIV) the VSU / VFU / DMA / peripherals.
+    // Default 125 * 8.375 = 1046.875 MHz: kclk 130.9 MHz, vclk 65.4 MHz. The two are related clocks (VsuCtl peripheral bridge, no synchronizers).
+    localparam real VC_MULT = 8.375; localparam integer VC_DIVCLK = 1, VC_KDIV = 8;
+    wire o3k, kclk;
     MMCME2_BASE #(
         .CLKIN1_PERIOD(8.000), .DIVCLK_DIVIDE(VC_DIVCLK), .CLKFBOUT_MULT_F(VC_MULT),
-        .CLKOUT0_DIVIDE_F(VC_DIV), .CLKOUT0_PHASE(0.000), .BANDWIDTH("OPTIMIZED")
-    ) u_mmcm_v (.CLKIN1(clk_in), .CLKFBIN(clkfb_v), .CLKFBOUT(clkfb_v), .CLKOUT0(o3), .LOCKED(locked_v), .PWRDWN(1'b0), .RST(1'b0));
+        .CLKOUT0_DIVIDE_F(VC_KDIV), .CLKOUT0_PHASE(0.000), .CLKOUT1_DIVIDE(2 * VC_KDIV), .CLKOUT1_PHASE(0.000), .BANDWIDTH("OPTIMIZED")
+    ) u_mmcm_v (.CLKIN1(clk_in), .CLKFBIN(clkfb_v), .CLKFBOUT(clkfb_v), .CLKOUT0(o3k), .CLKOUT1(o3), .LOCKED(locked_v), .PWRDWN(1'b0), .RST(1'b0));
     BUFG u_bv (.I(o3), .O(vclk));
+    BUFG u_bk (.I(o3k), .O(kclk));
 
     wire [3:0] fclk_unused, fclk_rstn;
     // ---------------- PS7
@@ -281,7 +285,7 @@ module jgpu_r3_top (
     wire [15:0] ctl_addr = ctl_w ? l_awaddr[15:0] : l_araddr[15:0];
     wire ctl_issue = ctl_w || (rd_go && ctl_rd);
     VsuCtlCdc #(.ROM_FILE("vsu_ucode.hex")) u_ctl (
-        .cclk(cclk), .rst_c(rst_c), .vclk(vclk), .rst_v(rst_v),
+        .cclk(cclk), .rst_c(rst_c), .vclk(vclk), .cpu_clk(kclk), .rst_v(rst_v),
         .c_issue(ctl_issue), .c_we(ctl_w), .c_addr(ctl_addr), .c_wdata(l_wdata), .c_busy(ctl_busy), .c_rdata(ctl_rdata),
         .cs_sel(cs_sel), .cs_v(ctl_v), .cs_r(cs_ready), .cs_last(ctl_last), .cs_data(ctl_data),
         .m_araddr(v_araddr), .m_arlen(v_arlen8), .m_arsize(v_arsize3), .m_arburst(v_arburst), .m_arvalid(v_arvalid), .m_arready(v_arready),

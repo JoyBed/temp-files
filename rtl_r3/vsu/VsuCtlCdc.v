@@ -17,6 +17,7 @@ module VsuCtlCdc #(
     input  wire        cclk,
     input  wire        rst_c,
     input  wire        vclk,
+    input  wire        cpu_clk,             // run7: 2 x vclk from the same MMCM (control core), or vclk
     input  wire        rst_v,
 
     // PS register port (cclk)
@@ -146,7 +147,7 @@ module VsuCtlCdc #(
     wire [31:0] v_rg_q, v_fence_val; wire v_rg_empty, v_rg_pop, v_fence_we, rg_full, fn_full, fn_empty; wire [31:0] fn_q;
     wire v_fence_busy;
     VsuCtl #(.ROM_FILE(ROM_FILE)) u_ctl (
-        .clk(vclk), .rst(rst_v),
+        .clk(vclk), .rst(rst_v), .cpu_clk(cpu_clk),
         .p_addr(a), .p_we(p_new & we), .p_wdata(wd), .p_re((t_s[0] ^ t_s[1]) | p_new), .p_rdata(v_rdata), .cs_src(v_cs_src),   // rev2: p_re = the PS owns RAM port B (one cycle before the access and in it)
         .cs_v(v_cs_v), .cs_r(!fifo_full), .cs_last(v_cs_last), .cs_data(v_cs_data),
         .m_araddr(m_araddr), .m_arlen(m_arlen), .m_arsize(m_arsize), .m_arburst(m_arburst), .m_arvalid(m_arvalid), .m_arready(m_arready),

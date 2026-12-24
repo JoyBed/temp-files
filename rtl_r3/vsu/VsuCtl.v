@@ -25,6 +25,7 @@ module VsuCtl #(
 ) (
     input  wire        clk,
     input  wire        rst,
+    input  wire        cpu_clk,             // run7: control core clock = 2 x clk, phase aligned (same MMCM); clk for the 1:1 build
     // PS side
     input  wire [15:0] p_addr,
     input  wire        p_we,
@@ -112,7 +113,7 @@ module VsuCtl #(
         .dBus_cmd_valid(d_cmd_valid), .dBus_cmd_ready(d_cmd_ready), .dBus_cmd_payload_wr(d_we), .dBus_cmd_payload_mask(d_sel),
         .dBus_cmd_payload_address(d_cmd_addr), .dBus_cmd_payload_data(d_dat_o), .dBus_cmd_payload_size(),
         .dBus_rsp_ready(d_rd_r), .dBus_rsp_error(1'b0), .dBus_rsp_data(d_dat_i),
-        .clk(clk), .reset(rst | hold));
+        .clk(cpu_clk), .reset(rst | hold));
     assign i_adr = i_cmd_pc[31:2];
     assign d_adr = d_cmd_addr[31:2];
     assign i_cyc = i_cmd_valid; assign i_stb = 1'b1; assign d_cyc = d_cmd_valid; assign d_stb = 1'b1;
@@ -126,7 +127,7 @@ module VsuCtl #(
         .dBusWishbone_CYC(d_cyc), .dBusWishbone_STB(d_stb), .dBusWishbone_ACK(d_ack_r), .dBusWishbone_WE(d_we),
         .dBusWishbone_ADR(d_adr), .dBusWishbone_DAT_MISO(d_dat_i), .dBusWishbone_DAT_MOSI(d_dat_o), .dBusWishbone_SEL(d_sel),
         .dBusWishbone_ERR(1'b0), .dBusWishbone_CTI(), .dBusWishbone_BTE(),
-        .clk(clk), .reset(rst | hold));
+        .clk(cpu_clk), .reset(rst | hold));
 
 `endif
 
@@ -165,13 +166,13 @@ module VsuCtl #(
     wire [13:0] b_adr   = (tf_breq && tf_bgnt && !tf_bvfu) ? tf_baddr : p_addr[15:2];
     wire [31:0] vfu_tq;
     reg         d_hi_r;
-    always @(posedge clk) d_hi_r <= d_hi;
+    always @(posedge cpu_clk) d_hi_r <= d_hi;
     genvar bl;
     generate
         for (bl = 0; bl < 4; bl = bl + 1) begin : g_ram
             reg [7:0] m [0:16383];
             reg [7:0] qa, qb;
-            always @(posedge clk) begin
+            always @(posedge cpu_clk) begin
                 if (a_we[bl]) m[a_adr] <= d_dat_o[8*bl +: 8];
                 qa <= m[a_adr];
             end
@@ -185,7 +186,7 @@ module VsuCtl #(
         for (bl = 0; bl < 4; bl = bl + 1) begin : g_ram2
             reg [7:0] m2 [0:8191];
             reg [7:0] q2;
-            always @(posedge clk) begin
+            always @(posedge cpu_clk) begin
                 if (a2_we[bl]) m2[d_adr[12:0]] <= d_dat_o[8*bl +: 8];
                 q2 <= m2[d_adr[12:0]];
             end
@@ -197,10 +198,8 @@ module VsuCtl #(
     localparam IW = 7168;
     reg [31:0] imem [0:IW-1];
     reg [31:0] iq;
-    always @(posedge clk) begin
-        if (p_we && p_ram && p_addr[15:2] < IW) imem[p_addr[15:2]] <= p_wdata;
-        iq <= imem[i_adr[12:0] < IW ? i_adr[12:0] : 13'd0];
-    end
+    always @(posedge clk) if (p_we && p_ram && p_addr[15:2] < IW) imem[p_addr[15:2]] <= p_wdata;
+    always @(posedge cpu_clk) iq <= imem[i_adr[12:0] < IW ? i_adr[12:0] : 13'd0];
     assign ram_qa = iq;
     wire [31:0] qa_r = qa_w;
 `else
@@ -243,6 +242,31 @@ module VsuCtl #(
     wire [127:0] tf_wdata;
     wire [31:0]  tf_q;
 
+    // ------------------------------------------------------------ peripheral bridge (run7): CPU in cpu_clk, peripherals in clk (cpu_clk / 2, same MMCM,
+    // phase aligned: every path between the two is timed by Vivado as a related clock path, no synchronizers). An access is latched in
+    // cpu_clk with a request toggle; the clk side sees req_t != ack_t for exactly one clk cycle (pa_stb), executes it and answers with ack_t.
+    // Latch on a cpu_clk edge that is also a clk edge: clk samples the old toggle there and acts one clk later, consistently.
+    reg  [29:0] pa_adr;
+    reg  [31:0] pa_dat;
+    reg         pa_we;
+    reg         req_t = 1'b0, pend = 1'b0;
+    reg         ack_t = 1'b0;                            // clk
+    reg  [31:0] per_q_v;                                 // clk: read data of the last access
+    wire        pa_stb   = req_t != ack_t;               // clk view
+    wire        per_done = pend && (req_t == ack_t);     // cpu_clk view
+    always @(posedge cpu_clk) begin
+        if (rst | hold) pend <= 1'b0;
+        else if (!pend && d_per && !busy_a) begin pend <= 1'b1; req_t <= ~req_t; pa_adr <= d_adr; pa_dat <= d_dat_o; pa_we <= d_we; end
+        else if (per_done) pend <= 1'b0;
+    end
+    always @(posedge clk) begin
+        ack_t <= req_t;
+    end
+    // control core events for the statistics (cpu_clk levels, sampled in clk: statistical)
+    reg ev_gd_f, ev_blk_f, ev_if_f, ev_gd_v, ev_blk_v, ev_if_v;
+    always @(posedge cpu_clk) begin ev_gd_f <= g_d; ev_blk_f <= i_req && g_d; ev_if_f <= i_ack_r; end
+    always @(posedge clk) begin ev_gd_v <= ev_gd_f; ev_blk_v <= ev_blk_f; ev_if_v <= ev_if_f; end
+
     // ------------------------------------------------------------ VSU window
     reg  [10:0]  entry;
     reg  [10:0]  rom_a;
@@ -259,7 +283,7 @@ module VsuCtl #(
     VsuCore #(.ROM_FILE(ROM_FILE)) u_vsu (
         .clk(clk), .rst(rst_vsu), .start(vfu_own ? vfu_start : tf_own ? tf_start : start), .entry(vfu_own ? vfu_entry : tf_own ? tf_entry : entry), .busy(v_busy), .done(v_done), .rejected(v_rej), .cycles(v_cycles),
         .h_we(vfu_own ? vfu_we : tf_own ? tf_we : h_we), .h_waddr(vfu_own ? vfu_waddr : tf_own ? tf_waddr : h_addr), .h_wdata(vfu_own ? vfu_wdata : tf_own ? tf_wdata : stage),
-        .h_raddr(vfu_own ? vfu_raddr : (pk_busy ? pk_raddr : (tf_own ? tf_raddr : (per_win_vr ? d_adr[7:2] : h_addr)))), .h_rdata(h_rdata),
+        .h_raddr(vfu_own ? vfu_raddr : (pk_busy ? pk_raddr : (tf_own ? tf_raddr : (per_win_vr ? pa_adr[7:2] : h_addr)))), .h_rdata(h_rdata),
         .rw_we(rom_we), .rw_addr(rom_a), .rw_data(rom_d));
 
     // ------------------------------------------------------------ command stream push register
@@ -267,37 +291,37 @@ module VsuCtl #(
     reg [31:0] cs_d;
     assign cs_v = cs_full; assign cs_last = cs_l; assign cs_data = cs_d;
 
-    wire        base_win    = (d_adr[11:8] == 4'd0);
-    wire        per_win_vsu = base_win && (d_adr[7:6] == 2'b00);
-    wire        per_win_cs  = base_win && (d_adr[7:6] == 2'b01);
-    wire        per_win_dma = base_win && (d_adr[7:6] == 2'b10);
-    wire        per_win_st  = base_win && (d_adr[7:6] == 2'b11);
-    wire        per_win_vfu = (d_adr[11:8] == 4'd1);                    // VFU window (VsuVfu.v)
-    wire        per_win_vw  = (d_adr[11:8] == 4'd4);                    // vec4 register write window: word {reg[5:0], lane[1:0]}, lane 3 commits
-    wire        per_win_vr  = (d_adr[11:8] == 4'd8);
-    wire        per_win_rg  = (d_adr[11:8] == 4'd5);                    // rev3 command ring window
-    assign rg_pop   = g_pd && per_win_rg && (d_adr[3:2] == 2'd0) && rg_valid;
-    assign fence_we = per_wr && per_win_rg && (d_adr[3:2] == 2'd2);
-    assign fence_val = d_dat_o;                    // vec4 register read window:  word {reg[5:0], lane[1:0]}
+    wire        base_win    = (pa_adr[11:8] == 4'd0);
+    wire        per_win_vsu = base_win && (pa_adr[7:6] == 2'b00);
+    wire        per_win_cs  = base_win && (pa_adr[7:6] == 2'b01);
+    wire        per_win_dma = base_win && (pa_adr[7:6] == 2'b10);
+    wire        per_win_st  = base_win && (pa_adr[7:6] == 2'b11);
+    wire        per_win_vfu = (pa_adr[11:8] == 4'd1);                    // VFU window (VsuVfu.v)
+    wire        per_win_vw  = (pa_adr[11:8] == 4'd4);                    // vec4 register write window: word {reg[5:0], lane[1:0]}, lane 3 commits
+    wire        per_win_vr  = (pa_adr[11:8] == 4'd8);
+    wire        per_win_rg  = (pa_adr[11:8] == 4'd5);                    // rev3 command ring window
+    assign rg_pop   = g_pd && per_win_rg && (pa_adr[3:2] == 2'd0) && rg_valid;
+    assign fence_we = per_wr && per_win_rg && (pa_adr[3:2] == 2'd2);
+    assign fence_val = pa_dat;                    // vec4 register read window:  word {reg[5:0], lane[1:0]}
     reg  [31:0] dma_addr;
     reg         dma_go;
     reg  [3:0]  dma_len;
     reg         dma_wr;
     wire        dma_busy, dma_err;
     wire [31:0] dma_q;
-    VsuDma u_dma (.clk(clk), .rst(rst_dma), .addr_in(dma_addr), .go(dma_go), .wr(dma_wr), .len_m1(dma_len), .busy(dma_busy), .err(dma_err), .rd_idx(d_adr[4:0]), .rd_data(dma_q),
-        .bw_en(d_per && d_we && !busy_a && per_win_dma && d_adr[5]), .bw_idx(d_adr[4:0]), .bw_data(d_dat_o),
+    VsuDma u_dma (.clk(clk), .rst(rst_dma), .addr_in(dma_addr), .go(dma_go), .wr(dma_wr), .len_m1(dma_len), .busy(dma_busy), .err(dma_err), .rd_idx(pa_adr[4:0]), .rd_data(dma_q),
+        .bw_en(pa_stb && pa_we && per_win_dma && pa_adr[5]), .bw_idx(pa_adr[4:0]), .bw_data(pa_dat),
         .m_awaddr(m_awaddr), .m_awlen(m_awlen), .m_awsize(m_awsize), .m_awburst(m_awburst), .m_awvalid(m_awvalid), .m_awready(m_awready),
         .m_wdata(m_wdata), .m_wstrb(m_wstrb), .m_wlast(m_wlast), .m_wvalid(m_wvalid), .m_wready(m_wready),
         .m_bresp(m_bresp), .m_bvalid(m_bvalid), .m_bready(m_bready),
         .m_araddr(dma_araddr), .m_arlen(dma_arlen), .m_arsize(m_arsize), .m_arburst(m_arburst), .m_arvalid(dma_arvalid), .m_arready(m_arready & !vfu_own),
         .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid & !vfu_own), .m_rready(dma_rready));
-    VsuVfu u_vfu (.clk(clk), .rst(rst_vfu), .w_addr(d_adr[7:0]), .w_we(d_per && d_we && !busy_a && per_win_vfu), .w_data(d_dat_o), .r_rd(g_pd && per_win_vfu), .r_data(vfu_q), .own(vfu_own),
+    VsuVfu u_vfu (.clk(clk), .rst(rst_vfu), .w_addr(pa_adr[7:0]), .w_we(pa_stb && pa_we && per_win_vfu), .w_data(pa_dat), .r_rd(g_pd && per_win_vfu), .r_data(vfu_q), .own(vfu_own),
         .t_rd(tf_breq && tf_bvfu), .t_addr(tf_baddr[10:0]), .t_q(vfu_tq),
         .v_start(vfu_start), .v_entry(vfu_entry), .v_busy(v_busy), .v_we(vfu_we), .v_waddr(vfu_waddr), .v_wdata(vfu_wdata), .v_raddr(vfu_raddr), .v_rdata(h_rdata),
         .m_araddr(vfu_araddr), .m_arlen(vfu_arlen), .m_arvalid(vfu_arvalid), .m_arready(m_arready), .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid & vfu_own), .m_rready(vfu_rready));
-    wire per_win_tf = (d_adr[11:8] == 4'd3);                            // triangle feeder window (VsuTriFeed.v), byte 0x4000_0C00
-    VsuTriFeed u_tf (.clk(clk), .rst(rst_tf), .w_addr(d_adr[2:0]), .w_we(d_per && d_we && !busy_a && per_win_tf), .w_data(d_dat_o), .r_data(tf_q),
+    wire per_win_tf = (pa_adr[11:8] == 4'd3);                            // triangle feeder window (VsuTriFeed.v), byte 0x4000_0C00
+    VsuTriFeed u_tf (.clk(clk), .rst(rst_tf), .w_addr(pa_adr[2:0]), .w_we(pa_stb && pa_we && per_win_tf), .w_data(pa_dat), .r_data(tf_q),
         .b_addr(tf_baddr), .b_req(tf_breq), .b_vfu(tf_bvfu), .b_gnt(tf_bgnt), .b_q(tf_bvfu ? vfu_tq : qb_w),
         .own(tf_own), .vfu_own(vfu_own), .v_start(tf_start), .v_entry(tf_entry), .v_busy(v_busy), .v_rej(v_rej),
         .v_we(tf_we), .v_waddr(tf_waddr), .v_wdata(tf_wdata), .v_raddr(tf_raddr), .v_sign(h_rdata[31]),
@@ -305,43 +329,43 @@ module VsuCtl #(
     // ------------------------------------------------------------ performance counters
     // What the control core waits for: a read that returns "busy" starts a wait state, it ends with the next data bus access (the polling loop
     // only fetches instructions in between), so the cycles of the loop are charged to the right resource.
-    wire g_pd       = g_p && !d_we;
-    wire poll_vsu   = g_pd && per_win_vsu && d_adr[5:0] == 6'h00 && v_busy;
-    wire poll_pk    = g_pd && per_win_vsu && d_adr[5:0] == 6'h00 && pk_busy && !v_busy;
-    wire poll_dma   = g_pd && per_win_dma && !d_adr[5] && dma_busy;
+    wire g_pd       = pa_stb && !pa_we;
+    wire poll_vsu   = g_pd && per_win_vsu && pa_adr[5:0] == 6'h00 && v_busy;
+    wire poll_pk    = g_pd && per_win_vsu && pa_adr[5:0] == 6'h00 && pk_busy && !v_busy;
+    wire poll_dma   = g_pd && per_win_dma && !pa_adr[5] && dma_busy;
     wire poll_cs    = (g_pd && per_win_cs && (cs_full || pk_busy)) || poll_pk;
     reg [1:0] pstate;
     always @(posedge clk) begin
         if (rst | hold) pstate <= 2'd0;
-        else if (g_d | g_p) pstate <= poll_vsu ? 2'd1 : poll_dma ? 2'd2 : poll_cs ? 2'd3 : 2'd0;
+        else if (pa_stb) pstate <= poll_vsu ? 2'd1 : poll_dma ? 2'd2 : poll_cs ? 2'd3 : 2'd0;
     end
     wire [11:0] cc_ev = {
-        g_pd && ((per_win_vsu && d_adr[5:0] == 6'h08) || (per_win_vr && d_adr[1:0] == 2'd0)),   // 27 vec4 reads (lane 0)
+        g_pd && ((per_win_vsu && pa_adr[5:0] == 6'h08) || (per_win_vr && pa_adr[1:0] == 2'd0)),   // 27 vec4 reads (lane 0)
         h_we,                                                 // 26 vec4 register writes committed
-        g_p && per_win_st,                                    // 25 stats window accesses
-        g_p && per_win_cs,                                    // 24 command push accesses
-        g_p && per_win_dma,                                   // 23 DMA window accesses
-        g_p && (per_win_vsu || per_win_vw || per_win_vr),         // 22 VSU window accesses (legacy + vec4 windows)
-        g_d,                                                  // 21 RAM data accesses
-        i_req && g_d,                                         // 20 fetch blocked by the data port
-        i_ack_r,                                              // 19 instruction fetches
+        pa_stb && per_win_st,                                    // 25 stats window accesses
+        pa_stb && per_win_cs,                                    // 24 command push accesses
+        pa_stb && per_win_dma,                                   // 23 DMA window accesses
+        pa_stb && (per_win_vsu || per_win_vw || per_win_vr),         // 22 VSU window accesses (legacy + vec4 windows)
+        ev_gd_v,                                              // 21 RAM data accesses (cpu_clk events sampled in clk)
+        ev_blk_v,                                             // 20 fetch blocked by the data port
+        ev_if_v,                                              // 19 instruction fetches
         pstate == 2'd3, pstate == 2'd2, pstate == 2'd1 };     // 18 / 17 / 16 waits
     wire [31:0] st_qa, st_qb, st_qr;
     wire        st_w_ps = p_we && p_addr[15:12] == 4'b1110;      // 0xF000.. is the read-only frame ring
-    wire        st_w_cc = d_per && d_we && !busy_a && per_win_st;
+    wire        st_w_cc = pa_stb && pa_we && per_win_st;
     JoyGpuStats u_stats (
         .clk(clk), .rst(rst_st),
         .ev({perf_cl, tf_breq & !tf_bgnt, tf_own, 2'b00, cc_ev, vfu_own, (vfu_own ? vfu_start : tf_own ? tf_start : start), tf_tri, cs_full & cs_r, cs_full & !cs_r, dma_busy, v_busy, 1'b0, perf_ev}),
         .frame_ev(perf_frame),
-        .w_en(st_w_ps | st_w_cc), .w_idx(st_w_ps ? p_addr[7:2] : d_adr[5:0]), .w_data(st_w_ps ? p_wdata : d_dat_o),
-        .ra_idx(d_adr[5:0]), .ra_data(st_qa), .rb_idx(p_addr[7:2]), .rb_data(st_qb),
+        .w_en(st_w_ps | st_w_cc), .w_idx(st_w_ps ? p_addr[7:2] : pa_adr[5:0]), .w_data(st_w_ps ? p_wdata : pa_dat),
+        .ra_idx(pa_adr[5:0]), .ra_data(st_qa), .rb_idx(p_addr[7:2]), .rb_data(st_qb),
         .rr_idx(p_addr[11:2]), .rr_data(st_qr));
-    wire [3:0]  per_reg = d_adr[3:0];
+    wire [3:0]  per_reg = pa_adr[3:0];
     reg [31:0]  per_q;
     always @* begin
         per_q = 32'd0;
         if (per_win_vsu) begin
-            case (d_adr[5:0])
+            case (pa_adr[5:0])
                 6'h00: per_q = {28'd0, pk_busy, v_rej, v_done, v_busy};
                 6'h01: per_q = v_cycles;
                 6'h02: per_q = {26'd0, h_addr};
@@ -352,22 +376,27 @@ module VsuCtl #(
                 default: ;
             endcase
         end else if (per_win_vr) begin
-            per_q = h_rdata[32 * d_adr[1:0] +: 32];
+            per_q = h_rdata[32 * pa_adr[1:0] +: 32];
         end else if (per_win_vfu) begin
             per_q = vfu_q;
         end else if (per_win_tf) begin
             per_q = tf_q;
         end else if (per_win_rg) begin
-            per_q = (d_adr[3:2] == 2'd0) ? rg_data : {30'd0, fence_busy, rg_valid};
+            per_q = (pa_adr[3:2] == 2'd0) ? rg_data : {30'd0, fence_busy, rg_valid};
         end else if (per_win_dma) begin
-            per_q = d_adr[5] ? dma_q : {30'd0, dma_err, dma_busy};
+            per_q = pa_adr[5] ? dma_q : {30'd0, dma_err, dma_busy};
         end else if (per_win_st) begin
             per_q = st_qa;
         end else begin
             per_q = {31'd0, !cs_full && !pk_busy};
         end
     end
-    wire per_wr = d_per && d_we && !busy_a;
+    always @(posedge clk) if (pa_stb) per_q_v <= per_q;
+`ifdef TRACE_BRIDGE
+    always @(posedge clk) if (pa_stb && pa_adr[29:28] != 2'b00 && pa_adr[11:8] == 4'd5) $display("%t pa %08x we %0d q %08x rgv %0d", $time, {pa_adr, 2'b00}, pa_we, per_q, rg_valid);
+    always @(posedge cpu_clk) if (d_ack_r && !d_ram_r && d_adr[11:8] == 4'd5) $display("%t ack %08x dat %08x", $time, {d_adr, 2'b00}, d_dat_i);
+`endif
+    wire per_wr = pa_stb && pa_we;
     always @(posedge clk) begin
         start <= 1'b0; h_we <= 1'b0; dma_go <= 1'b0; rom_we <= 1'b0; pk_go <= 1'b0;
         if (rom_we) rom_a <= rom_a + 11'd1;
@@ -403,39 +432,39 @@ module VsuCtl #(
             end
             if (per_wr) begin
                 if (per_win_vsu) begin
-                    case (d_adr[5:0])
-                        6'h00: begin entry <= d_dat_o[10:0]; start <= d_dat_o[16]; end
-                        6'h10: rom_a  <= d_dat_o[10:0];                       // microcode ROM write: address, low word, high word (commits, address auto increments)
-                        6'h11: rom_lo <= d_dat_o;
-                        6'h12: begin rom_d <= {d_dat_o, rom_lo}; rom_we <= 1'b1; end
-                        6'h14: pk_len <= d_dat_o[7:0];                       // triangle packer: payload words
+                    case (pa_adr[5:0])
+                        6'h00: begin entry <= pa_dat[10:0]; start <= pa_dat[16]; end
+                        6'h10: rom_a  <= pa_dat[10:0];                       // microcode ROM write: address, low word, high word (commits, address auto increments)
+                        6'h11: rom_lo <= pa_dat;
+                        6'h12: begin rom_d <= {pa_dat, rom_lo}; rom_we <= 1'b1; end
+                        6'h14: pk_len <= pa_dat[7:0];                       // triangle packer: payload words
                         6'h15: pk_go  <= 1'b1;
-                        6'h16: pk_tab[d_dat_o[21:16]] <= d_dat_o[11:0];
-                        6'h18: pk_const[0] <= d_dat_o;
-                        6'h19: pk_const[1] <= d_dat_o;
-                        6'h1A: pk_const[2] <= d_dat_o;
-                        6'h1B: pk_const[3] <= d_dat_o;
-                        6'h02: h_addr <= d_dat_o[5:0];
+                        6'h16: pk_tab[pa_dat[21:16]] <= pa_dat[11:0];
+                        6'h18: pk_const[0] <= pa_dat;
+                        6'h19: pk_const[1] <= pa_dat;
+                        6'h1A: pk_const[2] <= pa_dat;
+                        6'h1B: pk_const[3] <= pa_dat;
+                        6'h02: h_addr <= pa_dat[5:0];
                         6'h03: h_we <= 1'b1;
-                        6'h04: stage[31:0]   <= d_dat_o;
-                        6'h05: stage[63:32]  <= d_dat_o;
-                        6'h06: stage[95:64]  <= d_dat_o;
-                        6'h07: stage[127:96] <= d_dat_o;
+                        6'h04: stage[31:0]   <= pa_dat;
+                        6'h05: stage[63:32]  <= pa_dat;
+                        6'h06: stage[95:64]  <= pa_dat;
+                        6'h07: stage[127:96] <= pa_dat;
                         default: ;
                     endcase
                 end else if (per_win_vw) begin
-                    case (d_adr[1:0])
-                        2'd0: stage[31:0]   <= d_dat_o;
-                        2'd1: stage[63:32]  <= d_dat_o;
-                        2'd2: stage[95:64]  <= d_dat_o;
-                        2'd3: begin stage[127:96] <= d_dat_o; h_addr <= d_adr[7:2]; h_we <= 1'b1; end
+                    case (pa_adr[1:0])
+                        2'd0: stage[31:0]   <= pa_dat;
+                        2'd1: stage[63:32]  <= pa_dat;
+                        2'd2: stage[95:64]  <= pa_dat;
+                        2'd3: begin stage[127:96] <= pa_dat; h_addr <= pa_adr[7:2]; h_we <= 1'b1; end
                     endcase
                 end else if (per_win_dma) begin
-                    if (!d_adr[5] && d_adr[1:0] == 2'd0) dma_addr <= d_dat_o;
-                    if (!d_adr[5] && d_adr[1:0] == 2'd1) begin dma_len <= d_dat_o[3:0]; dma_wr <= d_dat_o[9]; dma_go <= d_dat_o[8]; end
+                    if (!pa_adr[5] && pa_adr[1:0] == 2'd0) dma_addr <= pa_dat;
+                    if (!pa_adr[5] && pa_adr[1:0] == 2'd1) begin dma_len <= pa_dat[3:0]; dma_wr <= pa_dat[9]; dma_go <= pa_dat[8]; end
                 end else if (per_win_cs && !cs_full) begin
-                    if (d_adr[1:0] == 2'd0 || d_adr[1:0] == 2'd1) begin
-                        cs_full <= 1'b1; cs_d <= d_dat_o; cs_l <= d_adr[0];
+                    if (pa_adr[1:0] == 2'd0 || pa_adr[1:0] == 2'd1) begin
+                        cs_full <= 1'b1; cs_d <= pa_dat; cs_l <= pa_adr[0];
                     end
                 end
             end
@@ -444,20 +473,18 @@ module VsuCtl #(
 
     // ------------------------------------------------------------ acks, read mux
     reg         d_ram_r;
-    reg  [31:0] per_q_r;
-    always @(posedge clk) begin
+    always @(posedge cpu_clk) begin
         if (rst | hold) begin i_ack_r <= 1'b0; d_ack_r <= 1'b0; end
         else begin
             i_ack_r <= g_i;
-            d_ack_r <= g_d | g_p;
+            d_ack_r <= g_d | per_done;
         end
 `ifdef VEXPIPE
         d_rd_r <= (rst | hold) ? 1'b0 : ((g_d | g_p) && !d_we);
 `endif
         d_ram_r <= g_d;
-        per_q_r <= per_q;
     end
-    assign d_dat_i = d_ram_r ? qa_r : per_q_r;
+    assign d_dat_i = d_ram_r ? qa_r : per_q_v;
 
     // ------------------------------------------------------------ PS read (combinational on registered selects, valid the cycle after p_addr)
     reg [2:0] r_win;
