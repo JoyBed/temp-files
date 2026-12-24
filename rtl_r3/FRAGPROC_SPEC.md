@@ -71,7 +71,7 @@ FP lands around 80–82 %: fits for Vivado, tight. If needed: drop to 2 lanes (v
 
 ## Milestones
 
-1. JgFp core in Verilator with a C++ reference model (ALU ops, swizzle / negate / write mask / saturate, contexts, ordering).
+1. DONE (2026-12-24): JgFp core in Verilator vs a C++ model, 7200 random fragments incl. TEX with random latency and back pressure, in order out. Vivado OOC: 8.3k LUT (3.1k LUTRAM), 3.4k FF, 8 DSP.
 2. TEX path through one TMU (sim), then both.
 3. PixelPipeline integration (FP mode mux), Vivado build, board test with a GLSL shader.
-4. Driver back end + GL_VERSION 2.0 / GL_ARB_fragment_shader.
+4. Driver back end + GL_VERSION 2.0 / GL_ARB_fragment_shader. Back end written (lib/vsu/FpCompile.hpp on the Pi): ARBfp1.0 -> JgFp microcode with all lowerings, 16000 cases match ArbFp::execute.
