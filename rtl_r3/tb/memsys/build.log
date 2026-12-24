@@ -1,0 +1,14 @@
+%Warning-WIDTHEXPAND: ../../mem/JgMemSys.v:96:86: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'w_cur' generates 2 bits.
+                                                : ... note: In instance 'JgMemSys'
+   96 |                 if (!found && w_req[(w_cur + k) & 3]) begin found = 1'b1; c = (w_cur + k) & 3; end
+      |                                                                                      ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: ../../mem/JgMemSys.v:96:77: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's AND generates 32 bits.
+                                               : ... note: In instance 'JgMemSys'
+   96 |                 if (!found && w_req[(w_cur + k) & 3]) begin found = 1'b1; c = (w_cur + k) & 3; end
+      |                                                                             ^
+%Warning-WIDTHEXPAND: ../../mem/JgMemSys.v:96:44: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'w_cur' generates 2 bits.
+                                                : ... note: In instance 'JgMemSys'
+   96 |                 if (!found && w_req[(w_cur + k) & 3]) begin found = 1'b1; c = (w_cur + k) & 3; end
+      |                                            ^
