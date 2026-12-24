@@ -13,6 +13,7 @@ module ColorMixer #(
     input wire  [PIXEL_WIDTH - 1 : 0]   colorC,
     input wire  [PIXEL_WIDTH - 1 : 0]   colorD,
     input wire  [ 1 : 0]                subMode,
+    input wire  [ 1 : 0]                subModeA,      // rev3 glBlendEquationSeparate: equation of the alpha channel (sub pixel 0)
 
      
      
@@ -37,6 +38,7 @@ module ColorMixer #(
     reg [SUB_PX_PRECISION_WIDTH_2X - 1 : 0] V12;
     reg [SUB_PX_PRECISION_WIDTH_2X - 1 : 0] V13;
     reg [ 1 : 0]                            subModeDelayed;
+    reg [ 1 : 0]                            subModeADelayed;
     always @(posedge aclk)
     if (ce) begin : Blending
         reg [SUB_PIXEL_CALC_PRECISION - 1 : 0] ca0;
@@ -82,6 +84,7 @@ module ColorMixer #(
         V03 <= (ca3 * cb3);
 
         subModeDelayed <= subMode;
+        subModeADelayed <= subModeA;
 
         V10 <= (cc0 * cd0);
         V11 <= (cc1 * cd1);
@@ -131,6 +134,11 @@ module ColorMixer #(
             end
         endcase
 
+        case (subModeADelayed)
+            2'd1: c0 = ({ 2'b00, V00 } - { 2'b00, V10 }) + ONE_DOT_ZERO;
+            2'd2: c0 = ({ 2'b00, V10 } - { 2'b00, V00 }) + ONE_DOT_ZERO;
+            default: c0 = ({ 2'b00, V00 } + { 2'b00, V10 }) + ONE_DOT_ZERO;
+        endcase
         ce3 = c3[SUB_PIXEL_CALC_PRECISION +: SUB_PIXEL_CALC_PRECISION];
         ce2 = c2[SUB_PIXEL_CALC_PRECISION +: SUB_PIXEL_CALC_PRECISION];
         ce1 = c1[SUB_PIXEL_CALC_PRECISION +: SUB_PIXEL_CALC_PRECISION];

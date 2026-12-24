@@ -20,6 +20,8 @@ module TexEnv
     input  wire [PIXEL_WIDTH - 1 : 0]   s_texSrcColor,  
     input  wire [PIXEL_WIDTH - 1 : 0]   s_primaryColor,  
     input  wire [PIXEL_WIDTH - 1 : 0]   s_envColor,  
+    input  wire [ 5 : 0]                confXbar,       // rev3 GL 1.4 crossbar: per source slot (rgb0..2, alpha0..2) TEXTURE = the other TMU's texel
+    input  wire [PIXEL_WIDTH - 1 : 0]   s_xbarColor,
 
     input  wire                         m_ready,
     output wire                         m_valid,
@@ -100,7 +102,8 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 24;
+localparam OP_RENDER_CONFIG_BLEND_SEPARATE = 23 * OP_RENDER_CONFIG_REG_WIDTH;   // rev3 {eqA@11:9, dfactorA@8:5, sfactorA@4:1, enable@0}
 localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
 
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
@@ -751,6 +754,10 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     always @(posedge aclk)
     if (ce) begin : SelectColor
         reg [SUB_PIXEL_WIDTH - 1 : 0] rt;
+        reg [SUB_PIXEL_WIDTH - 1 : 0] rx;
+        reg [SUB_PIXEL_WIDTH - 1 : 0] gx;
+        reg [SUB_PIXEL_WIDTH - 1 : 0] bx;
+        reg [SUB_PIXEL_WIDTH - 1 : 0] ax;
         reg [SUB_PIXEL_WIDTH - 1 : 0] gt;
         reg [SUB_PIXEL_WIDTH - 1 : 0] bt;
         reg [SUB_PIXEL_WIDTH - 1 : 0] at;
@@ -797,6 +804,10 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         gt = s_texSrcColor[COLOR_G_POS +: SUB_PIXEL_WIDTH];
         bt = s_texSrcColor[COLOR_B_POS +: SUB_PIXEL_WIDTH];
         at = s_texSrcColor[COLOR_A_POS +: SUB_PIXEL_WIDTH];
+        rx = s_xbarColor[COLOR_R_POS +: SUB_PIXEL_WIDTH];
+        gx = s_xbarColor[COLOR_G_POS +: SUB_PIXEL_WIDTH];
+        bx = s_xbarColor[COLOR_B_POS +: SUB_PIXEL_WIDTH];
+        ax = s_xbarColor[COLOR_A_POS +: SUB_PIXEL_WIDTH];
 
         rc = s_envColor[COLOR_R_POS +: SUB_PIXEL_WIDTH];
         gc = s_envColor[COLOR_G_POS +: SUB_PIXEL_WIDTH];
@@ -814,49 +825,49 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         ap = s_previousColor[COLOR_A_POS +: SUB_PIXEL_WIDTH];
 
         ru0 = SelectRgbOperand(operandRgb0, 
-                              SelectSrcColor(srcRegRgb0, rt, rc, rpc, rp), 
-                              SelectSrcColor(srcRegRgb0, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb0, confXbar[0] ? rx : rt, rc, rpc, rp), 
+                              SelectSrcColor(srcRegRgb0, confXbar[0] ? ax : at, ac, apc, ap));
 
         ru1 = SelectRgbOperand(operandRgb1, 
-                              SelectSrcColor(srcRegRgb1, rt, rc, rpc, rp), 
-                              SelectSrcColor(srcRegRgb1, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb1, confXbar[1] ? rx : rt, rc, rpc, rp), 
+                              SelectSrcColor(srcRegRgb1, confXbar[1] ? ax : at, ac, apc, ap));
 
         ru2 = SelectRgbOperand(operandRgb2, 
-                              SelectSrcColor(srcRegRgb2, rt, rc, rpc, rp), 
-                              SelectSrcColor(srcRegRgb2, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb2, confXbar[2] ? rx : rt, rc, rpc, rp), 
+                              SelectSrcColor(srcRegRgb2, confXbar[2] ? ax : at, ac, apc, ap));
 
         gu0 = SelectRgbOperand(operandRgb0, 
-                              SelectSrcColor(srcRegRgb0, gt, gc, gpc, gp), 
-                              SelectSrcColor(srcRegRgb0, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb0, confXbar[0] ? gx : gt, gc, gpc, gp), 
+                              SelectSrcColor(srcRegRgb0, confXbar[0] ? ax : at, ac, apc, ap));
 
         gu1 = SelectRgbOperand(operandRgb1, 
-                              SelectSrcColor(srcRegRgb1, gt, gc, gpc, gp), 
-                              SelectSrcColor(srcRegRgb1, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb1, confXbar[1] ? gx : gt, gc, gpc, gp), 
+                              SelectSrcColor(srcRegRgb1, confXbar[1] ? ax : at, ac, apc, ap));
 
         gu2 = SelectRgbOperand(operandRgb2, 
-                              SelectSrcColor(srcRegRgb2, gt, gc, gpc, gp), 
-                              SelectSrcColor(srcRegRgb2, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb2, confXbar[2] ? gx : gt, gc, gpc, gp), 
+                              SelectSrcColor(srcRegRgb2, confXbar[2] ? ax : at, ac, apc, ap));
 
         bu0 = SelectRgbOperand(operandRgb0, 
-                              SelectSrcColor(srcRegRgb0, bt, bc, bpc, bp), 
-                              SelectSrcColor(srcRegRgb0, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb0, confXbar[0] ? bx : bt, bc, bpc, bp), 
+                              SelectSrcColor(srcRegRgb0, confXbar[0] ? ax : at, ac, apc, ap));
 
         bu1 = SelectRgbOperand(operandRgb1, 
-                              SelectSrcColor(srcRegRgb1, bt, bc, bpc, bp), 
-                              SelectSrcColor(srcRegRgb1, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb1, confXbar[1] ? bx : bt, bc, bpc, bp), 
+                              SelectSrcColor(srcRegRgb1, confXbar[1] ? ax : at, ac, apc, ap));
 
         bu2 = SelectRgbOperand(operandRgb2, 
-                              SelectSrcColor(srcRegRgb2, bt, bc, bpc, bp), 
-                              SelectSrcColor(srcRegRgb2, at, ac, apc, ap));
+                              SelectSrcColor(srcRegRgb2, confXbar[2] ? bx : bt, bc, bpc, bp), 
+                              SelectSrcColor(srcRegRgb2, confXbar[2] ? ax : at, ac, apc, ap));
 
         au0 = SelectAlphaOperand(operandAlpha0, 
-                                SelectSrcColor(srcRegAlpha0, at, ac, apc, ap));
+                                SelectSrcColor(srcRegAlpha0, confXbar[3] ? ax : at, ac, apc, ap));
 
         au1 = SelectAlphaOperand(operandAlpha1, 
-                                SelectSrcColor(srcRegAlpha1, at, ac, apc, ap));
+                                SelectSrcColor(srcRegAlpha1, confXbar[4] ? ax : at, ac, apc, ap));
 
         au2 = SelectAlphaOperand(operandAlpha2,
-                                SelectSrcColor(srcRegAlpha2, at, ac, apc, ap));
+                                SelectSrcColor(srcRegAlpha2, confXbar[5] ? ax : at, ac, apc, ap));
 
         r0 = {1'b0, ru0};
         g0 = {1'b0, gu0};

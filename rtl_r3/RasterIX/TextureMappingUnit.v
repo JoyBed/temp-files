@@ -6,6 +6,8 @@ module TextureMappingUnit
     parameter ENABLE_LOD_CALC = 1,
     parameter ENABLE_TEXTURE_FILTERING = 1,
     parameter ENABLE_TEXTURE_3D = 0,
+    parameter XBAR_USER = 0,       // rev3 crossbar: the top PIXEL_WIDTH bits of s_user are the other TMU's texel (TMU1)
+    parameter EXPORT_TEXEL = 0,    // rev3 crossbar: m_texel = this TMU's texel, aligned with m_fragmentColor (TMU0)
     localparam PIXEL_WIDTH = 4 * SUB_PIXEL_WIDTH,
     parameter TEXEL_WIDTH = 16,
     localparam ADDR_WIDTH = 21,  
@@ -45,7 +47,8 @@ module TextureMappingUnit
     input  wire                         m_ready,
     output wire                         m_valid,
     output wire [USER_WIDTH - 1 : 0]    m_user,
-    output wire [PIXEL_WIDTH - 1 : 0]   m_fragmentColor
+    output wire [PIXEL_WIDTH - 1 : 0]   m_fragmentColor,
+    output wire [PIXEL_WIDTH - 1 : 0]   m_texel
 );
     // rev3 shadow compare: the fragment's r (r/q, S3.28, delivered in the mipmap slot when the texture config enables 3D) is clamped to
     // [0, 1] as a 16 bit depth reference and travels with the fragment as 16 extra user bits through the whole TMU.
@@ -83,7 +86,8 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 24;
+localparam OP_RENDER_CONFIG_BLEND_SEPARATE = 23 * OP_RENDER_CONFIG_REG_WIDTH;   // rev3 {eqA@11:9, dfactorA@8:5, sfactorA@4:1, enable@0}
 localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
 
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
@@ -865,11 +869,12 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     endgenerate
     wire [PIXEL_WIDTH - 1 : 0]  step5_texel;
     wire [PIXEL_WIDTH - 1 : 0]  step5_previousColor;
+    wire [PIXEL_WIDTH - 1 : 0]  step5_ownTexel;
     wire                        step5_ready;
     wire                        step5_valid;
     wire [UWI - 1 : 0]   step5_user;
     TexEnv #(
-        .USER_WIDTH(PIXEL_WIDTH + UWI),
+        .USER_WIDTH(PIXEL_WIDTH + PIXEL_WIDTH + UWI),
         .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
         .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION)
     ) texEnv (
@@ -879,6 +884,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .s_valid(step4_valid),
         .s_ready(step4_ready),
         .s_user({
+            step4_texel,
             step4b_previousColor,
             step4b_user
         }),
@@ -886,15 +892,19 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .s_texSrcColor(step4_texel),
         .s_primaryColor(step4b_primaryColor),
         .s_envColor(confTextureEnvColor),
+        .confXbar(XBAR_USER ? confTextureConfig2[14 : 9] : 6'd0),
+        .s_xbarColor(XBAR_USER ? step4b_user[USER_WIDTH - 1 -: PIXEL_WIDTH] : step4_texel),
         .m_valid(step5_valid),
         .m_ready(1'b1),
         .m_user({
+            step5_ownTexel,
             step5_previousColor,
             step5_user
         }),
         .m_color(step5_texel)
     );
-    localparam TMU_OUT_BW = UWI + PIXEL_WIDTH;
+    localparam TEX_OUT_W = EXPORT_TEXEL ? PIXEL_WIDTH : 0;
+    localparam TMU_OUT_BW = UWI + PIXEL_WIDTH + TEX_OUT_W;
     wire [TMU_OUT_FIFO_LG : 0]  tmu_fill;
     wire                        tmu_empty;
     wire [TMU_OUT_BW - 1 : 0]   tmu_data;
@@ -910,7 +920,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .i_clk(aclk),
         .i_reset(!resetn),
         .i_wr(step5_valid),
-        .i_data({ step5_user, (confEnable) ? step5_texel : step5_previousColor }),
+        .i_data(EXPORT_TEXEL ? { step5_ownTexel, step5_user, (confEnable) ? step5_texel : step5_previousColor } : { step5_user, (confEnable) ? step5_texel : step5_previousColor }),
         .o_full(),
         .o_fill(tmu_fill),
         .i_rd(m_ready),
@@ -918,6 +928,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .o_empty(tmu_empty)
     );
     assign m_valid = !tmu_empty;
-    assign { m_userI, m_fragmentColor } = tmu_data;
+    assign { m_userI, m_fragmentColor } = tmu_data[0 +: UWI + PIXEL_WIDTH];
+    generate if (EXPORT_TEXEL) begin : gExp
+        assign m_texel = tmu_data[UWI + PIXEL_WIDTH +: PIXEL_WIDTH];
+    end else begin : gNoExp
+        assign m_texel = 0;
+    end endgenerate
     assign step5_ready = m_ready;
 endmodule

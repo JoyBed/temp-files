@@ -333,7 +333,8 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH; // constant color for glBlendColor (RGBA, see PixelUtil.vh)
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 24;
+localparam OP_RENDER_CONFIG_BLEND_SEPARATE = 23 * OP_RENDER_CONFIG_REG_WIDTH;   // rev3 {eqA@11:9, dfactorA@8:5, sfactorA@4:1, enable@0}
 localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
 
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
@@ -1099,6 +1100,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TextureConfig;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TextureConfig2;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confOcclusionQuery;
+    wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confBlendSeparate;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU1TextureConfig2;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confTMU0TexEnvColor;
     wire [OP_RENDER_CONFIG_REG_WIDTH - 1 : 0]   confScissorStartXY;
@@ -1136,6 +1138,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     assign confTMU1TexEnvConfig = renderConfigs[OP_RENDER_CONFIG_TMU1_TEX_ENV +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU1TextureConfig = renderConfigs[OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confOcclusionQuery = renderConfigs[OP_RENDER_CONFIG_OCCLUSION_QUERY +: OP_RENDER_CONFIG_REG_WIDTH];
+    assign confBlendSeparate = renderConfigs[OP_RENDER_CONFIG_BLEND_SEPARATE +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU0TextureConfig2 = renderConfigs[OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU1TextureConfig2 = renderConfigs[OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 +: OP_RENDER_CONFIG_REG_WIDTH];
     assign confTMU1TexEnvColor = renderConfigs[OP_RENDER_CONFIG_TMU1_TEX_ENV_COLOR +: OP_RENDER_CONFIG_REG_WIDTH];
@@ -2392,6 +2395,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .confFeatureEnable(confFeatureEnable),
         .confStencilBufferConfig(confStencilBufferConfig),
         .confOcclusionQuery(confOcclusionQuery),
+        .confBlendSeparate(confBlendSeparate),
         .querySamplesPassed(querySamplesPassed),
         .queryId(queryId),
         .confBlendColor(confFragmentPipelineBlendColor),

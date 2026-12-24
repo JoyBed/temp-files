@@ -13,6 +13,10 @@ module ColorBlender
     input  wire [ 3 : 0]                funcSFactor,
     input  wire [ 3 : 0]                funcDFactor,
     input  wire [ 2 : 0]                funcEquation,
+    input  wire                         confSeparate,   // rev3 glBlendFuncSeparate / glBlendEquationSeparate
+    input  wire [ 3 : 0]                funcSFactorA,
+    input  wire [ 3 : 0]                funcDFactorA,
+    input  wire [ 2 : 0]                funcEquationA,
     input  wire                         confEnable,
     input  wire [PIXEL_WIDTH - 1 : 0]   confBlendColor,
 
@@ -95,7 +99,8 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 24;
+localparam OP_RENDER_CONFIG_BLEND_SEPARATE = 23 * OP_RENDER_CONFIG_REG_WIDTH;   // rev3 {eqA@11:9, dfactorA@8:5, sfactorA@4:1, enable@0}
 localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
 
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
@@ -571,12 +576,31 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     reg [SUB_PIXEL_WIDTH - 1 : 0] v32;
     reg [SUB_PIXEL_WIDTH - 1 : 0] v33;
     reg  [ 1 : 0]                 subMode;
+    reg  [ 1 : 0]                 subModeA;
     wire [PIXEL_WIDTH - 1 : 0]    colorMixed;
     wire [PIXEL_WIDTH - 1 : 0]    step_sourceColor;
 
     ValueDelay #(.VALUE_SIZE(PIXEL_WIDTH), .DELAY(3)) 
         step_sourceColorDelay (.clk(aclk), .ce(ce), .in(sourceColor), .out(step_sourceColor));
 
+
+    // factor of the alpha channel for a blend factor code (the alpha column of the RGB case tables)
+    function [SUB_PIXEL_WIDTH - 1 : 0] AlphaFactor;
+        input [3 : 0] code;
+        input [SUB_PIXEL_WIDTH - 1 : 0] as, ad, ac;
+        case (code)
+            ZERO: AlphaFactor = 0;
+            ONE: AlphaFactor = ONE_POINT_ZERO;
+            SRC_COLOR, SRC_ALPHA: AlphaFactor = as;
+            ONE_MINUS_SRC_COLOR, ONE_MINUS_SRC_ALPHA: AlphaFactor = ONE_POINT_ZERO - as;
+            DST_COLOR, DST_ALPHA: AlphaFactor = ad;
+            ONE_MINUS_DST_COLOR, ONE_MINUS_DST_ALPHA: AlphaFactor = ONE_POINT_ZERO - ad;
+            SRC_ALPHA_SATURATE: AlphaFactor = ONE_POINT_ZERO;
+            CONSTANT_COLOR, CONSTANT_ALPHA: AlphaFactor = ac;
+            ONE_MINUS_CONSTANT_COLOR, ONE_MINUS_CONSTANT_ALPHA: AlphaFactor = ONE_POINT_ZERO - ac;
+            default: AlphaFactor = 0;
+        endcase
+    endfunction
     always @(posedge aclk)
     if (ce) begin : Select
         reg [SUB_PIXEL_WIDTH - 1 : 0] rs;
@@ -851,6 +875,20 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             begin
             end
         endcase
+        subModeA = subMode;
+        if (confSeparate)
+        begin
+            v03 = AlphaFactor(funcSFactorA, as, ad, ac);
+            v13 = as;
+            v23 = AlphaFactor(funcDFactorA, as, ad, ac);
+            subModeA = (funcEquationA == BLEND_EQUATION_SUBTRACT) ? 2'd1 : (funcEquationA == BLEND_EQUATION_REVERSE_SUBTRACT) ? 2'd2 : 2'd0;
+            if (funcEquationA == BLEND_EQUATION_MIN || funcEquationA == BLEND_EQUATION_MAX)
+            begin
+                v03 = ONE_POINT_ZERO;
+                v13 = (funcEquationA == BLEND_EQUATION_MIN) ? ((as < ad) ? as : ad) : ((as > ad) ? as : ad);
+                v23 = 0;
+            end
+        end
     end
 
     ColorMixer #(
@@ -886,6 +924,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             v33
         }),
         .subMode(subMode),
+        .subModeA(subModeA),
 
         .mixedColor(colorMixed)
     );

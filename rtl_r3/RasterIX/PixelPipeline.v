@@ -133,7 +133,8 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 24;
+localparam OP_RENDER_CONFIG_BLEND_SEPARATE = 23 * OP_RENDER_CONFIG_REG_WIDTH;   // rev3 {eqA@11:9, dfactorA@8:5, sfactorA@4:1, enable@0}
 localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
 
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
@@ -459,6 +460,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [31 : 0]                           step1_mipmap1S;
     wire [31 : 0]                           step1_mipmap1T;
     wire [KEEP_WIDTH - 1 : 0]               step1_keep;
+    wire [PIXEL_WIDTH - 1 : 0]              step1_texel0;   // rev3 crossbar: TMU0 texel for TMU1's combiner
     wire                                    step1_last;
     wire [PIXEL_WIDTH - 1 : 0] step1_primaryColorTmp = {
         s_attrb_tcolor_r,
@@ -473,7 +475,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .TEXEL_WIDTH(TEXEL_WIDTH),
         .ENABLE_LOD_CALC(ENABLE_LOD_CALC),
         .ENABLE_TEXTURE_FILTERING(ENABLE_TEXTURE_FILTERING),
-        .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D)
+        .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D),
+        .EXPORT_TEXEL(1)
     ) tmu0 (
         .aclk(aclk),
         .resetn(rstq[0]),
@@ -534,7 +537,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             step1_primaryColor,
             step1_specular
         }),
-        .m_fragmentColor(step1_fragmentColor)
+        .m_fragmentColor(step1_fragmentColor),
+        .m_texel(step1_texel0)
     );
     wire [PIXEL_WIDTH - 1 : 0]              step2_fragmentColor;
     wire [INDEX_WIDTH - 1 : 0]              step2_index;
@@ -546,18 +550,20 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire                                    step2_valid;
     wire [KEEP_WIDTH - 1 : 0]               step2_keep;
     wire [SPECULAR_WIDTH - 1 : 0]           step2_specular;
+    wire [PIXEL_WIDTH - 1 : 0]              step2_xbarUnused;
     wire                                    step2_last;
     generate
         if (ENABLE_SECOND_TMU)
         begin
             TextureMappingUnit #(
-                .USER_WIDTH(INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH),
+                .USER_WIDTH(PIXEL_WIDTH + INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH),
                 .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
                 .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION),
                 .TEXEL_WIDTH(TEXEL_WIDTH),
                 .ENABLE_LOD_CALC(ENABLE_LOD_CALC),
                 .ENABLE_TEXTURE_FILTERING(ENABLE_TEXTURE_FILTERING),
-                .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D)
+                .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D),
+                .XBAR_USER(1)
             ) tmu1 (
                 .aclk(aclk),
                 .resetn(rstq[1]),
@@ -581,6 +587,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_ready(step1_ready),
                 .s_valid(step1_valid),
                 .s_user({
+                    step1_texel0,
                     step1_index,
                     step1_screenPosX,
                     step1_screenPosY,
@@ -599,6 +606,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .m_ready(step2_ready),
                 .m_valid(step2_valid),
                 .m_user({
+                    step2_xbarUnused,
                     step2_index,
                     step2_screenPosX,
                     step2_screenPosY,
@@ -608,7 +616,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     step2_last,
                     step2_specular
                 }),
-                .m_fragmentColor(step2_fragmentColor)
+                .m_fragmentColor(step2_fragmentColor),
+                .m_texel()
             );
         end
         else

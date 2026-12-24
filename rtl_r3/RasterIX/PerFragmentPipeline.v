@@ -26,6 +26,7 @@ module PerFragmentPipeline
     input  wire [31 : 0]                            confFeatureEnable,
     input  wire [31 : 0]                            confStencilBufferConfig,
     input  wire [31 : 0]                            confOcclusionQuery,
+    input  wire [31 : 0]                            confBlendSeparate,
     output reg  [31 : 0]                            querySamplesPassed,
     output reg  [15 : 0]                            queryId,
     input  wire [PIXEL_WIDTH - 1 : 0]               confBlendColor,
@@ -135,7 +136,8 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 24;
+localparam OP_RENDER_CONFIG_BLEND_SEPARATE = 23 * OP_RENDER_CONFIG_REG_WIDTH;   // rev3 {eqA@11:9, dfactorA@8:5, sfactorA@4:1, enable@0}
 localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
 
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
@@ -687,6 +689,10 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .funcEquation(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_BLEND_EQUATION_POS +: RENDER_CONFIG_FEATURE_ENABLE_BLEND_EQUATION_SIZE]),
         .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_BLENDING_POS]),
         .confBlendColor(confBlendColor),
+        .confSeparate(confBlendSeparate[0]),
+        .funcSFactorA(confBlendSeparate[4 : 1]),
+        .funcDFactorA(confBlendSeparate[8 : 5]),
+        .funcEquationA(confBlendSeparate[11 : 9]),
         .sourceColor(step0_color),
         .destColor(step0_destcolor),
 
