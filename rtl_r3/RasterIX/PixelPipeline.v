@@ -101,6 +101,35 @@ module PixelPipeline
     output wire                                     m_frag_tlast,
     output wire                                     m_frag_tkeep
 );
+
+    // Fmax: the render configuration comes straight from the register bank (block RAM read + long routes into the TMUs / blender).
+    // It only changes with an idle pipeline, so one register stage here is free.
+    reg  [31 : 0] confFeatureEnable_q;
+    reg  [31 : 0] confFragmentPipelineConfig_q;
+    reg  [PIXEL_WIDTH - 1 : 0] confFragmentPipelineFogColor_q;
+    reg  [31 : 0] confStencilBufferConfig_q;
+    reg  [31 : 0] confTMU0TexEnvConfig_q;
+    reg  [31 : 0] confTMU0TextureConfig_q;
+    reg  [31 : 0] confTMU0TextureConfig2_q;
+    reg  [PIXEL_WIDTH - 1 : 0] confTMU0TexEnvColor_q;
+    reg  [31 : 0] confTMU1TexEnvConfig_q;
+    reg  [31 : 0] confTMU1TextureConfig_q;
+    reg  [31 : 0] confTMU1TextureConfig2_q;
+    reg  [PIXEL_WIDTH - 1 : 0] confTMU1TexEnvColor_q;
+    always @(posedge aclk) begin
+        confFeatureEnable_q <= confFeatureEnable;
+        confFragmentPipelineConfig_q <= confFragmentPipelineConfig;
+        confFragmentPipelineFogColor_q <= confFragmentPipelineFogColor;
+        confStencilBufferConfig_q <= confStencilBufferConfig;
+        confTMU0TexEnvConfig_q <= confTMU0TexEnvConfig;
+        confTMU0TextureConfig_q <= confTMU0TextureConfig;
+        confTMU0TextureConfig2_q <= confTMU0TextureConfig2;
+        confTMU0TexEnvColor_q <= confTMU0TexEnvColor;
+        confTMU1TexEnvConfig_q <= confTMU1TexEnvConfig;
+        confTMU1TextureConfig_q <= confTMU1TextureConfig;
+        confTMU1TextureConfig2_q <= confTMU1TextureConfig2;
+        confTMU1TexEnvColor_q <= confTMU1TexEnvColor;
+    end
     wire        fpEnable;
     wire        fpFog;
     wire [1:0]  fpTmu;
@@ -489,11 +518,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     ) tmu0 (
         .aclk(aclk),
         .resetn(rstq[0]),
-        .confFunc(confTMU0TexEnvConfig),
-        .confTextureEnvColor(confTMU0TexEnvColor),
-        .confTextureConfig(confTMU0TextureConfig),
-        .confTextureConfig2(confTMU0TextureConfig2),
-        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU0_POS] || (fpEnable && fpTmu[0])),
+        .confFunc(confTMU0TexEnvConfig_q),
+        .confTextureEnvColor(confTMU0TexEnvColor_q),
+        .confTextureConfig(confTMU0TextureConfig_q),
+        .confTextureConfig2(confTMU0TextureConfig2_q),
+        .confEnable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_TMU0_POS] || (fpEnable && fpTmu[0])),
         .m_tr_valid(m_tr0_valid),
         .m_tr_ready(m_tr0_ready),
         .m_tr_addr_00(m_tr0_addr_00),
@@ -587,11 +616,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             ) tmu1 (
                 .aclk(aclk),
                 .resetn(rstq[1]),
-                .confFunc(confTMU1TexEnvConfig),
-                .confTextureEnvColor(confTMU1TexEnvColor),
-                .confTextureConfig(confTMU1TextureConfig),
-                .confTextureConfig2(confTMU1TextureConfig2),
-                .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU1_POS] || (fpEnable && fpTmu[1])),
+                .confFunc(confTMU1TexEnvConfig_q),
+                .confTextureEnvColor(confTMU1TexEnvColor_q),
+                .confTextureConfig(confTMU1TextureConfig_q),
+                .confTextureConfig2(confTMU1TextureConfig2_q),
+                .confEnable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_TMU1_POS] || (fpEnable && fpTmu[1])),
                 .m_tr_valid(m_tr1_valid),
                 .m_tr_ready(m_tr1_ready),
                 .m_tr_addr_00(m_tr1_addr_00),
@@ -811,8 +840,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_fog_lut_axis_tready(s_fog_lut_axis_tready),
                 .s_fog_lut_axis_tlast(s_fog_lut_axis_tlast),
                 .s_fog_lut_axis_tdata(s_fog_lut_axis_tdata),
-                .confFogColor(confFragmentPipelineFogColor),
-                .confEnable(ENABLE_FOG && confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_FOG_POS] && (!fpEnable || fpFog)),
+                .confFogColor(confFragmentPipelineFogColor_q),
+                .confEnable(ENABLE_FOG && confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_FOG_POS] && (!fpEnable || fpFog)),
                 .s_ready(step2f_ready),
                 .s_valid(step2f_valid),
                 .s_user({
@@ -824,7 +853,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     step2f_last
                 }),
                 .s_depth({ step2f_depthWFloat, { (32 - FLOAT_SIZE) { 1'b0 } } }),
-                .confVertexFog(ENABLE_VERTEX_FOG && confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS]),
+                .confVertexFog(ENABLE_VERTEX_FOG && confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS]),
                 .s_vertexFog(ENABLE_VERTEX_FOG ? step2f_specular[0 +: SUB_PIXEL_WIDTH] : {SUB_PIXEL_WIDTH{1'b1}}),
                 .s_texelColor(step2f_color),
                 .m_ready(step3_ready),

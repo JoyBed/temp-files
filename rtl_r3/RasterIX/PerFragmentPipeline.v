@@ -62,6 +62,23 @@ module PerFragmentPipeline
     output reg  [STENCIL_WIDTH - 1 : 0]             m_frag_stencil_tdata,
     output reg                                      m_frag_stencil_tstrb
 );
+
+    // Fmax: the render configuration comes straight from the register bank (block RAM read + long routes into the TMUs / blender).
+    // It only changes with an idle pipeline, so one register stage here is free.
+    reg  [31 : 0] conf_q;
+    reg  [31 : 0] confFeatureEnable_q;
+    reg  [31 : 0] confStencilBufferConfig_q;
+    reg  [31 : 0] confOcclusionQuery_q;
+    reg  [31 : 0] confBlendSeparate_q;
+    reg  [PIXEL_WIDTH - 1 : 0] confBlendColor_q;
+    always @(posedge aclk) begin
+        conf_q <= conf;
+        confFeatureEnable_q <= confFeatureEnable;
+        confStencilBufferConfig_q <= confStencilBufferConfig;
+        confOcclusionQuery_q <= confOcclusionQuery;
+        confBlendSeparate_q <= confBlendSeparate;
+        confBlendColor_q <= confBlendColor;
+    end
  
  
  
@@ -684,15 +701,15 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .resetn(resetn),
         .ce(ce),
 
-        .funcSFactor(conf[RENDER_CONFIG_FRAGMENT_BLEND_FUNC_SFACTOR_POS +: RENDER_CONFIG_FRAGMENT_BLEND_FUNC_SFACTOR_SIZE]),
-        .funcDFactor(conf[RENDER_CONFIG_FRAGMENT_BLEND_FUNC_DFACTOR_POS +: RENDER_CONFIG_FRAGMENT_BLEND_FUNC_DFACTOR_SIZE]),
-        .funcEquation(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_BLEND_EQUATION_POS +: RENDER_CONFIG_FEATURE_ENABLE_BLEND_EQUATION_SIZE]),
-        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_BLENDING_POS]),
-        .confBlendColor(confBlendColor),
-        .confSeparate(confBlendSeparate[0]),
-        .funcSFactorA(confBlendSeparate[4 : 1]),
-        .funcDFactorA(confBlendSeparate[8 : 5]),
-        .funcEquationA(confBlendSeparate[11 : 9]),
+        .funcSFactor(conf_q[RENDER_CONFIG_FRAGMENT_BLEND_FUNC_SFACTOR_POS +: RENDER_CONFIG_FRAGMENT_BLEND_FUNC_SFACTOR_SIZE]),
+        .funcDFactor(conf_q[RENDER_CONFIG_FRAGMENT_BLEND_FUNC_DFACTOR_POS +: RENDER_CONFIG_FRAGMENT_BLEND_FUNC_DFACTOR_SIZE]),
+        .funcEquation(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_BLEND_EQUATION_POS +: RENDER_CONFIG_FEATURE_ENABLE_BLEND_EQUATION_SIZE]),
+        .confEnable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_BLENDING_POS]),
+        .confBlendColor(confBlendColor_q),
+        .confSeparate(confBlendSeparate_q[0]),
+        .funcSFactorA(confBlendSeparate_q[4 : 1]),
+        .funcDFactorA(confBlendSeparate_q[8 : 5]),
+        .funcEquationA(confBlendSeparate_q[11 : 9]),
         .sourceColor(step0_color),
         .destColor(step0_destcolor),
 
@@ -708,8 +725,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .resetn(resetn),
         .ce(ce),
 
-        .op(conf[RENDER_CONFIG_FRAGMENT_LOGIC_OP_POS +: RENDER_CONFIG_FRAGMENT_LOGIC_OP_SIZE]),
-        .enable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_LOGIC_OP_POS]),
+        .op(conf_q[RENDER_CONFIG_FRAGMENT_LOGIC_OP_POS +: RENDER_CONFIG_FRAGMENT_LOGIC_OP_SIZE]),
+        .enable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_LOGIC_OP_POS]),
 
         .source(step0_color),
         .dest(step0_destcolor),
@@ -735,9 +752,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .aclk(aclk),
         .resetn(resetn),
         .ce(ce),
-        .func(conf[RENDER_CONFIG_FRAGMENT_ALPHA_TEST_FUNC_POS +: RENDER_CONFIG_FRAGMENT_ALPHA_TEST_FUNC_SIZE]),
-        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_ALPHA_TEST_POS]),
-        .refVal(conf[RENDER_CONFIG_FRAGMENT_ALPHA_TEST_REF_VALUE_POS +: RENDER_CONFIG_FRAGMENT_ALPHA_TEST_REF_VALUE_SIZE]),
+        .func(conf_q[RENDER_CONFIG_FRAGMENT_ALPHA_TEST_FUNC_POS +: RENDER_CONFIG_FRAGMENT_ALPHA_TEST_FUNC_SIZE]),
+        .confEnable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_ALPHA_TEST_POS]),
+        .refVal(conf_q[RENDER_CONFIG_FRAGMENT_ALPHA_TEST_REF_VALUE_POS +: RENDER_CONFIG_FRAGMENT_ALPHA_TEST_REF_VALUE_SIZE]),
         .val(step0_color[COLOR_A_POS +: SUB_PIXEL_WIDTH]),
         .success(step1_alphaTestTmp)
     );
@@ -750,8 +767,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .aclk(aclk),
         .resetn(resetn),
         .ce(ce),
-        .func(conf[RENDER_CONFIG_FRAGMENT_DEPTH_TEST_FUNC_POS +: RENDER_CONFIG_FRAGMENT_DEPTH_TEST_FUNC_SIZE]),
-        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_DEPTH_TEST_POS]),
+        .func(conf_q[RENDER_CONFIG_FRAGMENT_DEPTH_TEST_FUNC_POS +: RENDER_CONFIG_FRAGMENT_DEPTH_TEST_FUNC_SIZE]),
+        .confEnable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_DEPTH_TEST_POS]),
         .refVal(s_frag_tdestinationDepth),
         .val(step0_depth),
         .success(step1_depthTestTmp)
@@ -760,8 +777,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
      
     wire step1_stencilTestTmp;
     wire [STENCIL_WIDTH - 1 : 0] step1_destinationStencil;
-    wire [STENCIL_WIDTH - 1 : 0] step1_stencilRefValTmp = confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_REF_POS +: RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE - (STENCIL_WIDTH - RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE)];
-    wire [STENCIL_WIDTH - 1 : 0] step1_stencilMaskTmp = confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_MASK_POS +: RENDER_CONFIG_STENCIL_BUFFER_MASK_SIZE - (STENCIL_WIDTH - RENDER_CONFIG_STENCIL_BUFFER_MASK_SIZE)];
+    wire [STENCIL_WIDTH - 1 : 0] step1_stencilRefValTmp = confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_REF_POS +: RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE - (STENCIL_WIDTH - RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE)];
+    wire [STENCIL_WIDTH - 1 : 0] step1_stencilMaskTmp = confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_MASK_POS +: RENDER_CONFIG_STENCIL_BUFFER_MASK_SIZE - (STENCIL_WIDTH - RENDER_CONFIG_STENCIL_BUFFER_MASK_SIZE)];
     ValueDelay #(
         .VALUE_SIZE(STENCIL_WIDTH), 
         .DELAY(1)
@@ -777,8 +794,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .aclk(aclk),
         .resetn(resetn),
         .ce(ce),
-        .func(confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_FUNC_POS +: RENDER_CONFIG_STENCIL_BUFFER_FUNC_SIZE]),
-        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_STENCIL_TEST_POS]),
+        .func(confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_FUNC_POS +: RENDER_CONFIG_STENCIL_BUFFER_FUNC_SIZE]),
+        .confEnable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_STENCIL_TEST_POS]),
         .refVal(s_frag_tdestinationStencil & step1_stencilMaskTmp),
         .val(step1_stencilRefValTmp & step1_stencilMaskTmp),
         .success(step1_stencilTestTmp)
@@ -793,11 +810,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .aclk(aclk),
         .resetn(resetn),
         .ce(ce),
-        .opZFail(confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_OP_ZFAIL_POS +: RENDER_CONFIG_STENCIL_BUFFER_OP_ZFAIL_SIZE]),
-        .opZPass(confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_OP_ZPASS_POS +: RENDER_CONFIG_STENCIL_BUFFER_OP_ZPASS_SIZE]),
-        .opFail(confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_OP_FAIL_POS +: RENDER_CONFIG_STENCIL_BUFFER_OP_FAIL_SIZE]),
-        .refVal(confStencilBufferConfig[RENDER_CONFIG_STENCIL_BUFFER_REF_POS +: RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE - (STENCIL_WIDTH - RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE)]),
-        .enable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_STENCIL_TEST_POS]),
+        .opZFail(confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_OP_ZFAIL_POS +: RENDER_CONFIG_STENCIL_BUFFER_OP_ZFAIL_SIZE]),
+        .opZPass(confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_OP_ZPASS_POS +: RENDER_CONFIG_STENCIL_BUFFER_OP_ZPASS_SIZE]),
+        .opFail(confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_OP_FAIL_POS +: RENDER_CONFIG_STENCIL_BUFFER_OP_FAIL_SIZE]),
+        .refVal(confStencilBufferConfig_q[RENDER_CONFIG_STENCIL_BUFFER_REF_POS +: RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE - (STENCIL_WIDTH - RENDER_CONFIG_STENCIL_BUFFER_REF_SIZE)]),
+        .enable(confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_STENCIL_TEST_POS]),
         .zTest(step1_depthTestTmp),
         .sTest(step1_stencilTestTmp),
         .sValIn(step1_destinationStencil),
@@ -845,7 +862,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         if (step1_valid)
         begin : step2
             reg logicOpEnable;
-            logicOpEnable = confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_LOGIC_OP_POS];
+            logicOpEnable = confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_LOGIC_OP_POS];
             
             m_frag_taddr <= step1_index;
             m_frag_tscreenPosX <= step1_screenPosX;
@@ -858,7 +875,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         m_frag_tlast <= step1_last;
         m_frag_color_tstrb <= step1_keep & step1_writeFramebuffer;
          
-        m_frag_depth_tstrb <= step1_keep & step1_writeFramebuffer & confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_DEPTH_TEST_POS];
+        m_frag_depth_tstrb <= step1_keep & step1_writeFramebuffer & confFeatureEnable_q[RENDER_CONFIG_FEATURE_ENABLE_DEPTH_TEST_POS];
         m_frag_stencil_tstrb <= step1_keep & step1_writeStencilBuffer;
     end
 
@@ -870,12 +887,12 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             querySamplesPassed <= 0;
             queryId <= 0;
         end
-        else if (confOcclusionQuery[31 : 16] != queryId)
+        else if (confOcclusionQuery_q[31 : 16] != queryId)
         begin
-            queryId <= confOcclusionQuery[31 : 16];
+            queryId <= confOcclusionQuery_q[31 : 16];
             querySamplesPassed <= 0;
         end
-        else if (ce && step1_valid && step1_keep && step1_writeFramebuffer && confOcclusionQuery[0])
+        else if (ce && step1_valid && step1_keep && step1_writeFramebuffer && confOcclusionQuery_q[0])
         begin
             querySamplesPassed <= querySamplesPassed + 1;
         end
