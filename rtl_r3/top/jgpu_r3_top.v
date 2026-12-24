@@ -69,7 +69,7 @@ module jgpu_r3_top (
     wire [31:0] q_samples; wire [15:0] q_id;   // occlusion query result (GL 1.5)
     // rev3 command ring (JgRing) on the ACP
     wire [31:0] rg_awaddr; wire rg_awvalid, rg_awready, rg_wvalid, rg_wready, rg_bvalid, rg_bready; wire [63:0] rg_wdata; wire [7:0] rg_wstrb;
-    wire [31:0] rg_araddr; wire [7:0] rg_arlen; wire rg_arvalid, rg_arready, rg_rvalid, rg_rready, rg_rlast; wire [63:0] rg_rdata;
+    wire [31:0] rg_araddr; wire [7:0] rg_arlen; wire rg_arvalid, rg_arready, rg_rvalid, rg_rready, rg_rlast; wire [63:0] rgm_rdata;
     wire [31:0] rg_word, rg_fence_val, rg_tail; wire rg_word_v, rg_word_r, rg_fence_v, rg_fence_busy, rg_starve;
     reg  [31:0] rg_base, rg_head, rg_faddr; reg [4:0] rg_lg; reg rg_reset;
     wire [31:0] i_araddr; wire [3:0] i_arlen; wire i_arvalid, i_arready, i_rvalid, i_rready, i_rlast; wire [63:0] i_rdata;
@@ -312,13 +312,13 @@ module jgpu_r3_top (
         .m_araddr(i_araddr), .m_arlen(i_arlen), .m_arvalid(i_arvalid), .m_arready(i_arready), .m_rdata(i_rdata), .m_rlast(i_rlast), .m_rvalid(i_rvalid), .m_rready(i_rready));
     JgAcpRd2 u_acp2 (.clk(cclk), .rst(rst_c),   // second level: (command DMA + walker) and the command ring prefetch
         .a_araddr(i_araddr), .a_arlen({4'd0, i_arlen}), .a_arvalid(i_arvalid), .a_arready(i_arready), .a_rdata(i_rdata), .a_rvalid(i_rvalid), .a_rready(i_rready), .a_rlast(i_rlast),
-        .b_araddr(rg_araddr), .b_arlen(rg_arlen), .b_arvalid(rg_arvalid), .b_arready(rg_arready), .b_rdata(rg_rdata), .b_rvalid(rg_rvalid), .b_rready(rg_rready), .b_rlast(rg_rlast),
+        .b_araddr(rg_araddr), .b_arlen(rg_arlen), .b_arvalid(rg_arvalid), .b_arready(rg_arready), .b_rdata(rgm_rdata), .b_rvalid(rg_rvalid), .b_rready(rg_rready), .b_rlast(rg_rlast),
         .m_araddr(a_araddr), .m_arlen(a_arlen), .m_arvalid(a_arvalid), .m_arready(a_arready), .m_rdata(a_rdata), .m_rlast(a_rlast), .m_rvalid(a_rvalid), .m_rready(a_rready));
     JgRing u_ring (.clk(cclk), .rst(rst_c),
         .base(rg_base), .size_lg(rg_lg), .head(rg_head), .tail(rg_tail), .reset_ring(rg_reset), .fence_addr(rg_faddr),
         .cp_data(rg_word), .cp_valid(rg_word_v), .cp_pop(rg_word_v && rg_word_r), .fence_val(rg_fence_val), .fence_we(rg_fence_v), .fence_busy(rg_fence_busy),
         .m_araddr(rg_araddr), .m_arlen(rg_arlen), .m_arvalid(rg_arvalid), .m_arready(rg_arready),
-        .m_rdata(rg_rdata), .m_rlast(rg_rlast), .m_rvalid(rg_rvalid), .m_rready(rg_rready),
+        .m_rdata(rgm_rdata), .m_rlast(rg_rlast), .m_rvalid(rg_rvalid), .m_rready(rg_rready),
         .m_awaddr(rg_awaddr), .m_awvalid(rg_awvalid), .m_awready(rg_awready),
         .m_wdata(rg_wdata), .m_wstrb(rg_wstrb), .m_wvalid(rg_wvalid), .m_wready(rg_wready),
         .m_bvalid(rg_bvalid), .m_bready(rg_bready), .ev_starve(rg_starve));
