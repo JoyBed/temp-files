@@ -19,11 +19,13 @@ module CommandParser #(
     output wire             m_cmd_rasterizer_axis_tvalid,
     output wire             m_cmd_tmu0_axis_tvalid,
     output wire             m_cmd_tmu1_axis_tvalid,
+    output wire             m_cmd_fp_axis_tvalid,     // rev3 fragment processor program stream (OP_TEXTURE_STREAM, TMU_NR 2)
     output wire             m_cmd_config_axis_tvalid,
     input  wire             m_cmd_fog_axis_tready,
     input  wire             m_cmd_rasterizer_axis_tready,
     input  wire             m_cmd_tmu0_axis_tready,
     input  wire             m_cmd_tmu1_axis_tready,
+    input  wire             m_cmd_fp_axis_tready,
     input  wire             m_cmd_config_axis_tready,
 
      
@@ -612,6 +614,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     localparam MUX_TEXTURE1_STREAM = 5'd3;
     localparam MUX_RENDER_CONFIG = 5'd4;
     localparam MUX_FOG_LUT_STREAM = 5'd5;
+    localparam MUX_FP_STREAM = 5'd6;
 
      
     localparam FB_CONTROL_WAITFORCOMMAND = 0;
@@ -649,6 +652,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     assign m_cmd_rasterizer_axis_tvalid  = (mux == MUX_TRIANGLE_STREAM) ? tvalid : 0;
     assign m_cmd_tmu0_axis_tvalid        = (mux == MUX_TEXTURE0_STREAM) ? tvalid : 0;
     assign m_cmd_tmu1_axis_tvalid        = (mux == MUX_TEXTURE1_STREAM) ? tvalid : 0;
+    assign m_cmd_fp_axis_tvalid          = (mux == MUX_FP_STREAM) ? tvalid : 0;
     assign m_cmd_config_axis_tvalid      = (mux == MUX_RENDER_CONFIG) ? tvalid : 0;
 
     assign perfBusy = state != COMMAND_IN;
@@ -669,6 +673,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             MUX_RENDER_CONFIG: tready = m_cmd_config_axis_tready;
             MUX_TEXTURE0_STREAM: tready = m_cmd_tmu0_axis_tready;
             MUX_TEXTURE1_STREAM: tready = m_cmd_tmu1_axis_tready;
+            MUX_FP_STREAM: tready = m_cmd_fp_axis_tready;
             MUX_TRIANGLE_STREAM: tready = m_cmd_rasterizer_axis_tready;
             MUX_NONE: tready = 1;
             default: tready = 1;
@@ -759,6 +764,10 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                             if (s_cmd_axis_tdata[TEXTURE_STREAM_TMU_NR_POS +: TEXTURE_STREAM_TMU_NR_SIZE] == 1)
                             begin
                                 mux <= MUX_TEXTURE1_STREAM;
+                            end
+                            if (s_cmd_axis_tdata[TEXTURE_STREAM_TMU_NR_POS +: TEXTURE_STREAM_TMU_NR_SIZE] == 2)
+                            begin
+                                mux <= MUX_FP_STREAM;
                             end
                             state <= EXEC_STREAM;
                         end

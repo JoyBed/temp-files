@@ -858,6 +858,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire             cmd_rasterizer_axis_tvalid;
     wire             cmd_tmu0_axis_tvalid;
     wire             cmd_tmu1_axis_tvalid;
+    wire             cmd_fp_axis_tvalid;
+    wire             cmd_fp_axis_tready;
     wire             cmd_config_axis_tvalid;
     wire             cmd_fog_axis_tready;
     wire             cmd_rasterizer_axis_tready;
@@ -894,6 +896,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .m_cmd_rasterizer_axis_tvalid(cmd_rasterizer_axis_tvalid),
         .m_cmd_tmu0_axis_tvalid(cmd_tmu0_axis_tvalid),
         .m_cmd_tmu1_axis_tvalid(cmd_tmu1_axis_tvalid),
+        .m_cmd_fp_axis_tvalid(cmd_fp_axis_tvalid),
+        .m_cmd_fp_axis_tready(cmd_fp_axis_tready),
         .m_cmd_config_axis_tvalid(cmd_config_axis_tvalid),
         .m_cmd_fog_axis_tready(cmd_fog_axis_tready),
         .m_cmd_rasterizer_axis_tready(cmd_rasterizer_axis_tready),
@@ -2216,6 +2220,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .s_fog_lut_axis_tready(cmd_fog_axis_tready),
         .s_fog_lut_axis_tlast(cmd_xxx_axis_tlast),
         .s_fog_lut_axis_tdata(cmd_xxx_axis_tdata[0 +: 32]),
+        .s_fp_axis_tvalid(cmd_fp_axis_tvalid),
+        .s_fp_axis_tready(cmd_fp_axis_tready),
+        .s_fp_axis_tdata(cmd_xxx_axis_tdata[0 +: 32]),
 
         .confFeatureEnable(confFeatureEnable),
         .confFragmentPipelineConfig(confFragmentPipelineConfig),

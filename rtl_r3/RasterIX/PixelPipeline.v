@@ -14,6 +14,7 @@ module PixelPipeline
     parameter ENABLE_FOG = 1,
     parameter ENABLE_SEPARATE_SPECULAR = 0,
     parameter ENABLE_VERTEX_FOG = 0,
+    parameter ENABLE_FRAGMENT_PROCESSOR = 1,   // rev3 GL 2.0: JgFp behind TMU1 (fp/JgFpStage.v)
     localparam SPECULAR_WIDTH = (ENABLE_SEPARATE_SPECULAR ? (3 * SUB_PIXEL_WIDTH) : 1) + (ENABLE_VERTEX_FOG ? SUB_PIXEL_WIDTH : 0),   // {specular rgb, fog factor}
     parameter SCREEN_POS_WIDTH = 11,
     localparam KEEP_WIDTH = 1,
@@ -26,6 +27,9 @@ module PixelPipeline
     output wire                                     s_fog_lut_axis_tready,
     input  wire                                     s_fog_lut_axis_tlast,
     input  wire [31 : 0]                            s_fog_lut_axis_tdata,
+    input  wire                                     s_fp_axis_tvalid,
+    output wire                                     s_fp_axis_tready,
+    input  wire [31 : 0]                            s_fp_axis_tdata,
     input  wire [31 : 0]                            confFeatureEnable,
     input  wire [31 : 0]                            confFragmentPipelineConfig,
     input  wire [PIXEL_WIDTH - 1 : 0]               confFragmentPipelineFogColor,
@@ -97,6 +101,9 @@ module PixelPipeline
     output wire                                     m_frag_tlast,
     output wire                                     m_frag_tkeep
 );
+    wire        fpEnable;
+    wire        fpFog;
+    wire [1:0]  fpTmu;
     localparam RESET_COPIES = 3;
     wire [RESET_COPIES - 1 : 0] rstq;
     genvar rc;
@@ -462,6 +469,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [KEEP_WIDTH - 1 : 0]               step1_keep;
     wire [PIXEL_WIDTH - 1 : 0]              step1_texel0;   // rev3 crossbar: TMU0 texel for TMU1's combiner
     wire                                    step1_last;
+    wire [31 : 0]                           step1_tex0S;
+    wire [31 : 0]                           step1_tex0T;
     wire [PIXEL_WIDTH - 1 : 0] step1_primaryColorTmp = {
         s_attrb_tcolor_r,
         s_attrb_tcolor_g,
@@ -469,7 +478,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         s_attrb_tcolor_a
     };
     TextureMappingUnit #(
-        .USER_WIDTH(INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + (4 * 32) + PIXEL_WIDTH + SPECULAR_WIDTH),
+        .USER_WIDTH(64 + INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + (4 * 32) + PIXEL_WIDTH + SPECULAR_WIDTH),
         .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
         .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION),
         .TEXEL_WIDTH(TEXEL_WIDTH),
@@ -484,7 +493,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .confTextureEnvColor(confTMU0TexEnvColor),
         .confTextureConfig(confTMU0TextureConfig),
         .confTextureConfig2(confTMU0TextureConfig2),
-        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU0_POS]),
+        .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU0_POS] || (fpEnable && fpTmu[0])),
         .m_tr_valid(m_tr0_valid),
         .m_tr_ready(m_tr0_ready),
         .m_tr_addr_00(m_tr0_addr_00),
@@ -500,6 +509,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .s_ready(s_attrb_tready),
         .s_valid(s_attrb_tvalid),
         .s_user({
+            s_attrb_ttexture0_s,
+            s_attrb_ttexture0_t,
             s_attrb_tindex,
             s_attrb_tspx,
             s_attrb_tspy,
@@ -523,6 +534,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .m_ready(step1_ready),
         .m_valid(step1_valid),
         .m_user({
+            step1_tex0S,
+            step1_tex0T,
             step1_index,
             step1_screenPosX,
             step1_screenPosY,
@@ -552,18 +565,25 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [SPECULAR_WIDTH - 1 : 0]           step2_specular;
     wire [PIXEL_WIDTH - 1 : 0]              step2_xbarUnused;
     wire                                    step2_last;
+    wire [31 : 0]                           step2_tex0S;
+    wire [31 : 0]                           step2_tex0T;
+    wire [31 : 0]                           step2_tex1S;
+    wire [31 : 0]                           step2_tex1T;
+    wire [PIXEL_WIDTH - 1 : 0]              step2_primary;
+    wire [PIXEL_WIDTH - 1 : 0]              step2_texel1;
     generate
         if (ENABLE_SECOND_TMU)
         begin
             TextureMappingUnit #(
-                .USER_WIDTH(PIXEL_WIDTH + INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH),
+                .USER_WIDTH(128 + 2 * PIXEL_WIDTH + INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH),
                 .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
                 .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION),
                 .TEXEL_WIDTH(TEXEL_WIDTH),
                 .ENABLE_LOD_CALC(ENABLE_LOD_CALC),
                 .ENABLE_TEXTURE_FILTERING(ENABLE_TEXTURE_FILTERING),
                 .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D),
-                .XBAR_USER(1)
+                .XBAR_USER(1),
+                .EXPORT_TEXEL(1)
             ) tmu1 (
                 .aclk(aclk),
                 .resetn(rstq[1]),
@@ -571,7 +591,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .confTextureEnvColor(confTMU1TexEnvColor),
                 .confTextureConfig(confTMU1TextureConfig),
                 .confTextureConfig2(confTMU1TextureConfig2),
-                .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU1_POS]),
+                .confEnable(confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_TMU1_POS] || (fpEnable && fpTmu[1])),
                 .m_tr_valid(m_tr1_valid),
                 .m_tr_ready(m_tr1_ready),
                 .m_tr_addr_00(m_tr1_addr_00),
@@ -587,6 +607,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_ready(step1_ready),
                 .s_valid(step1_valid),
                 .s_user({
+                    step1_tex0S,
+                    step1_tex0T,
+                    step1_texture1S,
+                    step1_texture1T,
+                    step1_primaryColor,
                     step1_texel0,
                     step1_index,
                     step1_screenPosX,
@@ -606,6 +631,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .m_ready(step2_ready),
                 .m_valid(step2_valid),
                 .m_user({
+                    step2_tex0S,
+                    step2_tex0T,
+                    step2_tex1S,
+                    step2_tex1T,
+                    step2_primary,
                     step2_xbarUnused,
                     step2_index,
                     step2_screenPosX,
@@ -617,7 +647,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     step2_specular
                 }),
                 .m_fragmentColor(step2_fragmentColor),
-                .m_texel()
+                .m_texel(step2_texel1)
             );
         end
         else
@@ -632,6 +662,13 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign step2_keep = step1_keep;
             assign step2_last = step1_last;
             assign step2_specular = step1_specular;
+            assign step2_tex0S = step1_tex0S;
+            assign step2_tex0T = step1_tex0T;
+            assign step2_tex1S = step1_texture1S;
+            assign step2_tex1T = step1_texture1T;
+            assign step2_primary = step1_primaryColor;
+            assign step2_xbarUnused = step1_texel0;
+            assign step2_texel1 = 0;
             assign step1_ready = step2_ready;
             assign m_tr1_valid = 0;
             assign m_tr1_addr_00 = 0;
@@ -658,6 +695,99 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign step2_colorSum = step2_fragmentColor;
         end
     endgenerate
+    // rev3 fragment processor: replaces the texture environment / colour sum result when enabled (the config only changes with an idle
+    // pipeline: the command parser waits for it before every stream)
+    localparam FPU_W = INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH;
+    wire                                    step2f_valid;
+    wire                                    step2f_ready;
+    wire [PIXEL_WIDTH - 1 : 0]              step2f_color;
+    wire [INDEX_WIDTH - 1 : 0]              step2f_index;
+    wire [SCREEN_POS_WIDTH - 1 : 0]         step2f_screenPosX;
+    wire [SCREEN_POS_WIDTH - 1 : 0]         step2f_screenPosY;
+    wire [31 : 0]                           step2f_depth;
+    wire [FLOAT_SIZE - 1 : 0]               step2f_depthWFloat;
+    wire [KEEP_WIDTH - 1 : 0]               step2f_keep;
+    wire                                    step2f_last;
+    wire [SPECULAR_WIDTH - 1 : 0]           step2f_specular;
+    generate
+        if (ENABLE_FRAGMENT_PROCESSOR)
+        begin
+            wire                            fp_s_ready;
+            wire                            fp_m_valid;
+            wire [31 : 0]                   fp_m_color;
+            wire                            fp_m_kill;
+            wire [FPU_W - 1 : 0]            fp_m_user;
+            wire [INDEX_WIDTH - 1 : 0]      fpo_index;
+            wire [SCREEN_POS_WIDTH - 1 : 0] fpo_x;
+            wire [SCREEN_POS_WIDTH - 1 : 0] fpo_y;
+            wire [31 : 0]                   fpo_depth;
+            wire [FLOAT_SIZE - 1 : 0]       fpo_w;
+            wire [KEEP_WIDTH - 1 : 0]       fpo_keep;
+            wire                            fpo_last;
+            wire [SPECULAR_WIDTH - 1 : 0]   fpo_spec;
+            assign { fpo_index, fpo_x, fpo_y, fpo_depth, fpo_w, fpo_keep, fpo_last, fpo_spec } = fp_m_user;
+            JgFpStage #(.UW(FPU_W)) fpStage (
+                .aclk(aclk),
+                .resetn(rstq[2]),
+                .s_cfg_tvalid(s_fp_axis_tvalid),
+                .s_cfg_tready(s_fp_axis_tready),
+                .s_cfg_tdata(s_fp_axis_tdata),
+                .confEnable(fpEnable),
+                .confFog(fpFog),
+                .confTmu(fpTmu),
+                .s_valid(step2_valid && fpEnable),
+                .s_ready(fp_s_ready),
+                .s_primary(step2_primary),
+                .s_secondary(ENABLE_SEPARATE_SPECULAR ? step2_specular[SPECULAR_WIDTH - 1 -: 3 * SUB_PIXEL_WIDTH] : 24'd0),
+                .s_tex0S(step2_tex0S),
+                .s_tex0T(step2_tex0T),
+                .s_tex1S(step2_tex1S),
+                .s_tex1T(step2_tex1T),
+                .s_texel0(step2_xbarUnused),
+                .s_texel1(step2_texel1),
+                .s_fog(ENABLE_VERTEX_FOG ? step2_specular[0 +: SUB_PIXEL_WIDTH] : 8'd0),
+                .s_x(step2_screenPosX),
+                .s_y(step2_screenPosY),
+                .s_z(step2_depth),
+                .s_w(step2_depthWFloat),
+                .s_user({ step2_index, step2_screenPosX, step2_screenPosY, step2_depth, step2_depthWFloat, step2_keep, step2_last, step2_specular }),
+                .m_valid(fp_m_valid),
+                .m_ready(fpEnable && step2f_ready),
+                .m_color(fp_m_color),
+                .m_kill(fp_m_kill),
+                .m_user(fp_m_user)
+            );
+            assign step2_ready         = fpEnable ? fp_s_ready : step2f_ready;
+            assign step2f_valid        = fpEnable ? fp_m_valid : step2_valid;
+            assign step2f_color        = fpEnable ? fp_m_color : step2_colorSum;
+            assign step2f_index        = fpEnable ? fpo_index : step2_index;
+            assign step2f_screenPosX   = fpEnable ? fpo_x : step2_screenPosX;
+            assign step2f_screenPosY   = fpEnable ? fpo_y : step2_screenPosY;
+            assign step2f_depth        = fpEnable ? fpo_depth : step2_depth;
+            assign step2f_depthWFloat  = fpEnable ? fpo_w : step2_depthWFloat;
+            assign step2f_keep         = fpEnable ? (fpo_keep & {KEEP_WIDTH{!fp_m_kill}}) : step2_keep;   // KIL: no colour / depth / stencil write
+            assign step2f_last         = fpEnable ? fpo_last : step2_last;
+            assign step2f_specular     = fpEnable ? fpo_spec : step2_specular;
+        end
+        else
+        begin
+            assign fpEnable = 1'b0;
+            assign fpFog = 1'b0;
+            assign fpTmu = 2'd0;
+            assign s_fp_axis_tready = 1'b1;
+            assign step2_ready = step2f_ready;
+            assign step2f_valid = step2_valid;
+            assign step2f_color = step2_colorSum;
+            assign step2f_index = step2_index;
+            assign step2f_screenPosX = step2_screenPosX;
+            assign step2f_screenPosY = step2_screenPosY;
+            assign step2f_depth = step2_depth;
+            assign step2f_depthWFloat = step2_depthWFloat;
+            assign step2f_keep = step2_keep;
+            assign step2f_last = step2_last;
+            assign step2f_specular = step2_specular;
+        end
+    endgenerate
     wire [PIXEL_WIDTH - 1 : 0]              step3_fragmentColor;
     wire [INDEX_WIDTH - 1 : 0]              step3_index;
     wire [SCREEN_POS_WIDTH - 1 : 0]         step3_screenPosX;
@@ -682,21 +812,21 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_fog_lut_axis_tlast(s_fog_lut_axis_tlast),
                 .s_fog_lut_axis_tdata(s_fog_lut_axis_tdata),
                 .confFogColor(confFragmentPipelineFogColor),
-                .confEnable(ENABLE_FOG && confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_FOG_POS]),
-                .s_ready(step2_ready),
-                .s_valid(step2_valid),
+                .confEnable(ENABLE_FOG && confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_FOG_POS] && (!fpEnable || fpFog)),
+                .s_ready(step2f_ready),
+                .s_valid(step2f_valid),
                 .s_user({
-                    step2_index,
-                    step2_screenPosX,
-                    step2_screenPosY,
-                    step2_depth,
-                    step2_keep,
-                    step2_last
+                    step2f_index,
+                    step2f_screenPosX,
+                    step2f_screenPosY,
+                    step2f_depth,
+                    step2f_keep,
+                    step2f_last
                 }),
-                .s_depth({ step2_depthWFloat, { (32 - FLOAT_SIZE) { 1'b0 } } }),
+                .s_depth({ step2f_depthWFloat, { (32 - FLOAT_SIZE) { 1'b0 } } }),
                 .confVertexFog(ENABLE_VERTEX_FOG && confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS]),
-                .s_vertexFog(ENABLE_VERTEX_FOG ? step2_specular[0 +: SUB_PIXEL_WIDTH] : {SUB_PIXEL_WIDTH{1'b1}}),
-                .s_texelColor(step2_colorSum),
+                .s_vertexFog(ENABLE_VERTEX_FOG ? step2f_specular[0 +: SUB_PIXEL_WIDTH] : {SUB_PIXEL_WIDTH{1'b1}}),
+                .s_texelColor(step2f_color),
                 .m_ready(step3_ready),
                 .m_valid(step3_valid),
                 .m_user({
@@ -712,15 +842,15 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         end
         else
         begin
-            assign step3_index = step2_index;
-            assign step3_screenPosX = step2_screenPosX;
-            assign step3_screenPosY = step2_screenPosY;
-            assign step3_depth = step2_depth;
-            assign step3_keep = step2_keep;
-            assign step3_last = step2_last;
-            assign step3_valid = step2_valid;
-            assign step3_fragmentColor = step2_colorSum;
-            assign step2_ready = step3_ready;
+            assign step3_index = step2f_index;
+            assign step3_screenPosX = step2f_screenPosX;
+            assign step3_screenPosY = step2f_screenPosY;
+            assign step3_depth = step2f_depth;
+            assign step3_keep = step2f_keep;
+            assign step3_last = step2f_last;
+            assign step3_valid = step2f_valid;
+            assign step3_fragmentColor = step2f_color;
+            assign step2f_ready = step3_ready;
             assign s_fog_lut_axis_tready = 1;
         end
     endgenerate

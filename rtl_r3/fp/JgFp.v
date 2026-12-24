@@ -183,7 +183,7 @@ module JgFp #(
                 OP_CMP: misc[32*q +: 32] = (va[32*q + 31] && va[32*q +: 31] != 0) ? vb[32*q +: 32] : vc[32*q +: 32];
                 OP_FLR: misc[32*q +: 32] = flr(va[32*q +: 32]);
                 OP_ABS: misc[32*q +: 32] = {1'b0, va[32*q +: 31]};
-                OP_RCP0: misc[32*q +: 32] = {va[31], 31'h7EF311C3 - {1'b0, va[30:0]}};   // initial 1/x (scalar .x), Newton steps in microcode
+                OP_RCP0: misc[32*q +: 32] = {va[31], 31'h7EF311C3 - va[30:0]};   // initial 1/x (scalar .x), Newton steps in microcode
                 OP_RSQ0: misc[32*q +: 32] = 32'h5F3759DF - {2'b0, va[30:1]};              // initial 1/sqrt(|x|)
                 // FREXP: x = exponent (float, unbiased), y = mantissa as 1.m in [1, 2), z / w = x / y again (0 for a zero input)
                 OP_FREXP: misc[32*q +: 32] = (va[30:23] == 8'd0) ? 32'd0 : q[0] ? {9'h07F, va[22:0]} : i2f(va[30:23] - 8'd127);
