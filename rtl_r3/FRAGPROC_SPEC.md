@@ -85,6 +85,14 @@ FP lands around 80–82 %: fits for Vivado, tight. If needed: drop to 2 lanes (v
    streams microcode / constants / control only when they change. GLSL user varyings move into texcoord sets 0 / 1 (Gl20Shader
    remapVaryings). GL_VERSION "2.0 JoyGPU" + GL_ARB_fragment_shader with `JOYGPU_FP=1`.
 
-Known gaps of v1 (honest list for the 2.0 claim): 2 interpolated varying vec2 (MAX_VARYING_FLOATS spec minimum is 32), no dependent
-texture reads / TXB, fragment.texcoord z / w read as 0 / 1, fog coordinate source falls back to the depth (vertex fog factor needs control
+5. run7 (prepared 2026-12-24): flow control. JgFp ops JMP (19) and BRF (20, taken when src0.x == 0, target in [7:0]); the context does not
+   issue before the branch retires, so the PC is rewritten at writeback (no flush, no prediction). GLSL fragment shaders keep IF / ELSE /
+   ENDIF / BGNLOOP / ENDLOOP / BRK / CONT (Mesa MaxIfDepth 64, loops not forced to unroll), emitted as JoyGPU extension words of the ARB
+   text and lowered by FpCompile with label patching. Vertex shaders: ifs become conditional assignments, loops are unrolled (the VSU has
+   no branches). FpCompile got a linear scan register allocator (loop aware, as Mesa's prog_optimize) so the front end's scratch temps fit
+   the 9 user registers, and the ARB parser accepts mixed PARAM arrays ({ program.local[n], { literal } }, which every GLSL shader with
+   uniforms and constants produces). Tests: arbfp::execute vs FpCompile model 8000 + 16000 cases, JgFpStage TB 21000 fragments, 0 errors.
+
+Known gaps (honest list for the 2.0 claim): 2 interpolated varying vec2 (MAX_VARYING_FLOATS spec minimum is 32), no dependent
+texture reads / TXB (both need new hardware: a third sampler / more interpolators), fragment.texcoord z / w read as 0 / 1, fog coordinate source falls back to the depth (vertex fog factor needs control
 core ROM space), NPOT textures are resampled to the next power of two.
