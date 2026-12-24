@@ -146,7 +146,8 @@ static void inst(Ctx& c, const prog_instruction& in)
     std::vector<std::string> s;
     for (int i = 0; i < ns; i++) { s.push_back(src(c, in.SrcReg[i])); }
     bool sat = in.SaturateMode == SATURATE_ZERO_ONE;
-    std::string d = (op == OPCODE_KIL || op == OPCODE_KIL_NV) ? "" : dst(c, in.DstReg);
+    const bool flow = op == OPCODE_IF || op == OPCODE_ELSE || op == OPCODE_ENDIF || op == OPCODE_BGNLOOP || op == OPCODE_ENDLOOP || op == OPCODE_BRK || op == OPCODE_CONT;
+    std::string d = (op == OPCODE_KIL || op == OPCODE_KIL_NV || flow) ? "" : dst(c, in.DstReg);
     // the vertex program has no _SAT: clamp afterwards
     const bool vsat = sat && c.vp;
     if (vsat) { sat = false; }
@@ -256,6 +257,15 @@ static void inst(Ctx& c, const prog_instruction& in)
         c.o << _mesa_opcode_string(op) << (sat ? "_SAT " : " ") << dd << ", " << s[0] << ", texture[" << in.TexSrcUnit << "], " << tgt << ";\n";
         break;
     }
+    // run7 flow control (fragment processor only; JoyGPU extension of the ARB text, see lib/vsu/ArbFp.hpp)
+    case OPCODE_IF:
+        if (c.vp) { c.err = "flow control in a vertex shader"; break; }
+        c.o << "IF " << scal(s[0]) << ";\n";
+        break;
+    case OPCODE_ELSE: case OPCODE_ENDIF: case OPCODE_BGNLOOP: case OPCODE_ENDLOOP: case OPCODE_BRK: case OPCODE_CONT:
+        if (c.vp) { c.err = "flow control in a vertex shader"; break; }
+        c.o << _mesa_opcode_string(op) << ";\n";
+        break;
     default:
         c.err = std::string("unsupported instruction ") + _mesa_opcode_string(op) + " (flow control / derivatives need the fragment processor)";
         break;

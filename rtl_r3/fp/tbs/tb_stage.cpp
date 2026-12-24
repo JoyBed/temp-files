@@ -13,7 +13,7 @@ using V4 = std::array<float, 4>;
 static float ftz(float f) { uint32_t u; std::memcpy(&u, &f, 4); if (((u >> 23) & 255) == 0) { u &= 0x80000000u; } std::memcpy(&f, &u, 4); return f; }
 static uint32_t fb(float f) { uint32_t u; std::memcpy(&u, &f, 4); return u; }
 static float bf(uint32_t u) { float f; std::memcpy(&f, &u, 4); return f; }
-enum { NOP = 0, MAD, MUL, ADD, MOV, MIN, MAX, SLT, SGE, CMP, FLR, RCP0, RSQ0, TEX, KIL, END, ABS, FREXP, LDEXP };
+enum { NOP = 0, MAD, MUL, ADD, MOV, MIN, MAX, SLT, SGE, CMP, FLR, RCP0, RSQ0, TEX, KIL, END, ABS, FREXP, LDEXP, JMP, BRF };
 struct Res { V4 c {}; bool kill { false }; };
 static Res sim(const std::vector<uint64_t>& code, const std::array<V4, 8>& in, const std::vector<V4>& consts)
 {
@@ -25,10 +25,13 @@ static Res sim(const std::vector<uint64_t>& code, const std::array<V4, 8>& in, c
         V4 o; for (int k = 0; k < 4; k++) { o[k] = v[(s >> (2 * k)) & 3]; if (s & 256) { o[k] = -o[k]; } } return o;
     };
     auto lt = [](float a, float b) { if (a == 0.0f && b == 0.0f) { return false; } return a < b; };
-    for (uint64_t ins : code)
+    for (size_t pc = 0, g = 0; pc < code.size() && g < 1000000; pc++, g++)
     {
+        const uint64_t ins = code[pc];
         const uint32_t op = ins >> 58, dst = (ins >> 53) & 15, wm = (ins >> 49) & 15, sat = (ins >> 48) & 1;
         const V4 a = rd((ins >> 32) & 0xFFFF), b = rd((ins >> 16) & 0xFFFF), c = rd(ins & 0xFFFF);
+        if (op == JMP || (op == BRF && (fb(a[0]) & 0x7FFFFFFFu) == 0)) { pc = size_t(ins & 0xFF) - 1; continue; }
+        if (op == BRF) continue;
         V4 r {};
         for (int k = 0; k < 4; k++)
         {

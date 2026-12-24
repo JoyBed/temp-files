@@ -49,7 +49,9 @@ module JgFp #(
 );
     localparam [5:0] OP_NOP = 0, OP_MAD = 1, OP_MUL = 2, OP_ADD = 3, OP_MOV = 4, OP_MIN = 5, OP_MAX = 6, OP_SLT = 7, OP_SGE = 8,
                      OP_CMP = 9, OP_FLR = 10, OP_RCP0 = 11, OP_RSQ0 = 12, OP_TEX = 13, OP_KIL = 14, OP_END = 15, OP_ABS = 16,
-                     OP_FREXP = 17, OP_LDEXP = 18;
+                     OP_FREXP = 17, OP_LDEXP = 18, OP_JMP = 19, OP_BRF = 20;
+    // run7 flow control: JMP target / BRF src0.x, target (taken when src0.x == 0, -0 included). target = instruction [7:0].
+    // The context does not issue again before the branch retires, so the PC is simply rewritten at writeback.
     localparam LAT = 9;                    // issue -> writeback (S1 register file read + swizzle, S2 operand register, 7 cycles MAD)
     localparam NC = 8;
 
@@ -197,6 +199,8 @@ module JgFp #(
                 OP_FREXP: misc[32*q +: 32] = (va[30:23] == 8'd0) ? 32'd0 : q[0] ? {9'h07F, va[22:0]} : i2f(va[30:23] - 8'd127);
                 // LDEXP: a * 2^n with n = the low 9 bits (signed) of b's mantissa (b pre-biased by 1.5 * 2^23); flush / saturate at the ends
                 OP_LDEXP: misc[32*q +: 32] = ldx(va[32*q +: 32], vb[32*q +: 9]);
+                OP_JMP: misc[32*q +: 32] = {23'd0, 1'b1, r_ins[7:0]};
+                OP_BRF: misc[32*q +: 32] = {23'd0, va[30:0] == 31'd0, r_ins[7:0]};
                 default: misc[32*q +: 32] = va[32*q +: 32];   // END / KIL: the operand itself
             endcase
         end
@@ -220,7 +224,8 @@ module JgFp #(
     wire [127:0] w_res0 = w_alu ? add_y : p_misc[PL-1];
     function [31:0] sat1; input [31:0] x; sat1 = x[31] ? 32'd0 : (x[30:0] >= 31'h3f800000) ? F1 : x; endfunction
     wire [127:0] w_res = p_sat[PL-1] ? {sat1(w_res0[127:96]), sat1(w_res0[95:64]), sat1(w_res0[63:32]), sat1(w_res0[31:0])} : w_res0;
-    wire        w_regwr = w_v && (w_op != OP_END && w_op != OP_KIL && w_op != OP_TEX && w_op != OP_NOP);
+    wire        w_regwr = w_v && (w_op != OP_END && w_op != OP_KIL && w_op != OP_TEX && w_op != OP_NOP && w_op != OP_JMP && w_op != OP_BRF);
+    wire        w_br    = w_v && (w_op == OP_JMP || w_op == OP_BRF) && w_res0[8];
     wire        w_kill = w_v && w_op == OP_KIL && ((w_res0[31] && w_res0[30:0] != 0) || (w_res0[63] && w_res0[62:32] != 0) ||
                                                    (w_res0[95] && w_res0[94:64] != 0) || (w_res0[127] && w_res0[126:96] != 0));
 
@@ -270,6 +275,7 @@ module JgFp #(
             if (w_v) begin
                 if (p_tw[PL-1]) c_sleep[w_ctx] <= 1'b0; else c_busy[w_ctx] <= 1'b0;
                 if (w_op == OP_END) begin c_done[w_ctx] <= 1'b1; c_out[w_ctx] <= w_res; end
+                if (w_br) c_pc[w_ctx] <= w_res0[7:0];
                 if (w_kill) c_kill[w_ctx] <= 1'b1;
             end
             if (w_regwr) begin wr_en <= 1'b1; wr_addr <= {1'b0, w_ctx, p_dst[PL-1]}; wr_data <= w_res; wr_mask <= p_mask[PL-1]; end

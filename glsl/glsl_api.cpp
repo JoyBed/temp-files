@@ -198,6 +198,15 @@ bool glsl_link(const char* vs, const char* fs, const std::vector<std::pair<std::
     {
         initialize_context(ctx, API_OPENGL_COMPAT);
         for (int st = 0; st < MESA_SHADER_STAGES; st++) { ctx->Const.Program[st].MaxUniformComponents = 4096; ctx->Const.Program[st].MaxCombinedUniformComponents = 8192; }
+        // run7: the VSU programs have no flow control: vertex ifs become conditional assignments, loops are unrolled.
+        // The fragment processor (JgFp JMP / BRF) runs IF / ELSE / ENDIF / BGNLOOP / ENDLOOP / BRK / CONT.
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_VERTEX].MaxIfDepth = 0;
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_VERTEX].EmitNoLoops = true;
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_VERTEX].EmitNoCont = true;
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_FRAGMENT].MaxIfDepth = 64;
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_FRAGMENT].EmitNoLoops = false;
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_FRAGMENT].EmitNoCont = false;
+        ctx->Const.ShaderCompilerOptions[MESA_SHADER_FRAGMENT].MaxUnrollIterations = 8;
         ctx->Const.Program[MESA_SHADER_VERTEX].MaxOutputComponents = 64; ctx->Const.Program[MESA_SHADER_FRAGMENT].MaxInputComponents = 64; ctx->Const.MaxVarying = 16;
         init = true;
     }
