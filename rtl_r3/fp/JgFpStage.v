@@ -42,6 +42,20 @@ module JgFpStage #(
     input  wire [31:0]   s_w,           // fp32
     input  wire [UW-1:0] s_user,
 
+    // run7 dependent texture reads: requests to the shared TMU1 (S16.15 coordinates, mipmap coordinates for the LOD), texel back
+    input  wire [3:0]    confLbW,       // TMU1 texture width / height (log2)
+    input  wire [3:0]    confLbH,
+    output wire          m_lb_valid,
+    input  wire          m_lb_ready,
+    output wire [31:0]   m_lb_s,
+    output wire [31:0]   m_lb_t,
+    output wire [31:0]   m_lb_ms,
+    output wire [31:0]   m_lb_mt,
+    output wire [10:0]   m_lb_tag,      // { ctx, dst, mask }
+    input  wire          s_lb_valid,
+    input  wire [10:0]   s_lb_tag,
+    input  wire [31:0]   s_lb_texel,    // RGBA8888
+
     output wire          m_valid,
     input  wire          m_ready,
     output wire [31:0]   m_color,
@@ -139,6 +153,7 @@ module JgFpStage #(
         else if (c_ready) iv <= 1'b0;
     end
 
+    wire        tq_v; wire tq_r; wire [2:0] tq_ctx; wire [3:0] tq_dst, tq_mask; wire [1:0] tq_mode; wire [127:0] tq_coord;
     // ---------------- core
     wire         fv, fk; wire [127:0] fc; wire [UW-1:0] fu; wire fr;
     JgFp #(.UW(UW)) core (
@@ -147,9 +162,43 @@ module JgFpStage #(
         .cw_we(cw_we), .cw_addr(cw_addr), .cw_data(cw_data), .entry(entry),
         .s_valid(iv), .s_ready(c_ready), .s_in(fin_r), .s_user(u_r),
         .m_valid(fv), .m_ready(fr), .m_color(fc), .m_kill(fk), .m_user(fu),
-        .t_req_valid(), .t_req_ready(1'b1), .t_req_ctx(), .t_req_dst(), .t_req_mask(), .t_req_unit(), .t_req_mode(), .t_req_coord(),
-        .t_rsp_valid(1'b0), .t_rsp_ready(), .t_rsp_ctx(3'd0), .t_rsp_dst(4'd0), .t_rsp_mask(4'd0), .t_rsp_texel(128'd0)
+        .t_req_valid(tq_v), .t_req_ready(tq_r), .t_req_ctx(tq_ctx), .t_req_dst(tq_dst), .t_req_mask(tq_mask), .t_req_unit(), .t_req_mode(tq_mode), .t_req_coord(tq_coord),
+        .t_rsp_valid(s_lb_valid), .t_rsp_ready(), .t_rsp_ctx(s_lb_tag[10:8]), .t_rsp_dst(s_lb_tag[7:4]), .t_rsp_mask(s_lb_tag[3:0]), .t_rsp_texel(rgba8(s_lb_texel))
     );
+
+    // ---------------- texture requests: fp32 -> S16.15, LOD offset for TXB (bias in coord.w: mipmap coordinate = s + 2^bias / size), one register
+    function [31:0] f2x; input [31:0] f;          // fp32 -> S16.15, saturating
+        reg [7:0] e; reg [31:0] m, v;
+        begin
+            e = f[30:23]; m = {8'd0, 1'b1, f[22:0]};
+            if (e < 8'd112) v = 32'd0;
+            else if (e > 8'd141) v = 32'h7FFFFFFF;
+            else if (e >= 8'd135) v = m << (e - 8'd135);
+            else v = m >> (8'd135 - e);
+            f2x = f[31] ? (~v + 32'd1) : v;
+        end
+    endfunction
+    function [31:0] lofs; input [31:0] bias; input [3:0] lg;   // 2^(15 + round(bias) - lg), bias clamped to 0..11
+        reg [31:0] bx; reg [4:0] b; integer sh;
+        begin
+            bx = f2x(bias) + 32'h4000;            // + 0.5: round
+            b = bx[31] ? 5'd0 : (bx[30:15] > 16'd11) ? 5'd11 : bx[19:15];
+            sh = 15 + b - lg;
+            lofs = (sh < 0) ? 32'd0 : (32'd1 << sh);
+        end
+    endfunction
+    reg         lbv; reg [31:0] lb_s, lb_t, lb_ms, lb_mt; reg [10:0] lb_tag;
+    assign tq_r = !lbv || m_lb_ready;
+    wire [31:0] cs = f2x(tq_coord[31:0]), ct = f2x(tq_coord[63:32]);
+    always @(posedge aclk) begin
+        if (!resetn) lbv <= 1'b0;
+        else if (tq_v && tq_r) begin
+            lbv <= 1'b1; lb_s <= cs; lb_t <= ct; lb_tag <= {tq_ctx, tq_dst, tq_mask};
+            lb_ms <= cs + ((tq_mode == 2'd2) ? lofs(tq_coord[127:96], confLbW) : 32'd0);
+            lb_mt <= ct + ((tq_mode == 2'd2) ? lofs(tq_coord[127:96], confLbH) : 32'd0);
+        end else if (m_lb_ready) lbv <= 1'b0;
+    end
+    assign m_lb_valid = lbv; assign m_lb_s = lb_s; assign m_lb_t = lb_t; assign m_lb_ms = lb_ms; assign m_lb_mt = lb_mt; assign m_lb_tag = lb_tag;
 
     // ---------------- output: fp32 -> 8 bit unorm (clamp, round to nearest), one register stage
     function [7:0] fu8; input [31:0] f;

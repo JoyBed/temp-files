@@ -132,6 +132,10 @@ module PixelPipeline
     end
     wire        fpEnable;
     wire        fpFog;
+    wire        lb_req_valid, lb_req_ready, lb_rsp_valid;      // run7 FP -> TMU1 loopback (dependent texture reads)
+    wire [31:0] lb_req_s, lb_req_t, lb_req_ms, lb_req_mt;
+    wire [10:0] lb_req_tag, lb_rsp_tag;
+    wire [PIXEL_WIDTH - 1 : 0] lb_rsp_texel;
     wire [1:0]  fpTmu;
     localparam RESET_COPIES = 3;
     wire [RESET_COPIES - 1 : 0] rstq;
@@ -603,8 +607,27 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     generate
         if (ENABLE_SECOND_TMU)
         begin
+            // run7: TMU1 is shared with the fragment processor (dependent texture reads / TXB). FP requests have priority at the input, the
+            // output splits on a tag bit. Main fragments go into a 64 deep FIFO and are only admitted while it has room for every main fragment
+            // inside TMU1, so the TMU1 output never stalls: an FP that waits for texels can never block the fragments in front of them.
+            localparam T1U_W = 128 + 2 * PIXEL_WIDTH + INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH;
+            localparam MF_LG = 6;
+            localparam MF_W = T1U_W + 2 * PIXEL_WIDTH;
+            wire [T1U_W - 1 : 0] t1_main_user = {
+                step1_tex0S, step1_tex0T, step1_texture1S, step1_texture1T, step1_primaryColor, step1_texel0,
+                step1_index, step1_screenPosX, step1_screenPosY, step1_depth, step1_depthWFloat, step1_keep, step1_last, step1_specular };
+            reg  [MF_LG : 0]     mf_inflight;
+            wire                 mf_credit = !mf_inflight[MF_LG];
+            wire                 t1_s_ready;
+            wire                 t1_s_valid = lb_req_valid || (step1_valid && mf_credit);
+            assign lb_req_ready = t1_s_ready;
+            assign step1_ready  = t1_s_ready && !lb_req_valid && mf_credit;
+            wire                 main_in = step1_valid && step1_ready;
+            wire                 t1_m_valid;
+            wire [T1U_W : 0]     t1_m_user;
+            wire [PIXEL_WIDTH - 1 : 0] t1_m_color, t1_m_texel;
             TextureMappingUnit #(
-                .USER_WIDTH(128 + 2 * PIXEL_WIDTH + INDEX_WIDTH + (2 * SCREEN_POS_WIDTH) + 32 + FLOAT_SIZE + KEEP_WIDTH + 1 + SPECULAR_WIDTH),
+                .USER_WIDTH(T1U_W + 1),
                 .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH),
                 .SUB_PIXEL_CALC_PRECISION(SUB_PIXEL_CALC_PRECISION),
                 .TEXEL_WIDTH(TEXEL_WIDTH),
@@ -633,51 +656,53 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_tr_texel_01(s_tr1_texel_01),
                 .s_tr_texel_10(s_tr1_texel_10),
                 .s_tr_texel_11(s_tr1_texel_11),
-                .s_ready(step1_ready),
-                .s_valid(step1_valid),
-                .s_user({
-                    step1_tex0S,
-                    step1_tex0T,
-                    step1_texture1S,
-                    step1_texture1T,
-                    step1_primaryColor,
-                    step1_texel0,
-                    step1_index,
-                    step1_screenPosX,
-                    step1_screenPosY,
-                    step1_depth,
-                    step1_depthWFloat,
-                    step1_keep,
-                    step1_last,
-                    step1_specular
-                }),
+                .s_ready(t1_s_ready),
+                .s_valid(t1_s_valid),
+                .s_user(lb_req_valid ? { 1'b1, {(T1U_W - 11){1'b0}}, lb_req_tag } : { 1'b0, t1_main_user }),
                 .s_primaryColor(step1_primaryColor),
-                .s_textureS(step1_texture1S),
-                .s_textureT(step1_texture1T),
-                .s_mipmapS(step1_mipmap1S),
-                .s_mipmapT(step1_mipmap1T),
+                .s_textureS(lb_req_valid ? lb_req_s : step1_texture1S),
+                .s_textureT(lb_req_valid ? lb_req_t : step1_texture1T),
+                .s_mipmapS(lb_req_valid ? lb_req_ms : step1_mipmap1S),
+                .s_mipmapT(lb_req_valid ? lb_req_mt : step1_mipmap1T),
                 .s_previousColor(step1_fragmentColor),
-                .m_ready(step2_ready),
-                .m_valid(step2_valid),
-                .m_user({
-                    step2_tex0S,
-                    step2_tex0T,
-                    step2_tex1S,
-                    step2_tex1T,
-                    step2_primary,
-                    step2_xbarUnused,
-                    step2_index,
-                    step2_screenPosX,
-                    step2_screenPosY,
-                    step2_depth,
-                    step2_depthWFloat,
-                    step2_keep,
-                    step2_last,
-                    step2_specular
-                }),
-                .m_fragmentColor(step2_fragmentColor),
-                .m_texel(step2_texel1)
+                .m_ready(1'b1),
+                .m_valid(t1_m_valid),
+                .m_user(t1_m_user),
+                .m_fragmentColor(t1_m_color),
+                .m_texel(t1_m_texel)
             );
+            wire t1_is_lb = t1_m_user[T1U_W];
+            assign lb_rsp_valid = t1_m_valid && t1_is_lb;
+            assign lb_rsp_tag   = t1_m_user[10 : 0];
+            assign lb_rsp_texel = t1_m_texel;
+            // main fragment FIFO (distributed RAM + output register)
+            (* ram_style = "distributed" *) reg [MF_W - 1 : 0] mf [0 : (1 << MF_LG) - 1];
+            reg  [MF_LG : 0]     mf_wp, mf_rp;
+            reg                  mf_ov;
+            reg  [MF_W - 1 : 0]  mf_oq;
+            wire                 mf_push = t1_m_valid && !t1_is_lb;
+            wire                 mf_pop  = mf_ov && step2_ready;
+            wire                 mf_load = (mf_wp != mf_rp) && (!mf_ov || mf_pop);
+            always @(posedge aclk) if (mf_push) mf[mf_wp[MF_LG - 1 : 0]] <= { t1_m_user[T1U_W - 1 : 0], t1_m_color, t1_m_texel };
+            always @(posedge aclk)
+            begin
+                if (!rstq[1])
+                begin
+                    mf_wp <= 0; mf_rp <= 0; mf_ov <= 1'b0; mf_inflight <= 0;
+                end
+                else
+                begin
+                    if (mf_push) mf_wp <= mf_wp + 1'b1;
+                    if (mf_load) begin mf_oq <= mf[mf_rp[MF_LG - 1 : 0]]; mf_rp <= mf_rp + 1'b1; mf_ov <= 1'b1; end
+                    else if (mf_pop) mf_ov <= 1'b0;
+                    mf_inflight <= mf_inflight + { {MF_LG{1'b0}}, main_in } - { {MF_LG{1'b0}}, mf_pop };
+                end
+            end
+            assign step2_valid = mf_ov;
+            assign {
+                step2_tex0S, step2_tex0T, step2_tex1S, step2_tex1T, step2_primary, step2_xbarUnused,
+                step2_index, step2_screenPosX, step2_screenPosY, step2_depth, step2_depthWFloat, step2_keep, step2_last, step2_specular,
+                step2_fragmentColor, step2_texel1 } = mf_oq;
         end
         else
         begin
@@ -698,6 +723,10 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign step2_primary = step1_primaryColor;
             assign step2_xbarUnused = step1_texel0;
             assign step2_texel1 = 0;
+            assign lb_req_ready = 1'b0;
+            assign lb_rsp_valid = 1'b0;
+            assign lb_rsp_tag = 11'd0;
+            assign lb_rsp_texel = 0;
             assign step1_ready = step2_ready;
             assign m_tr1_valid = 0;
             assign m_tr1_addr_00 = 0;
@@ -780,6 +809,18 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_z(step2_depth),
                 .s_w(step2_depthWFloat),
                 .s_user({ step2_index, step2_screenPosX, step2_screenPosY, step2_depth, step2_depthWFloat, step2_keep, step2_last, step2_specular }),
+                .confLbW(confTMU1TextureConfig_q[RENDER_CONFIG_TMU_TEXTURE_WIDTH_POS +: RENDER_CONFIG_TMU_TEXTURE_WIDTH_SIZE]),
+                .confLbH(confTMU1TextureConfig_q[RENDER_CONFIG_TMU_TEXTURE_HEIGHT_POS +: RENDER_CONFIG_TMU_TEXTURE_HEIGHT_SIZE]),
+                .m_lb_valid(lb_req_valid),
+                .m_lb_ready(lb_req_ready),
+                .m_lb_s(lb_req_s),
+                .m_lb_t(lb_req_t),
+                .m_lb_ms(lb_req_ms),
+                .m_lb_mt(lb_req_mt),
+                .m_lb_tag(lb_req_tag),
+                .s_lb_valid(lb_rsp_valid),
+                .s_lb_tag(lb_rsp_tag),
+                .s_lb_texel(lb_rsp_texel),
                 .m_valid(fp_m_valid),
                 .m_ready(fpEnable && step2f_ready),
                 .m_color(fp_m_color),
@@ -802,6 +843,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         begin
             assign fpEnable = 1'b0;
             assign fpFog = 1'b0;
+            assign lb_req_valid = 1'b0;
+            assign lb_req_s = 0; assign lb_req_t = 0; assign lb_req_ms = 0; assign lb_req_mt = 0; assign lb_req_tag = 0;
             assign fpTmu = 2'd0;
             assign s_fp_axis_tready = 1'b1;
             assign step2_ready = step2f_ready;
