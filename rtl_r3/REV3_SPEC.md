@@ -1,0 +1,104 @@
+# JoyGPU rev3 — step 1 spec (draft 1, 2026-12-24)
+
+Goal: one GPU, not RasterIX + peripherals. Stream pipeline + one fabric + one memory system, "Apple-M-lite" unified memory.
+Hard constraint: <= 80% LUT slots on xc7z020 (~42.5k of 53.2k), i.e. >= 4k LUT-slot equivalents below rev2c (area map in JoyGPU.md).
+Every step gated by the golden fix3 frame CRC (4861 colours) in simulation before the next one starts.
+
+## 1. Block diagram
+
+```
+          GP0 (regs)        ACP (coherent)         HP0..HP3 (bulk)
+              |                  |                       |
+        +-----+------------------+-----------------------+------+
+        |  FABRIC: one register map + MEMORY SYSTEM (mclk)      |
+        |  reg xbar | GPU MMU (walker + TLBs) | arbiter 4xHP+ACP |
+        +---+-----------+-----------+-----------+-----------+----+
+            |           |           |           |           |
+          CP (CC)  ->  VFU   ->   VSU    ->   SETUP  ->  RASTER/TMU/ROP
+         vclk        vclk       vclk     vclk or cclk      cclk
+            \___________ stats/trace taps on every stage ________/
+```
+
+Clock domains (kept, per JoyBed): mclk = memory system (fastest that closes), vclk = CP/VFU/VSU, cclk = raster/TMU/ROP, pclk = scanout (video mode).
+Rule: every domain crossing is an `afifo` on a defined stream or the register bus. No ad hoc CDC anywhere.
+
+## 2. Stream protocol (all inter-stage links)
+
+AXI-Stream style: `tvalid/tready/tdata/tlast` + `tuser` = 8-bit draw tag. Header beat first, `tlast` on the final beat.
+
+Header word (32 bit, low word of the first beat):
+
+| bits | field |
+|---|---|
+| 31:28 | class: 0 NOP, 1 STATE, 2 VERTEX, 3 PRIM, 4 SETUP, 5 FENCE, 6 MARK (trace), 7 MEMOP |
+| 27:20 | draw tag (wraps, used by stats/trace and fence ordering) |
+| 19:16 | flags: 0 end-of-draw, 1 end-of-frame, 2 kill (culled, drop downstream), 3 rsvd |
+| 15:0 | payload length in 32-bit words |
+
+STATE packets travel in-order with the data they apply to (no side-band MMIO writes into pipeline stages). Each stage consumes the STATE it owns (address range, section 4) and forwards the rest.
+FENCE: passes every stage in order; the last stage (ROP, after the final memory write ack) writes the fence value to the ring control block via ACP and raises the IRQ if flagged.
+
+Link widths:
+
+| link | width | payload |
+|---|---|---|
+| CP -> VFU | 32 | STATE, draw commands (VA of index/vertex buffers, counts, format) |
+| VFU -> VSU | 128 | VERTEX: vec4 slots (position, colour, texcoords...), index tag |
+| VSU -> SETUP | 128 | PRIM: 3 transformed vertices + outcode, or KILL |
+| SETUP -> RASTER | 32 | SETUP: fixed-point triangle record (section 3) |
+
+## 3. SETUP record (kills the packer and TriangleStreamF2XConverter)
+
+Exactly the values RasterIX consumes after today's F2X converter, already in fixed point:
+- bbStart, bbEnd (packed x/y), w0..w2, w0..2IncX, w0..2IncY (edge functions)
+- per attribute: value, incX, incY. Texcoords S3.28 (s, t, q, r per TMU, r only with 3D/cube), colour, specular colour, depth, fog/w, in the formats AttributeInterpolatorX already takes.
+- Field order = the current triangle stream word order minus the float words, so the RasterIX change in step 3 is "remove F2X, take SETUP directly". Exact word table to be dumped from TriangleStreamF2XConverter.v at step 3 start (single source of truth: a generated header shared by RTL, firmware and the C++ model).
+SETUP is produced by the VSU microcode (default) or a hardwired setup block later (diagram: "VSU or hardwired"); same record either way.
+
+## 4. Fabric register map (GP0, 64 KB, one map for the whole GPU)
+
+| offset | block |
+|---|---|
+| 0x0000 | ID: 'JGPU', version 3, build hash, capability bits (TMUs, 3D, cube, spec, ARB) |
+| 0x0100 | global: soft reset per block, clock-domain status, IRQ status/mask/clear |
+| 0x0400 | ring: base VA, size, head (ARM writes = doorbell), tail (read), fence base/last value |
+| 0x1000 | MMU: page table base (PA), enable, TLB flush (all / by VA), fault status + fault VA |
+| 0x2000 | memory system: port/class map, per-class QoS (outstanding limits), bandwidth counters |
+| 0x3000 | CP (CC): boot vector, IRAM/ROM window, halt/step, debug |
+| 0x4000 | stats: JoyGpuStats unchanged (44 events, frame ring), plus per-stage stall/starve taps |
+| 0x8000 | trace / debug windows |
+
+No other MMIO. The 48 KB CC window, VSU/VFU MMIO windows and CC-RAM vertex records (seams 1-3) are gone.
+
+## 5. Unified memory (Apple-M-lite)
+
+- No fixed VRAM carve-out (the 256 MB no-map GRAM goes). All GPU buffers are ordinary Linux memory: CMA / dma-buf for driver allocations, pinned userptr pages for client memory. `glMapBuffer` hands out the GPU's own buffer.
+- GPU virtual address space: 32-bit VA, 4 KB pages, two-level table in DDR (ARM short-descriptor shape: L1 1024 x 4 B covering 4 MB each, L2 1024 x 4 B). PTE: PA[31:12], valid, writable, coherent (route via ACP), cacheable hint.
+- One walker + TLBs in the memory system replace TextureMMU x2, FramebufferMMU x2 and the VFU/VsuDma address paths. TLBs per client class, direct-mapped in LUTRAM/BRAM: texture 64 entries per TMU, framebuffer 16, vertex/index 16, CP/ring 8. Faults stop the client, latch VA + client in the MMU fault register, raise the IRQ.
+- Coherence: PTE coherent bit = 1 -> ACP (ring, fences, stats readback, small dynamic data <= ~256 KB). Coherent bit = 0 -> HP, non-coherent; the driver uses write-combined mappings or explicit cache maintenance. Full coherence at bandwidth needs ACE + SMMU (UltraScale+): out of scope.
+
+## 6. Memory system (step 4)
+
+- One arbiter on mclk, 5 masters out: HP0..HP3 + ACP. Clients in: CP/ring, VFU, TMU0, TMU1, color, depth, stencil, scanout.
+- Port map by class, not by block: scanout pinned to its own port (real-time, never starved), textures and framebuffer spread over the remaining HPs by address interleave (one DDRC port per HP pair: HP0+HP1 share one, HP2+HP3 the other, so the interleave alternates pairs first). Coherent traffic only on ACP.
+- One shared write coalescer for colour/depth/stencil instead of three StreamFramebuffer coalescers.
+- Ceiling: DDR3 x32 ~4.2 GB/s. Bandwidth, not ports, is the limit: early-Z and framebuffer compression are the next levers after rev3.
+
+## 7. CP (command processor, today's CC)
+
+- Reads the ring from DDR via ACP (doorbell = head register write), parses STATE/draw/FENCE, emits them into the pipeline. No per-triangle address pushing, no copying vertex data through its RAM.
+- Keeps firmware programmability (VexRiscv RV32IM) for state translation, ARB program upload, texture conversion/mipmap jobs (as MEMOP packets).
+
+## 8. Order (unchanged from the Dec 20 plan, step 0 dropped)
+
+1. this spec (packets, register map, VA/MMU, memory ports)  <- here
+2. VFU -> VSU as a stream (early cull/outcode in VFU, direct vertex store)
+3. SETUP -> RASTER directly (packer + F2X gone)
+4. memory system: one arbiter, one MMU, 4xHP + ACP, shared coalescer; GRAM carve-out removed
+5. CP becomes a command processor; ring on ACP; old windows removed
+Area check after every step (hierarchical yosys stat, same flow as JoyGPU.md). Stop and rethink if a step adds LUTs net.
+
+## Open decisions
+- D1 page size: 4 KB two-level (above, Linux-friendly) vs 64 KB flat table (simpler walker, wastes memory for userptr).
+- D2 setup: VSU microcode only for rev3, hardwired setup block later only if VSU becomes the bottleneck.
+- D3 scanout: keep its own HP0 path outside the MMU (physical, simplest) or put it behind the MMU (one rule for everything).
