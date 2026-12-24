@@ -528,7 +528,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [ADDR_WIDTH - 1 : 0]   step1_addr01;
     wire [ADDR_WIDTH - 1 : 0]   step1_addr10;
     wire [ADDR_WIDTH - 1 : 0]   step1_addr11;
-    localparam SMP_FIFO_LG = 4;
+    localparam SMP_FIFO_LG = 5;   // rev3: 32 deep x 32 bit groups reach BRAM_MIN_BITS -> block RAM instead of ~54 RAM32M per TMU (credit limit unchanged: same behaviour)
     localparam SMP_CREDIT_LIMIT = 8;  
     reg                         smp_credit;
     wire                        smp_unusedReady;
