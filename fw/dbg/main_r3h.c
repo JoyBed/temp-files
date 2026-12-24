@@ -1746,9 +1746,10 @@ int main(void)
         uint32_t words = h & 0xFFFFu;
         if (words > 270u) { STATS_BASE[STATS_SW_EVENT0 + 3] = 1; words = 270u; }   // oversized record: consume what fits, flag it
         for (uint32_t i = 0; i < words; i++) { while (!(RG[4] & 1u)) { } rec[1 + i] = RG[0]; }
-        { uint32_t c = h >> 24; c = c < 27u ? c : 27u; ((volatile uint32_t*)0x7780u)[c]++; }   // record histogram (PS: GP0 0x1_7780)
+        uint32_t c = h >> 24; c = c < 27u ? c : 27u; const uint32_t t0 = rdc();
         alt = rec;
         do_record(h >> 24, 1, words);
+        ((volatile uint32_t*)0x7780u)[c] += rdc() - t0;   // cycles per record type (PS: GP0 0x1_7780)
         alt = 0;
     }
 #else
