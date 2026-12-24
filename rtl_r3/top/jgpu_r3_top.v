@@ -1,3 +1,4 @@
+`default_nettype none
 // fb_top_rix + VSU/VexRiscv control plane (VsuCtl). GP0 window: offset bit 16 = 0 scanout/cmd-DMA registers (0x00..0x2F), bit 16 = 1 VsuCtl (RAM 0x0000..0xBFFF, ctl 0xC000, stats 0xE000).
 // VsuCtl DMA master (vertex / index fetch) sits on HP3; command stream selectable DMA/Vex.
 // Zybo RasterIX_EF (GL 1.3 build) + 720p60 native scanout (HDMI RGB888, VGA RGB565): PS7 HP0 scanout + HDMI (8 bit) and VGA (5/6/5). Clocks as fb_top (74.25 MHz pixel).
@@ -314,26 +315,26 @@ module jgpu_r3_top (
         .x_awid(x_awid), .x_awaddr(x_awaddr), .x_awlen(x_awlen8), .x_awsize(x_awsize3), .x_awburst(x_awburst), .x_awvalid(x_awvalid), .x_awready(x_awready),
         .x_wdata(x_wdata), .x_wstrb(x_wstrb), .x_wlast(x_wlast), .x_wvalid(x_wvalid), .x_wready(x_wready),
         .x_bid(x_bid), .x_bresp(x_bresp), .x_bvalid(x_bvalid), .x_bready(x_bready),
-        .h_arid(hp_arid), .h_araddr(hp_araddr2), .h_arlen(hp_arlen8), .h_arsize(hp_arsize3), .h_arburst(hp_arburst), .h_arvalid(hp_arvalid2), .h_arready(hp_arready2),
-        .h_rid(hp_rid), .h_rdata(hp_rdata2), .h_rresp(hp_rresp), .h_rlast(hp_rlast2), .h_rvalid(hp_rvalid2), .h_rready(hp_rready2),
-        .h_awid(hp_awid), .h_awaddr(hp_awaddr2), .h_awlen(hp_awlen8), .h_awsize(hp_awsize3), .h_awburst(hp_awburst), .h_awvalid(hp_awvalid2), .h_awready(hp_awready2),
-        .h_wdata(hp_wdata2), .h_wstrb(hp_wstrb2), .h_wlast(hp_wlast2), .h_wvalid(hp_wvalid2), .h_wready(hp_wready2),
-        .h_bid(hp_bid), .h_bresp(hp_bresp), .h_bvalid(hp_bvalid2), .h_bready(hp_bready2),
+        .h_arid(ms_arid), .h_araddr(ms_araddr2), .h_arlen(ms_arlen8), .h_arsize(ms_arsize3), .h_arburst(ms_arburst), .h_arvalid(ms_arvalid2), .h_arready(ms_arready2),
+        .h_rid(ms_rid), .h_rdata(ms_rdata2), .h_rresp(ms_rresp), .h_rlast(ms_rlast2), .h_rvalid(ms_rvalid2), .h_rready(ms_rready2),
+        .h_awid(ms_awid), .h_awaddr(ms_awaddr2), .h_awlen(ms_awlen8), .h_awsize(ms_awsize3), .h_awburst(ms_awburst), .h_awvalid(ms_awvalid2), .h_awready(ms_awready2),
+        .h_wdata(ms_wdata2), .h_wstrb(ms_wstrb2), .h_wlast(ms_wlast2), .h_wvalid(ms_wvalid2), .h_wready(ms_wready2),
+        .h_bid(ms_bid), .h_bresp(ms_bresp), .h_bvalid(ms_bvalid2), .h_bready(ms_bready2),
         .v_araddr(32'd0), .v_arvalid(1'b0), .v_arready(), .p3_araddr(), .p3_arvalid(), .p3_arready(1'b0),
         .v_awaddr(32'd0), .v_awvalid(1'b0), .v_awready(), .p3_awaddr(), .p3_awvalid(), .p3_awready(1'b0),
         .acp_araddr(w_acp_araddr), .acp_arvalid(w_acp_arvalid), .acp_arready(w_acp_arready), .acp_rdata(w_acp_rdata), .acp_rvalid(w_acp_rvalid), .acp_rready());
-    assign h0_arid = hp_arid[5:0];  assign h1_arid = hp_arid[11:6];  assign h0_araddr = hp_araddr2[31:0]; assign h1_araddr = hp_araddr2[63:32];
-    assign h0_arlen = hp_arlen8[3:0]; assign h1_arlen = hp_arlen8[11:8]; assign h0_arsize = hp_arsize3[1:0]; assign h1_arsize = hp_arsize3[4:3];
-    assign h0_arburst = hp_arburst[1:0]; assign h1_arburst = hp_arburst[3:2]; assign {h1_arvalid, h0_arvalid} = hp_arvalid2; assign hp_arready2 = {h1_arready, h0_arready};
-    assign hp_rid = {h1_rid, h0_rid}; assign hp_rdata2 = {h1_rdata, h0_rdata}; assign hp_rresp = {h1_rresp, h0_rresp}; assign hp_rlast2 = {h1_rlast, h0_rlast};
-    assign hp_rvalid2 = {h1_rvalid, h0_rvalid}; assign {h1_rready, h0_rready} = hp_rready2;
-    assign h0_awid = hp_awid[5:0];  assign h1_awid = hp_awid[11:6];  assign h0_awaddr = hp_awaddr2[31:0]; assign h1_awaddr = hp_awaddr2[63:32];
-    assign h0_awlen = hp_awlen8[3:0]; assign h1_awlen = hp_awlen8[11:8]; assign h0_awsize = hp_awsize3[1:0]; assign h1_awsize = hp_awsize3[4:3];
-    assign h0_awburst = hp_awburst[1:0]; assign h1_awburst = hp_awburst[3:2]; assign {h1_awvalid, h0_awvalid} = hp_awvalid2; assign hp_awready2 = {h1_awready, h0_awready};
-    assign h0_wdata = hp_wdata2[63:0]; assign h1_wdata = hp_wdata2[127:64]; assign h0_wstrb = hp_wstrb2[7:0]; assign h1_wstrb = hp_wstrb2[15:8];
-    assign {h1_wlast, h0_wlast} = hp_wlast2; assign {h1_wvalid, h0_wvalid} = hp_wvalid2; assign hp_wready2 = {h1_wready, h0_wready};
+    assign h0_arid = ms_arid[5:0];  assign h1_arid = ms_arid[11:6];  assign h0_araddr = ms_araddr2[31:0]; assign h1_araddr = ms_araddr2[63:32];
+    assign h0_arlen = ms_arlen8[3:0]; assign h1_arlen = ms_arlen8[11:8]; assign h0_arsize = ms_arsize3[1:0]; assign h1_arsize = ms_arsize3[4:3];
+    assign h0_arburst = ms_arburst[1:0]; assign h1_arburst = ms_arburst[3:2]; assign {h1_arvalid, h0_arvalid} = ms_arvalid2; assign ms_arready2 = {h1_arready, h0_arready};
+    assign ms_rid = {h1_rid, h0_rid}; assign ms_rdata2 = {h1_rdata, h0_rdata}; assign ms_rresp = {h1_rresp, h0_rresp}; assign ms_rlast2 = {h1_rlast, h0_rlast};
+    assign ms_rvalid2 = {h1_rvalid, h0_rvalid}; assign {h1_rready, h0_rready} = ms_rready2;
+    assign h0_awid = ms_awid[5:0];  assign h1_awid = ms_awid[11:6];  assign h0_awaddr = ms_awaddr2[31:0]; assign h1_awaddr = ms_awaddr2[63:32];
+    assign h0_awlen = ms_awlen8[3:0]; assign h1_awlen = ms_awlen8[11:8]; assign h0_awsize = ms_awsize3[1:0]; assign h1_awsize = ms_awsize3[4:3];
+    assign h0_awburst = ms_awburst[1:0]; assign h1_awburst = ms_awburst[3:2]; assign {h1_awvalid, h0_awvalid} = ms_awvalid2; assign ms_awready2 = {h1_awready, h0_awready};
+    assign h0_wdata = ms_wdata2[63:0]; assign h1_wdata = ms_wdata2[127:64]; assign h0_wstrb = ms_wstrb2[7:0]; assign h1_wstrb = ms_wstrb2[15:8];
+    assign {h1_wlast, h0_wlast} = ms_wlast2; assign {h1_wvalid, h0_wvalid} = ms_wvalid2; assign ms_wready2 = {h1_wready, h0_wready};
     assign h0_wid = x_wid; assign h1_wid = x_wid;       // AXI3 WID: the W beats on a port are the RasterIX W beats routed there
-    assign hp_bid = {h1_bid, h0_bid}; assign hp_bresp = {h1_bresp, h0_bresp}; assign hp_bvalid2 = {h1_bvalid, h0_bvalid}; assign {h1_bready, h0_bready} = hp_bready2;
+    assign ms_bid = {h1_bid, h0_bid}; assign ms_bresp = {h1_bresp, h0_bresp}; assign ms_bvalid2 = {h1_bvalid, h0_bvalid}; assign {h1_bready, h0_bready} = ms_bready2;
 
     wire tx_r, tx_g, tx_b, tx_c;
     dvi_os u_dvi (   // OSERDESE2 10:1 DDR serialisers like Digilent rgb2dvi (dvi_os.v)
@@ -356,3 +357,4 @@ module jgpu_r3_top (
     reg [9:0] fcnt; always @(posedge pclk) if (rst_p) fcnt <= 0; else if (fpulse) fcnt <= fcnt + 10'd1;
     assign led = {locked, hpd_p[1], fcnt[5:4]};
 endmodule
+`default_nettype wire
