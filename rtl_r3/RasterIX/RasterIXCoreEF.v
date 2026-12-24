@@ -263,7 +263,9 @@ module RasterIXCoreEF #(
     output wire                             perfTriangleRendering,
     output wire                             perfRasterizerStall,
     output wire perfTmu0Active,
-    output wire perfTmu1Active
+    output wire perfTmu1Active,
+    output wire [31 : 0] querySamplesPassed,
+    output wire [15 : 0] queryId
 );
     wire rstq_depth;
     (* keep *) ResetCopy rc_depth (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_depth));
@@ -347,7 +349,9 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 22;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+// rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
+localparam OP_RENDER_CONFIG_OCCLUSION_QUERY = 22 * OP_RENDER_CONFIG_REG_WIDTH;
 // rev3 (GL 1.4/1.5): second texture config word per TMU
 localparam OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 = 20 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 = 21 * OP_RENDER_CONFIG_REG_WIDTH;
@@ -1399,7 +1403,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .perfTriangleRendering(perfTriangleRendering),
         .perfRasterizerStall(perfRasterizerStall),
         .perfTmu0Active(perfTmu0Active),
-        .perfTmu1Active(perfTmu1Active)
+        .perfTmu1Active(perfTmu1Active),
+        .querySamplesPassed(querySamplesPassed),
+        .queryId(queryId)
     );
 
     assign swap_fb = colorBufferApply && colorBufferCmdSwap;

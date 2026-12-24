@@ -1,0 +1,50 @@
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:113:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  113 |                 c0 = ({ 2'b00, V00 } - { 2'b00, V10 }) + ONE_DOT_ZERO;
+      |                                                        ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:114:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  114 |                 c1 = ({ 2'b00, V01 } - { 2'b00, V11 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:115:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  115 |                 c2 = ({ 2'b00, V02 } - { 2'b00, V12 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:116:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  116 |                 c3 = ({ 2'b00, V03 } - { 2'b00, V13 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:120:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  120 |                 c0 = ({ 2'b00, V10 } - { 2'b00, V00 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:121:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  121 |                 c1 = ({ 2'b00, V11 } - { 2'b00, V01 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:122:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  122 |                 c2 = ({ 2'b00, V12 } - { 2'b00, V02 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:123:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  123 |                 c3 = ({ 2'b00, V13 } - { 2'b00, V03 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:127:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  127 |                 c0 = ({ 2'b00, V00 } + { 2'b00, V10 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:128:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  128 |                 c1 = ({ 2'b00, V01 } + { 2'b00, V11 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:129:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  129 |                 c2 = ({ 2'b00, V02 } + { 2'b00, V12 }) + ONE_DOT_ZERO;
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../RasterIX/ColorMixer.v:130:56: Operator ADD expects 18 bits on the RHS, but RHS's VARREF 'ONE_DOT_ZERO' generates 16 bits.
+                                                        : ... note: In instance 'PerFragmentPipeline.colorBlender.colorMixer'
+  130 |                 c3 = ({ 2'b00, V03 } + { 2'b00, V13 }) + ONE_DOT_ZERO;
+      |                                                        ^

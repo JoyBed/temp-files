@@ -25,6 +25,9 @@ module PerFragmentPipeline
     input  wire [31 : 0]                            conf,
     input  wire [31 : 0]                            confFeatureEnable,
     input  wire [31 : 0]                            confStencilBufferConfig,
+    input  wire [31 : 0]                            confOcclusionQuery,
+    output reg  [31 : 0]                            querySamplesPassed,
+    output reg  [15 : 0]                            queryId,
     input  wire [PIXEL_WIDTH - 1 : 0]               confBlendColor,
 
      
@@ -132,7 +135,9 @@ localparam OP_RENDER_CONFIG_COLOR_BUFFER_ADDR = 16 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
-localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 22;
+localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+// rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
+localparam OP_RENDER_CONFIG_OCCLUSION_QUERY = 22 * OP_RENDER_CONFIG_REG_WIDTH;
 // rev3 (GL 1.4/1.5): second texture config word per TMU
 localparam OP_RENDER_CONFIG_TMU0_TEXTURE_CONFIG2 = 20 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_TMU1_TEXTURE_CONFIG2 = 21 * OP_RENDER_CONFIG_REG_WIDTH;
@@ -847,5 +852,24 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
          
         m_frag_depth_tstrb <= step1_keep & step1_writeFramebuffer & confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_DEPTH_TEST_POS];
         m_frag_stencil_tstrb <= step1_keep & step1_writeStencilBuffer;
+    end
+
+    // GL 1.5 occlusion query: fragments that pass alpha, stencil and depth test (SAMPLES_PASSED, 1 sample per pixel)
+    always @(posedge aclk)
+    begin
+        if (!resetn)
+        begin
+            querySamplesPassed <= 0;
+            queryId <= 0;
+        end
+        else if (confOcclusionQuery[31 : 16] != queryId)
+        begin
+            queryId <= confOcclusionQuery[31 : 16];
+            querySamplesPassed <= 0;
+        end
+        else if (ce && step1_valid && step1_keep && step1_writeFramebuffer && confOcclusionQuery[0])
+        begin
+            querySamplesPassed <= querySamplesPassed + 1;
+        end
     end
 endmodule

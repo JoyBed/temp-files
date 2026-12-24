@@ -66,6 +66,7 @@ module jgpu_r3_top (
     wire h0_arvalid, h0_arready, h0_rlast, h0_rvalid, h0_rready, h0_awvalid, h0_awready, h0_wlast, h0_wvalid, h0_wready, h0_bvalid, h0_bready;
     wire h1_arvalid, h1_arready, h1_rlast, h1_rvalid, h1_rready, h1_awvalid, h1_awready, h1_wlast, h1_wvalid, h1_wready, h1_bvalid, h1_bready;
     wire [63:0] h0_rdata, h0_wdata, h1_rdata, h1_wdata; wire [7:0] h0_wstrb, h1_wstrb;
+    wire [31:0] q_samples; wire [15:0] q_id;   // occlusion query result (GL 1.5)
     wire [31:0] a_araddr; wire [3:0] a_arlen; wire a_arvalid, a_arready, a_rlast, a_rvalid, a_rready; wire [63:0] a_rdata;
     PS7 u_ps7 (
         .FCLKCLK(fclk_unused), .FCLKRESETN(fclk_rstn),
@@ -194,6 +195,7 @@ module jgpu_r3_top (
     wire [5:0] rg_addr = wfire ? l_awaddr[5:0] : l_araddr[5:0];
     // ---------------- rev3 memory system registers, GP0 0x1000 (REV3_SPEC 4)
     //   0x00 CTL {tlb_flush@1 (self clearing), mmu_en@0}  0x04 PT_BASE  0x08/0x0C ROUTE_AR lo/hi  0x10/0x14 ROUTE_AW lo/hi
+    //   0x24 R occlusion query SAMPLES_PASSED  0x28 R query id (GL 1.5, RENDER_CONFIG reg 22)
     //   0x18 R FAULT_SRC {rix AR@0, rix AW@1, ...} W any = clear   0x1C R FAULT_VA   0x20 R ID 'JGP3'
     reg mm_en, mm_flush; reg [31:0] mm_pt; reg [63:0] mm_rar, mm_raw; reg mm_fclr;
     wire [3:0] mm_fault, mm_fsrc; wire [31:0] mm_fva; wire [3:0] mm_miss;
@@ -213,7 +215,8 @@ module jgpu_r3_top (
                            (l_araddr[5:2] == 4'h2) ? mm_rar[31:0] : (l_araddr[5:2] == 4'h3) ? mm_rar[63:32] :
                            (l_araddr[5:2] == 4'h4) ? mm_raw[31:0] : (l_araddr[5:2] == 4'h5) ? mm_raw[63:32] :
                            (l_araddr[5:2] == 4'h6) ? {28'd0, mm_fsrc} : (l_araddr[5:2] == 4'h7) ? mm_fva :
-                           (l_araddr[5:2] == 4'h8) ? 32'h4A475033 : 32'd0;
+                           (l_araddr[5:2] == 4'h8) ? 32'h4A475033 :
+                           (l_araddr[5:2] == 4'h9) ? q_samples : (l_araddr[5:2] == 4'hA) ? {16'd0, q_id} : 32'd0;   // 0x24 occlusion samples, 0x28 query id (read when the core is idle)
 
     // ---------------- cclk <-> pclk crossings (cdc_scan.v)
     wire swap_fb, swap_fb_vs; wire [31:0] fb_addr; wire fb_swapped;
@@ -301,7 +304,7 @@ module jgpu_r3_top (
         .m_axi_arid(x_arid), .m_axi_araddr(x_araddr29), .m_axi_arlen(x_arlen8), .m_axi_arsize(x_arsize3), .m_axi_arburst(x_arburst),
         .m_axi_arlock(x_arlock), .m_axi_arcache(), .m_axi_arprot(), .m_axi_arvalid(x_arvalid), .m_axi_arready(x_arready),
         .m_axi_rid(x_rid), .m_axi_rdata(x_rdata), .m_axi_rresp(x_rresp), .m_axi_rlast(x_rlast), .m_axi_rvalid(x_rvalid), .m_axi_rready(x_rready),
-        .idle(rix_idle), .perfBusy(pf_busy), .perfTriangleRendering(pf_tri), .perfRasterizerStall(pf_stall), .perfTmu0Active(pf_t0), .perfTmu1Active(pf_t1));
+        .idle(rix_idle), .perfBusy(pf_busy), .perfTriangleRendering(pf_tri), .perfRasterizerStall(pf_stall), .perfTmu0Active(pf_t0), .perfTmu1Active(pf_t1), .querySamplesPassed(q_samples), .queryId(q_id));
     assign x_arlen = x_arlen8[3:0]; assign x_awlen = x_awlen8[3:0]; assign x_arsize = x_arsize3[1:0]; assign x_awsize = x_awsize3[1:0];
     // ---------------- rev3 memory system: GPU MMU (VA = GRAM_BASE | RasterIX offset) + ID-class split onto HP1 / HP2
     wire [15:0] ms_arlen8, ms_awlen8; wire [5:0] ms_arsize3, ms_awsize3;

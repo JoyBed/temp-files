@@ -174,7 +174,9 @@ module RasterIX_EF #(
     output wire                             perfRasterizerStall,
     output wire perfTmu0Active,
     output wire perfTmu1Active,
-    output wire [11:0] perfClient
+    output wire [11:0] perfClient,
+    output wire [31:0] querySamplesPassed,
+    output wire [15:0] queryId
 );
     wire rstq_dma;
     (* keep *) ResetCopy rc_dma (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_dma));
@@ -807,7 +809,9 @@ module RasterIX_EF #(
         .perfTriangleRendering(perfTriangleRendering),
         .perfRasterizerStall(perfRasterizerStall),
         .perfTmu0Active(perfTmu0Active),
-        .perfTmu1Active(perfTmu1Active)
+        .perfTmu1Active(perfTmu1Active),
+        .querySamplesPassed(querySamplesPassed),
+        .queryId(queryId)
     );
 
      
