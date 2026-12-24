@@ -84,6 +84,9 @@ localparam RR_CMD_POP = 6'b100000,
     // 3 interpolation channels and a color sum before the fog. Must match RenderConfig::ENABLE_SEPARATE_SPECULAR (RIX_CORE_ENABLE_SEPARATE_SPECULAR)
     // in the driver. When disabled, it costs no logic.
     parameter ENABLE_SEPARATE_SPECULAR = 0,
+    // rev3 GL 1.4 fog coordinate: 3 more triangle stream words (FOG, FOG_X, FOG_Y, S7.24 fog factor) behind the R words,
+    // one interpolation channel, and RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG selects it instead of the depth LUT in the fog unit.
+    parameter ENABLE_VERTEX_FOG = 0,
     // Enables 3D textures (GL_TEXTURE_3D). It adds 3 words (R, R_X, R_Y) per TMU to the triangle stream (behind the texture and
     // secondary color words), an interpolation channel for R and slice addressing/filtering in the TMU. Must match
     // RenderConfig::ENABLE_TEXTURE_3D (RIX_CORE_ENABLE_TEXTURE_3D) in the driver. When disabled, it costs no logic.
@@ -331,6 +334,8 @@ localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH; // constant color for glBlendColor (RGBA, see PixelUtil.vh)
 localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
+
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
 localparam OP_RENDER_CONFIG_OCCLUSION_QUERY = 22 * OP_RENDER_CONFIG_REG_WIDTH;
 // rev3 (GL 1.4/1.5): second texture config word per TMU
@@ -945,7 +950,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     localparam TRIANGLE_STREAM_TEXTURE_END = ENABLE_SECOND_TMU ? TRIANGLE_STREAM_SIZE : (TRIANGLE_STREAM_INC_TEX0_Q_Y + 1);
     localparam TRIANGLE_STREAM_SPECULAR_WORDS = ENABLE_SEPARATE_SPECULAR ? 9 : 0;
     localparam TRIANGLE_STREAM_TEX_R_WORDS = ENABLE_TEXTURE_3D ? (TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU * (ENABLE_SECOND_TMU ? 2 : 1)) : 0;
-    localparam TRIANGLE_STREAM_WORD_COUNT = TRIANGLE_STREAM_TEXTURE_END + TRIANGLE_STREAM_SPECULAR_WORDS + TRIANGLE_STREAM_TEX_R_WORDS;
+    localparam TRIANGLE_STREAM_FOG_WORDS = ENABLE_VERTEX_FOG ? 3 : 0;
+    localparam TRIANGLE_STREAM_WORD_COUNT = TRIANGLE_STREAM_TEXTURE_END + TRIANGLE_STREAM_SPECULAR_WORDS + TRIANGLE_STREAM_TEX_R_WORDS + TRIANGLE_STREAM_FOG_WORDS;
     wire [(TRIANGLE_STREAM_PARAM_SIZE * TRIANGLE_STREAM_SIZE) - 1 : 0] triangleParams;
     wire [(TRIANGLE_STREAM_PARAM_SIZE * TRIANGLE_STREAM_WORD_COUNT) - 1 : 0] triangleStreamParams;
     assign triangleParams[0 +: TRIANGLE_STREAM_PARAM_SIZE * TRIANGLE_STREAM_TEXTURE_END] = triangleStreamParams[0 +: TRIANGLE_STREAM_PARAM_SIZE * TRIANGLE_STREAM_TEXTURE_END];
@@ -960,6 +966,19 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         else
         begin
             assign triangleSpecularParams = 0;
+        end
+    endgenerate
+
+    // Fog factor words (rev3): FOG, FOG_X, FOG_Y
+    wire [(TRIANGLE_STREAM_PARAM_SIZE * 3) - 1 : 0] triangleFogParams;
+    generate
+        if (ENABLE_VERTEX_FOG)
+        begin
+            assign triangleFogParams = triangleStreamParams[TRIANGLE_STREAM_PARAM_SIZE * (TRIANGLE_STREAM_TEXTURE_END + TRIANGLE_STREAM_SPECULAR_WORDS + TRIANGLE_STREAM_TEX_R_WORDS) +: TRIANGLE_STREAM_PARAM_SIZE * 3];
+        end
+        else
+        begin
+            assign triangleFogParams = 0;
         end
     endgenerate
 
@@ -1015,6 +1034,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             TriangleStreamF2XConverter #(
                 .ENABLE_SECOND_TMU(ENABLE_SECOND_TMU),
                 .ENABLE_SEPARATE_SPECULAR(ENABLE_SEPARATE_SPECULAR),
+                .ENABLE_VERTEX_FOG(ENABLE_VERTEX_FOG),
                 .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D)
             ) triangleStreamF2XConverter (
                 .aclk(aclk),
@@ -1783,6 +1803,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0]    alrp_tspecular_b;
     wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0]    alrp_tspecular_g;
     wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0]    alrp_tspecular_r;
+    wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0]    alrp_tfog;
 
     // Credit based decoupling of the attribute interpolator: the interpolator pipeline free-runs (ce = 1)
     // and a FIFO absorbs the backpressure. This removes the huge global stall/CE fanout (~10k sinks).
@@ -1816,8 +1837,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0] alri_tspecular_b;
     wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0] alri_tspecular_g;
     wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0] alri_tspecular_r;
+    wire [COLOR_SUB_PIXEL_WIDTH - 1 : 0] alri_tfog;
     assign alri_tready = 1'b1;
-    localparam ALRP_BW = 1 + 1 + 1 + SCREEN_POS_WIDTH + SCREEN_POS_WIDTH + INDEX_WIDTH + ATTRIBUTE_SIZE + 32 + 32 + 32 + 32 + 32 + 32 + 32 + 32 + 32 + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH;
+    localparam ALRP_BW = 1 + 1 + 1 + SCREEN_POS_WIDTH + SCREEN_POS_WIDTH + INDEX_WIDTH + ATTRIBUTE_SIZE + 32 + 32 + 32 + 32 + 32 + 32 + 32 + 32 + 32 + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH + COLOR_SUB_PIXEL_WIDTH;   // + fog factor (constant 0 without ENABLE_VERTEX_FOG)
     generate
         if (!ENABLE_RASTERIZER_FLOAT_INTERPOLATION)
         begin
@@ -1893,6 +1915,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .specular_r_inc_y(triangleSpecularParams[6 * TRIANGLE_STREAM_PARAM_SIZE +: TRIANGLE_STREAM_PARAM_SIZE]),
                 .specular_g_inc_y(triangleSpecularParams[7 * TRIANGLE_STREAM_PARAM_SIZE +: TRIANGLE_STREAM_PARAM_SIZE]),
                 .specular_b_inc_y(triangleSpecularParams[8 * TRIANGLE_STREAM_PARAM_SIZE +: TRIANGLE_STREAM_PARAM_SIZE]),
+                .fog(triangleFogParams[0 * TRIANGLE_STREAM_PARAM_SIZE +: TRIANGLE_STREAM_PARAM_SIZE]),
+                .fog_inc_x(triangleFogParams[1 * TRIANGLE_STREAM_PARAM_SIZE +: TRIANGLE_STREAM_PARAM_SIZE]),
+                .fog_inc_y(triangleFogParams[2 * TRIANGLE_STREAM_PARAM_SIZE +: TRIANGLE_STREAM_PARAM_SIZE]),
 
                 .m_attrb_tready(alri_tready),
                 .m_attrb_tvalid(alri_tvalid),
@@ -1918,8 +1943,10 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .m_attrb_tcolor_r(alri_tcolor_r),
                 .m_attrb_tspecular_b(alri_tspecular_b),
                 .m_attrb_tspecular_g(alri_tspecular_g),
-                .m_attrb_tspecular_r(alri_tspecular_r)
+                .m_attrb_tspecular_r(alri_tspecular_r),
+                .m_attrb_tfog(alri_tfog)
             );
+            defparam attributeInterpolator.ENABLE_VERTEX_FOG = ENABLE_VERTEX_FOG;
             defparam attributeInterpolator.INDEX_WIDTH = INDEX_WIDTH;
             defparam attributeInterpolator.SCREEN_POS_WIDTH = SCREEN_POS_WIDTH;
             defparam attributeInterpolator.ENABLE_LOD_CALC = ENABLE_MIPMAPPING;
@@ -2121,6 +2148,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .m_ftx_tspecular_g(alri_tspecular_g),
                 .m_ftx_tspecular_r(alri_tspecular_r)
             );
+            assign alri_tfog = 0;   // vertex fog only on the fixed point interpolator
             defparam af2x.INDEX_WIDTH = INDEX_WIDTH;
             defparam af2x.SCREEN_POS_WIDTH = SCREEN_POS_WIDTH;
             defparam af2x.ENABLE_LOD_CALC = ENABLE_MIPMAPPING;
@@ -2152,7 +2180,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .i_clk(aclk),
         .i_reset(!resetn),
         .i_wr(alri_tvalid),
-        .i_data({ alri_tpixel, alri_tlast, alri_tkeep, alri_tspx, alri_tspy, alri_tindex, alri_tdepth_w, alri_tdepth_z, alri_ttexture0_t, alri_ttexture0_s, alri_tmipmap0_t, alri_tmipmap0_s, alri_ttexture1_t, alri_ttexture1_s, alri_tmipmap1_t, alri_tmipmap1_s, alri_tcolor_a, alri_tcolor_b, alri_tcolor_g, alri_tcolor_r, alri_tspecular_b, alri_tspecular_g, alri_tspecular_r }),
+        .i_data({ alri_tpixel, alri_tlast, alri_tkeep, alri_tspx, alri_tspy, alri_tindex, alri_tdepth_w, alri_tdepth_z, alri_ttexture0_t, alri_ttexture0_s, alri_tmipmap0_t, alri_tmipmap0_s, alri_ttexture1_t, alri_ttexture1_s, alri_tmipmap1_t, alri_tmipmap1_s, alri_tcolor_a, alri_tcolor_b, alri_tcolor_g, alri_tcolor_r, alri_tspecular_b, alri_tspecular_g, alri_tspecular_r, alri_tfog }),
         .o_full(),
         .o_fill(alrp_fifo_fill),
         .i_rd(alrp_tready),
@@ -2160,7 +2188,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .o_empty(alrp_fifo_empty)
     );
     assign alrp_tvalid = !alrp_fifo_empty;
-    assign { alrp_tpixel, alrp_tlast, alrp_tkeep, alrp_tspx, alrp_tspy, alrp_tindex, alrp_tdepth_w, alrp_tdepth_z, alrp_ttexture0_t, alrp_ttexture0_s, alrp_tmipmap0_t, alrp_tmipmap0_s, alrp_ttexture1_t, alrp_ttexture1_s, alrp_tmipmap1_t, alrp_tmipmap1_s, alrp_tcolor_a, alrp_tcolor_b, alrp_tcolor_g, alrp_tcolor_r, alrp_tspecular_b, alrp_tspecular_g, alrp_tspecular_r } = alrp_fifo_data;
+    assign { alrp_tpixel, alrp_tlast, alrp_tkeep, alrp_tspx, alrp_tspy, alrp_tindex, alrp_tdepth_w, alrp_tdepth_z, alrp_ttexture0_t, alrp_ttexture0_s, alrp_tmipmap0_t, alrp_tmipmap0_s, alrp_ttexture1_t, alrp_ttexture1_s, alrp_tmipmap1_t, alrp_tmipmap1_s, alrp_tcolor_a, alrp_tcolor_b, alrp_tcolor_g, alrp_tcolor_r, alrp_tspecular_b, alrp_tspecular_g, alrp_tspecular_r, alrp_tfog } = alrp_fifo_data;
 
     ////////////////////////////////////////////////////////////////////////////
     // STEP 4
@@ -2226,6 +2254,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .s_attrb_tspecular_b(alrp_tspecular_b),
         .s_attrb_tspecular_g(alrp_tspecular_g),
         .s_attrb_tspecular_r(alrp_tspecular_r),
+        .s_attrb_tfog(alrp_tfog),
 
         .m_tr0_valid(tr0_valid),
         .m_tr0_ready(tr0_ready),
@@ -2276,6 +2305,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     defparam pixelPipeline.ENABLE_TEXTURE_FILTERING = ENABLE_TEXTURE_FILTERING;
     defparam pixelPipeline.ENABLE_FOG = ENABLE_FOG;
     defparam pixelPipeline.ENABLE_SEPARATE_SPECULAR = ENABLE_SEPARATE_SPECULAR;
+    defparam pixelPipeline.ENABLE_VERTEX_FOG = ENABLE_VERTEX_FOG;
 
     ////////////////////////////////////////////////////////////////////////////
     // STEP 5

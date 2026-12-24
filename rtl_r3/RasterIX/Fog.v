@@ -27,6 +27,8 @@ module Fog
     input  wire                         s_valid,
     input  wire [USER_WIDTH - 1 : 0]    s_user,
     input  wire [FLOAT_SIZE - 1 : 0]    s_depth,
+    input  wire                         confVertexFog,      // rev3: use the interpolated per-vertex fog factor instead of LUT(depth)
+    input  wire [SUB_PIXEL_WIDTH - 1 : 0] s_vertexFog,      // fog factor, all ones = no fog
     input  wire [PIXEL_WIDTH - 1 : 0]   s_texelColor,
     
      
@@ -67,6 +69,8 @@ module Fog
         })
     );
 
+    wire [SUB_PIXEL_WIDTH - 1 : 0] step0_vertexFog;   // aligned with step0_fogIntensity (2 cycles, like the LUT path)
+    ValueDelay #(.VALUE_SIZE(SUB_PIXEL_WIDTH), .DELAY(2)) step0_vertexFogDelay (.clk(aclk), .ce(ce), .in(s_vertexFog), .out(step0_vertexFog));
     FunctionInterpolator step0_calculateFogIntensity (
         .aclk(aclk), 
         .resetn(resetn), 
@@ -115,7 +119,7 @@ module Fog
         .resetn(resetn),
         .ce(ce),
 
-        .intensity((step0_fogIntensity[22]) ? 16'hffff : step0_fogIntensity[22 - 16 +: 16]),
+        .intensity(confVertexFog ? {step0_vertexFog, step0_vertexFog} : (step0_fogIntensity[22]) ? 16'hffff : step0_fogIntensity[22 - 16 +: 16]),
         .colorA(step0_texelColor),
         .colorB(confFogColor),
 

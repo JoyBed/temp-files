@@ -290,7 +290,7 @@ module jgpu_r3_top (
     wire [27:0] x_awaddr29, x_araddr29, fb_addr29; // 256 MB GRAM window; offsets inside it, GRAM_BASE is added here
     assign x_awaddr = GRAM_BASE | {4'b0000, x_awaddr29}; assign x_araddr = GRAM_BASE | {4'b0000, x_araddr29}; assign fb_addr = GRAM_BASE | {4'b0000, fb_addr29};
     RasterIX_EF #(
-        .DATA_WIDTH(64), .ADDR_WIDTH(28), .ID_WIDTH(6), .TMU_COUNT(2), .ENABLE_TEXTURE_CACHE(1), .TEXTURE_CACHE_SIZE(65536), .TEXTURE_PAGE_SIZE(16384), .ENABLE_TEXTURE_3D(1), .ENABLE_CUBE_MAP(1), .ENABLE_SEPARATE_SPECULAR(1),
+        .DATA_WIDTH(64), .ADDR_WIDTH(28), .ID_WIDTH(6), .TMU_COUNT(2), .ENABLE_TEXTURE_CACHE(1), .TEXTURE_CACHE_SIZE(65536), .TEXTURE_PAGE_SIZE(16384), .ENABLE_TEXTURE_3D(1), .ENABLE_CUBE_MAP(1), .ENABLE_SEPARATE_SPECULAR(1), .ENABLE_VERTEX_FOG(1),
         .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(0)
     ) u_rix (
         .aclk(cclk), .resetn(aresetn && !rix_hold),

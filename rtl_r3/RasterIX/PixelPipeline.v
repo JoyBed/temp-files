@@ -13,7 +13,8 @@ module PixelPipeline
     parameter ENABLE_TEXTURE_3D = 0,
     parameter ENABLE_FOG = 1,
     parameter ENABLE_SEPARATE_SPECULAR = 0,
-    localparam SPECULAR_WIDTH = ENABLE_SEPARATE_SPECULAR ? (3 * SUB_PIXEL_WIDTH) : 1,
+    parameter ENABLE_VERTEX_FOG = 0,
+    localparam SPECULAR_WIDTH = (ENABLE_SEPARATE_SPECULAR ? (3 * SUB_PIXEL_WIDTH) : 1) + (ENABLE_VERTEX_FOG ? SUB_PIXEL_WIDTH : 0),   // {specular rgb, fog factor}
     parameter SCREEN_POS_WIDTH = 11,
     localparam KEEP_WIDTH = 1,
     localparam ATTRIBUTE_SIZE = 32
@@ -61,6 +62,7 @@ module PixelPipeline
     input  wire [SUB_PIXEL_WIDTH - 1 : 0]           s_attrb_tspecular_b,  
     input  wire [SUB_PIXEL_WIDTH - 1 : 0]           s_attrb_tspecular_g,  
     input  wire [SUB_PIXEL_WIDTH - 1 : 0]           s_attrb_tspecular_r,  
+    input  wire [SUB_PIXEL_WIDTH - 1 : 0]           s_attrb_tfog,
     output wire                                     m_tr0_valid,
     input  wire                                     m_tr0_ready,
     output wire [TEX_ADDR_WIDTH - 1 : 0]            m_tr0_addr_00,
@@ -132,6 +134,8 @@ localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
 localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
+
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
 localparam OP_RENDER_CONFIG_OCCLUSION_QUERY = 22 * OP_RENDER_CONFIG_REG_WIDTH;
 // rev3 (GL 1.4/1.5): second texture config word per TMU
@@ -436,13 +440,18 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire [SPECULAR_WIDTH - 1 : 0]           step1_specular;
     wire [SPECULAR_WIDTH - 1 : 0]           step0_specular;
     generate
+        localparam SPW = SPECULAR_WIDTH - (ENABLE_VERTEX_FOG ? SUB_PIXEL_WIDTH : 0);
         if (ENABLE_SEPARATE_SPECULAR)
         begin
-            assign step0_specular = { s_attrb_tspecular_r, s_attrb_tspecular_g, s_attrb_tspecular_b };
+            assign step0_specular[SPECULAR_WIDTH - 1 -: 3 * SUB_PIXEL_WIDTH] = { s_attrb_tspecular_r, s_attrb_tspecular_g, s_attrb_tspecular_b };
         end
         else
         begin
-            assign step0_specular = 0;
+            assign step0_specular[SPECULAR_WIDTH - 1] = 0;
+        end
+        if (ENABLE_VERTEX_FOG)
+        begin
+            assign step0_specular[0 +: SUB_PIXEL_WIDTH] = s_attrb_tfog;
         end
     endgenerate
     wire [31 : 0]                           step1_texture1S;
@@ -631,7 +640,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .SUB_PIXEL_WIDTH(SUB_PIXEL_WIDTH)
             ) colorSum (
                 .color(step2_fragmentColor),
-                .secondaryColor(step2_specular),
+                .secondaryColor(step2_specular[SPECULAR_WIDTH - 1 -: 3 * SUB_PIXEL_WIDTH]),
                 .colorSum(step2_colorSum)
             );
         end
@@ -675,7 +684,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     step2_keep,
                     step2_last
                 }),
-                .s_depth({ step2_depthWFloat, { (32 - FLOAT_SIZE) { 1'b0 } } }),  
+                .s_depth({ step2_depthWFloat, { (32 - FLOAT_SIZE) { 1'b0 } } }),
+                .confVertexFog(ENABLE_VERTEX_FOG && confFeatureEnable[RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS]),
+                .s_vertexFog(ENABLE_VERTEX_FOG ? step2_specular[0 +: SUB_PIXEL_WIDTH] : {SUB_PIXEL_WIDTH{1'b1}}),
                 .s_texelColor(step2_colorSum),
                 .m_ready(step3_ready),
                 .m_valid(step3_valid),

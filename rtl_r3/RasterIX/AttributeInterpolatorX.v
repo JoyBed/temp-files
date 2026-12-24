@@ -28,6 +28,7 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
     parameter ENABLE_LOD_CALC = 1,
     parameter ENABLE_SECOND_TMU = 1,
     parameter ENABLE_SEPARATE_SPECULAR = 0,
+    parameter ENABLE_VERTEX_FOG = 0,
     parameter ENABLE_TEXTURE_3D = 0,
     // Cube maps (needs ENABLE_TEXTURE_3D): CubeMapCoordX converts the perspective corrected direction vector into face coordinates.
     // Adds CubeMapCoordX latency (6) to the pipeline.
@@ -114,6 +115,9 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
     input  wire signed [ATTRIBUTE_SIZE - 1 : 0] specular_r_inc_y,
     input  wire signed [ATTRIBUTE_SIZE - 1 : 0] specular_g_inc_y,
     input  wire signed [ATTRIBUTE_SIZE - 1 : 0] specular_b_inc_y,
+    input  wire signed [ATTRIBUTE_SIZE - 1 : 0] fog,         // S7.24 fog factor (1.0 = no fog), per vertex from the VSU
+    input  wire signed [ATTRIBUTE_SIZE - 1 : 0] fog_inc_x,
+    input  wire signed [ATTRIBUTE_SIZE - 1 : 0] fog_inc_y,
 
     // Pixel Stream Interpolated
     input  wire                                 m_attrb_tready,
@@ -140,7 +144,8 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
     output wire [SUB_PIXEL_WIDTH - 1 : 0]       m_attrb_tcolor_r, // Qn.0
     output wire [SUB_PIXEL_WIDTH - 1 : 0]       m_attrb_tspecular_b, // Qn.0
     output wire [SUB_PIXEL_WIDTH - 1 : 0]       m_attrb_tspecular_g, // Qn.0
-    output wire [SUB_PIXEL_WIDTH - 1 : 0]       m_attrb_tspecular_r // Qn.0
+    output wire [SUB_PIXEL_WIDTH - 1 : 0]       m_attrb_tspecular_r, // Qn.0
+    output wire [SUB_PIXEL_WIDTH - 1 : 0]       m_attrb_tfog // Qn.0
 );
     wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_tex0_s;
     wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_tex0_t;
@@ -171,6 +176,7 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
     wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_r;
     wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_g;
     wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_b;
+    wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_fog;
 
     wire ce;
     assign ce = m_attrb_tready;
@@ -180,6 +186,7 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
         .ENABLE_LOD_CALC(ENABLE_LOD_CALC),
         .ENABLE_SECOND_TMU(ENABLE_SECOND_TMU),
         .ENABLE_SEPARATE_SPECULAR(ENABLE_SEPARATE_SPECULAR),
+        .ENABLE_VERTEX_FOG(ENABLE_VERTEX_FOG),
         .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D)
     ) cmd (
         .aclk(aclk),
@@ -241,6 +248,9 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
         .specular_r_inc_y(specular_r_inc_y),
         .specular_g_inc_y(specular_g_inc_y),
         .specular_b_inc_y(specular_b_inc_y),
+        .fog(fog),
+        .fog_inc_x(fog_inc_x),
+        .fog_inc_y(fog_inc_y),
 
         .curr_tex0_s(curr_tex0_s),
         .curr_tex0_t(curr_tex0_t),
@@ -264,7 +274,8 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
         .curr_color_a(curr_color_a),
         .curr_specular_r(curr_specular_r),
         .curr_specular_g(curr_specular_g),
-        .curr_specular_b(curr_specular_b)
+        .curr_specular_b(curr_specular_b),
+        .curr_fog(curr_fog)
     );
 
     // 3D textures have no mipmaps, so the mipmap slot of a TMU is free. It transports r/q through the perspective correction.
@@ -466,6 +477,16 @@ localparam RR_CMD_POP = 6'b100000,    parameter INDEX_WIDTH = 32,
     // (16 cycles) and converted like the primary color: S7.8 window of the S7.24 accumulator, clamped to the sub pixel width.
     localparam PERSPECTIVE_CORRECTION_DELAY = 16 + CUBE_DELAY;
     generate
+        if (ENABLE_VERTEX_FOG)
+        begin : g_vfog
+            wire [15 : 0] fog_delayed;
+            ValueDelay #(.VALUE_SIZE(16), .DELAY(PERSPECTIVE_CORRECTION_DELAY)) fogDelay (.clk(aclk), .ce(ce), .in(curr_fog[16 +: 16]), .out(fog_delayed));
+            assign m_attrb_tfog = (fog_delayed[15]) ? 0 : (|fog_delayed[SUB_PIXEL_WIDTH +: 7]) ? { SUB_PIXEL_WIDTH { 1'b1 } } : fog_delayed[0 +: SUB_PIXEL_WIDTH];
+        end
+        else
+        begin : g_novfog
+            assign m_attrb_tfog = 0;
+        end
         if (ENABLE_SEPARATE_SPECULAR)
         begin
             wire [3 * 16 - 1 : 0] specular_delayed;

@@ -3,6 +3,7 @@ module TriangleStreamF2XConverter #(
     parameter ENABLE_SECOND_TMU = 1,
     parameter ENABLE_SEPARATE_SPECULAR = 0,
     parameter ENABLE_TEXTURE_3D = 0,
+    parameter ENABLE_VERTEX_FOG = 0,
     localparam CMD_STREAM_WIDTH = 32,
     localparam FLOAT_SIZE = CMD_STREAM_WIDTH
 )
@@ -93,6 +94,8 @@ localparam OP_RENDER_CONFIG_DEPTH_BUFFER_ADDR = 17 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_STENCIL_BUFFER_ADDR = 18 * OP_RENDER_CONFIG_REG_WIDTH;
 localparam OP_RENDER_CONFIG_FRAGMENT_BLEND_COLOR = 19 * OP_RENDER_CONFIG_REG_WIDTH;  
 localparam OP_RENDER_CONFIG_NUMBER_OR_REGS = 23;
+localparam RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG_POS = 16;   // rev3 GL 1.4 fog coordinate: fog factor per vertex (VSU), interpolated, replaces the depth LUT
+
 // rev3 (GL 1.5 occlusion query): {query id@31:16, enable@0}. A new id clears the sample counter; samples count while enabled.
 localparam OP_RENDER_CONFIG_OCCLUSION_QUERY = 22 * OP_RENDER_CONFIG_REG_WIDTH;
 // rev3 (GL 1.4/1.5): second texture config word per TMU
@@ -559,13 +562,13 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     localparam signed [ 7 : 0] DEPTH_SHIFT = -8'd30;
     localparam signed [ 7 : 0] NULL_SHIFT = 0;
 
-    reg  [ 5 : 0] index;
+    reg  [ 6 : 0] index;   // rev3: 7 bit, the stream has up to 66 words with the fog factor
     localparam TRIANGLE_STREAM_SPECULAR_WORDS = 9;
     localparam TRIANGLE_STREAM_SPECULAR_BASE = ENABLE_SECOND_TMU ? TRIANGLE_STREAM_SIZE : (TRIANGLE_STREAM_INC_TEX0_Q_Y + 1);
      
     localparam TRIANGLE_STREAM_TEX_R_WORDS = TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU * 2;
     localparam TRIANGLE_STREAM_TEX_R_BASE = TRIANGLE_STREAM_SPECULAR_BASE + (ENABLE_SEPARATE_SPECULAR ? TRIANGLE_STREAM_SPECULAR_WORDS : 0);
-    reg  [ 8 : 0] convertLut [0 : TRIANGLE_STREAM_SIZE + TRIANGLE_STREAM_SPECULAR_WORDS + TRIANGLE_STREAM_TEX_R_WORDS - 1];
+    reg  [ 8 : 0] convertLut [0 : TRIANGLE_STREAM_SIZE + TRIANGLE_STREAM_SPECULAR_WORDS + TRIANGLE_STREAM_TEX_R_WORDS + 3 - 1];
     integer texRIdx;
     integer specularIdx;
 
@@ -635,6 +638,11 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         for (texRIdx = 0; texRIdx < TRIANGLE_STREAM_TEX_R_WORDS; texRIdx = texRIdx + 1)
         begin
             convertLut[TRIANGLE_STREAM_TEX_R_BASE + texRIdx] = ENABLE_TEXTURE_3D ? { CONVERT, TEXTURE_SHIFT } : { BYPASS, NULL_SHIFT };
+        end
+        // rev3 fog factor words (FOG, FOG_X, FOG_Y), converted like a colour channel, behind the R words
+        for (texRIdx = 0; texRIdx < 3; texRIdx = texRIdx + 1)
+        begin
+            convertLut[TRIANGLE_STREAM_TEX_R_BASE + (ENABLE_TEXTURE_3D ? TRIANGLE_STREAM_TEX_R_WORDS : 0) + texRIdx] = ENABLE_VERTEX_FOG ? { CONVERT, COLOR_SHIFT } : { BYPASS, NULL_SHIFT };
         end
     end
 

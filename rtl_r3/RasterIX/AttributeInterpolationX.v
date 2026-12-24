@@ -26,6 +26,7 @@ localparam RR_CMD_PUSH = 6'b010000,
 localparam RR_CMD_POP = 6'b100000,    parameter ENABLE_LOD_CALC = 1,
     parameter ENABLE_SECOND_TMU = 1,
     parameter ENABLE_SEPARATE_SPECULAR = 0,
+    parameter ENABLE_VERTEX_FOG = 0,
     parameter ENABLE_TEXTURE_3D = 0,
 
     localparam ATTRIBUTE_SIZE = 32
@@ -92,6 +93,9 @@ localparam RR_CMD_POP = 6'b100000,    parameter ENABLE_LOD_CALC = 1,
     input  wire signed [ATTRIBUTE_SIZE - 1 : 0] specular_r_inc_y,
     input  wire signed [ATTRIBUTE_SIZE - 1 : 0] specular_g_inc_y,
     input  wire signed [ATTRIBUTE_SIZE - 1 : 0] specular_b_inc_y,
+    input  wire signed [ATTRIBUTE_SIZE - 1 : 0] fog,
+    input  wire signed [ATTRIBUTE_SIZE - 1 : 0] fog_inc_x,
+    input  wire signed [ATTRIBUTE_SIZE - 1 : 0] fog_inc_y,
 
     output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_tex0_s, // S3.28
     output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_tex0_t, // S3.28
@@ -115,7 +119,8 @@ localparam RR_CMD_POP = 6'b100000,    parameter ENABLE_LOD_CALC = 1,
     output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_color_a,
     output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_r, // S7.24
     output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_g,
-    output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_b
+    output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_specular_b,
+    output wire signed [ATTRIBUTE_SIZE - 1 : 0] curr_fog
 );
 
     ////////////////////////////////////////////////////////////////////////////
@@ -252,4 +257,11 @@ localparam RR_CMD_POP = 6'b100000,    parameter ENABLE_LOD_CALC = 1,
     assign curr_specular_r = ENABLE_SEPARATE_SPECULAR ? reg_specular_r : {ATTRIBUTE_SIZE{1'b0}};
     assign curr_specular_g = ENABLE_SEPARATE_SPECULAR ? reg_specular_g : {ATTRIBUTE_SIZE{1'b0}};
     assign curr_specular_b = ENABLE_SEPARATE_SPECULAR ? reg_specular_b : {ATTRIBUTE_SIZE{1'b0}};
+    wire signed [ATTRIBUTE_SIZE - 1 : 0] reg_fog;
+    generate if (ENABLE_VERTEX_FOG) begin : acc_fog
+        AttributeAccumulatorX #(.ENABLE_PUSH_POP(1)) acc (.aclk(aclk), .ce(ce), .valid(valid_v[16]), .cmd(cmd), .init_val(fog), .inc_x(fog_inc_x), .inc_y(fog_inc_y), .cur(reg_fog));
+    end else begin : acc_fog
+        assign reg_fog = {ATTRIBUTE_SIZE{1'b0}};
+    end endgenerate
+    assign curr_fog = reg_fog;
 endmodule
