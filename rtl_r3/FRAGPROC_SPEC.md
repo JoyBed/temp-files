@@ -72,6 +72,19 @@ FP lands around 80–82 %: fits for Vivado, tight. If needed: drop to 2 lanes (v
 ## Milestones
 
 1. DONE (2026-12-24): JgFp core in Verilator vs a C++ model, 7200 random fragments incl. TEX with random latency and back pressure, in order out. Vivado OOC: 8.3k LUT (3.1k LUTRAM), 3.4k FF, 8 DSP.
-2. TEX path through one TMU (sim), then both.
-3. PixelPipeline integration (FP mode mux), Vivado build, board test with a GLSL shader.
-4. Driver back end + GL_VERSION 2.0 / GL_ARB_fragment_shader. Back end written (lib/vsu/FpCompile.hpp on the Pi): ARBfp1.0 -> JgFp microcode with all lowerings, 16000 cases match ArbFp::execute.
+2. DONE (2026-12-24): `fp/JgFpStage.v` behind TMU1 in `RasterIX/PixelPipeline.v`. The TMUs sample at the interpolated texcoord 0 / 1
+   as in fixed function mode; their texels are FP inputs 4 / 5 and the compiler turns `TEX/TXP texture[u], fragment.texcoord[u]` into a
+   move (no dependent reads, no TXB in v1; the t_req / t_rsp port of JgFp stays unused). Inputs: 0 primary, 1 secondary, 2 / 3 texcoord
+   0 / 1 (s, t, 0, 1), 4 / 5 texels, 6 fog factor, 7 position (x + .5, y + .5, z, w). KIL clears the keep bit (no colour / depth /
+   stencil write). Program stream: `OP_TEXTURE_STREAM` with TMU_NR 2 (older bitstreams drop it), packets IRAM / CONST / CTRL (see the
+   header of JgFpStage.v); the command parser waits for an idle pipeline before every stream, so the mode switch needs no ordering logic.
+   Stage TB (`fp/tbs`): 3 compiled programs + 2 hand ones, 15000 fragments with back pressure, conversions and datapath bit exact.
+   Found and fixed: RCP0 dropped the sign of negative inputs.
+3. Vivado build run4 (Z420), board test with a GLSL shader (joygpu-gears PRIMTEST GLSLFP quad, `fpcheck.py` on the Pi).
+4. Driver: `FragmentProgramObject` compiles to JgFp when `JOYGPU_FP=1` (preferred over the combiner matcher), `VertexPipeline::drawObjFp`
+   streams microcode / constants / control only when they change. GLSL user varyings move into texcoord sets 0 / 1 (Gl20Shader
+   remapVaryings). GL_VERSION "2.0 JoyGPU" + GL_ARB_fragment_shader with `JOYGPU_FP=1`.
+
+Known gaps of v1 (honest list for the 2.0 claim): 2 interpolated varying vec2 (MAX_VARYING_FLOATS spec minimum is 32), no dependent
+texture reads / TXB, fragment.texcoord z / w read as 0 / 1, fog coordinate source falls back to the depth (vertex fog factor needs control
+core ROM space), NPOT textures are resampled to the next power of two.
