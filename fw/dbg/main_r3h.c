@@ -897,7 +897,8 @@ static void clip_and_draw(uint32_t any)
 
 // triangle in tri[0..2] (clip space, plane distances valid): flat shading, outcodes, clip, divide, setup
 static uint32_t pre_oc[3];
-static void draw_prepared(void)
+static void draw_prepared(void);
+static void draw_prepared_i(void)
 {
     if (shade_flat) { for (int k = 1; k < 3; k++) { for (int i = 0; i < 4; i++) { T[k]->col[i] = T[0]->col[i]; T[k]->colb[i] = T[0]->colb[i]; T[k]->spec[i] = T[0]->spec[i]; T[k]->specb[i] = T[0]->specb[i]; } } }   // the first vertex provokes (ShadeModelCalc)
     LAP(0);
@@ -1005,7 +1006,8 @@ static int predict_back3(const uint32_t* a, const uint32_t* b, const uint32_t* c
     const int front = front_ccw ? !pos : pos;
     return !front;
 }
-static void vtx_get(const uint32_t v, const uint32_t k)
+static void vtx_get(const uint32_t v, const uint32_t k);
+static void vtx_get_i(const uint32_t v, const uint32_t k)
 {
     if (!ptr_mode)                                                       // flat shading edits the colours of the triangle: private copies
     {
@@ -1176,7 +1178,8 @@ static int vfu_pass1(void)                                                   // 
 #else
 #define MK(n) (g_vp2[3] = (n))
 #endif
-static void flush_chunk(void)
+static void flush_chunk(void);
+static void flush_chunk_i(void)
 {
     PROF_SCOPE(P_FLUSH);
     if (!ch_n) { return; }
@@ -1704,6 +1707,10 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
     }
 }
 
+
+static void draw_prepared(void) { const uint32_t t=rdc(); draw_prepared_i(); ((volatile uint32_t*)0x7780u)[22]+=rdc()-t; }
+static void vtx_get(const uint32_t v, const uint32_t k) { const uint32_t t=rdc(); vtx_get_i(v,k); ((volatile uint32_t*)0x7780u)[21]+=rdc()-t; }
+static void flush_chunk(void) { const uint32_t t=rdc(); flush_chunk_i(); ((volatile uint32_t*)0x7780u)[23]+=rdc()-t; }
 #ifdef ROM_PATCH
 #include "rom_patch_spec.h"
 #endif
