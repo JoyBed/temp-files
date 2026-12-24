@@ -757,7 +757,8 @@ static void pk_init(void)
     // rev3 vertex fog words behind texR (RTL ENABLE_VERTEX_FOG): constant fog factor 1.0 with zero increments until the VSU emits
     // a per-vertex factor; FEATURE_ENABLE bit 16 stays off, the fog unit keeps using LUT(depth)
     VSU_BASE[VSU_PK_CONST + 2] = 0x3f800000u;                     // 1.0f
-    for (uint32_t k = 0; k < 3; k++) { pk_entry((2u << 10) | (k ? 1u : 2u), 1); }   // FOG, FOG_X, FOG_Y (const 1 = 0)
+    // FOG (const 2 = 1.0), FOG_X, FOG_Y (const 1 = 0), then NOP words up to whole 64 byte transfers (FrameStreamingCore moves 16 word bursts)
+    { uint32_t c = 2; do { pk_entry((2u << 10) | c, 1); c = 1; } while (pk_words & 15u); }
 #endif
     VSU_BASE[VSU_PK_LEN] = pk_words;
 }
