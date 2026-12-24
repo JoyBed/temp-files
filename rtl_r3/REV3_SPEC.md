@@ -102,3 +102,7 @@ Area check after every step (hierarchical yosys stat, same flow as JoyGPU.md). S
 - D1 page size: 4 KB two-level (above, Linux-friendly) vs 64 KB flat table (simpler walker, wastes memory for userptr).
 - D2 setup: VSU microcode only for rev3, hardwired setup block later only if VSU becomes the bottleneck.
 - D3 scanout: keep its own HP0 path outside the MMU (physical, simplest) or put it behind the MMU (one rule for everything).
+
+## Progress log
+- 2026-12-24 noon: JgMmu, JgAxiSplit, JgMemSys, JgRing written, Verilator random tests pass (rtl_r3/tb/*). Coherent routing changed to per client class (an AXI ID must not split between HP and ACP).
+- Area (yosys 0.33, standalone): JgMemSys ~720 LUT + 150 RAM32M (~1.3k LUT slots), JgRing ~440 LUT + 11 RAM32M. The old MMUs it replaces are tiny (FramebufferMMU ~27 LUT x3, TextureMMU ~26 LUT + 20 RAM64M x2), so unified memory COSTS ~1.2k slots net, it does not pay for itself. TLB arrays map 1 bit per RAM32M (read and write share the index): fix pending. Options: MMU only on texture + vertex reads (framebuffers contiguous from CMA, physical), smaller PPN (18 bit for 1 GB).
