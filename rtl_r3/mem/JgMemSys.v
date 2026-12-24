@@ -57,19 +57,19 @@ module JgMemSys #(
     wire xa_v, xw_v, xa_rdy, xw_rdy, xa_coh, xw_coh, va_coh, vw_coh;
     wire xa_mrdy, xw_mrdy;
 
-    JgMmu #(.TLB_LG(5), .IS_WRITE(0)) u_xar (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
+    JgMmu #(.TLB_LG(4), .IS_WRITE(0)) u_xar (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
         .s_addr(x_araddr), .s_valid(x_arvalid), .s_ready(x_arready), .m_addr(xa_pa), .m_coherent(xa_coh), .m_valid(xa_v), .m_ready(xa_mrdy),
         .w_addr(w_addr[0]), .w_req(w_req[0]), .w_ack(w_ack[0]), .w_data(w_data),
         .fault(fault[0]), .fault_va(f_va[0]), .fault_kind(f_kind[0]), .fault_clr(fault_clr), .ev_miss(ev_tlb_miss[0]));
-    JgMmu #(.TLB_LG(4), .IS_WRITE(1)) u_xaw (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
+    JgMmu #(.TLB_LG(3), .IS_WRITE(1)) u_xaw (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
         .s_addr(x_awaddr), .s_valid(x_awvalid), .s_ready(x_awready), .m_addr(xw_pa), .m_coherent(xw_coh), .m_valid(xw_v), .m_ready(xw_mrdy),
         .w_addr(w_addr[1]), .w_req(w_req[1]), .w_ack(w_ack[1]), .w_data(w_data),
         .fault(fault[1]), .fault_va(f_va[1]), .fault_kind(f_kind[1]), .fault_clr(fault_clr), .ev_miss(ev_tlb_miss[1]));
-    JgMmu #(.TLB_LG(4), .IS_WRITE(0)) u_var (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
+    JgMmu #(.TLB_LG(3), .IS_WRITE(0)) u_var (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
         .s_addr(v_araddr), .s_valid(v_arvalid), .s_ready(v_arready), .m_addr(p3_araddr), .m_coherent(va_coh), .m_valid(p3_arvalid), .m_ready(p3_arready),
         .w_addr(w_addr[2]), .w_req(w_req[2]), .w_ack(w_ack[2]), .w_data(w_data),
         .fault(fault[2]), .fault_va(f_va[2]), .fault_kind(f_kind[2]), .fault_clr(fault_clr), .ev_miss(ev_tlb_miss[2]));
-    JgMmu #(.TLB_LG(3), .IS_WRITE(1)) u_vaw (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
+    JgMmu #(.TLB_LG(2), .IS_WRITE(1)) u_vaw (.clk(clk), .rst(rst), .enable(mmu_en), .pt_base(pt_base), .flush(tlb_flush),
         .s_addr(v_awaddr), .s_valid(v_awvalid), .s_ready(v_awready), .m_addr(p3_awaddr), .m_coherent(vw_coh), .m_valid(p3_awvalid), .m_ready(p3_awready),
         .w_addr(w_addr[3]), .w_req(w_req[3]), .w_ack(w_ack[3]), .w_data(w_data),
         .fault(fault[3]), .fault_va(f_va[3]), .fault_kind(f_kind[3]), .fault_clr(fault_clr), .ev_miss(ev_tlb_miss[3]));

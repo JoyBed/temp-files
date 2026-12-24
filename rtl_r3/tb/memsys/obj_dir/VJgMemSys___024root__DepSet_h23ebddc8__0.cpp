@@ -46,7 +46,7 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
                                    << 8U) | (IData)(vlSelf->x_wstrb)));
     vlSelf->h_araddr = (((QData)((IData)(((IData)(vlSelf->mmu_en)
                                            ? ((vlSelf->JgMemSys__DOT__u_xar__DOT__t_ppn
-                                               [(0x1fU 
+                                               [(0xfU 
                                                  & (vlSelf->x_araddr 
                                                     >> 0xcU))] 
                                                << 0xcU) 
@@ -58,7 +58,7 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
                                                        ? 
                                                       ((vlSelf->JgMemSys__DOT__u_xar__DOT__t_ppn
                                                         [
-                                                        (0x1fU 
+                                                        (0xfU 
                                                          & (vlSelf->x_araddr 
                                                             >> 0xcU))] 
                                                         << 0xcU) 
@@ -67,7 +67,7 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
                                                        : vlSelf->x_araddr))));
     vlSelf->h_awaddr = (((QData)((IData)(((IData)(vlSelf->mmu_en)
                                            ? ((vlSelf->JgMemSys__DOT__u_xaw__DOT__t_ppn
-                                               [(0xfU 
+                                               [(7U 
                                                  & (vlSelf->x_awaddr 
                                                     >> 0xcU))] 
                                                << 0xcU) 
@@ -79,7 +79,7 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
                                                        ? 
                                                       ((vlSelf->JgMemSys__DOT__u_xaw__DOT__t_ppn
                                                         [
-                                                        (0xfU 
+                                                        (7U 
                                                          & (vlSelf->x_awaddr 
                                                             >> 0xcU))] 
                                                         << 0xcU) 
@@ -88,11 +88,11 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
                                                        : vlSelf->x_awaddr))));
     if (vlSelf->mmu_en) {
         vlSelf->p3_araddr = ((vlSelf->JgMemSys__DOT__u_var__DOT__t_ppn
-                              [(0xfU & (vlSelf->v_araddr 
-                                        >> 0xcU))] 
-                              << 0xcU) | (0xfffU & vlSelf->v_araddr));
+                              [(7U & (vlSelf->v_araddr 
+                                      >> 0xcU))] << 0xcU) 
+                             | (0xfffU & vlSelf->v_araddr));
         vlSelf->p3_awaddr = ((vlSelf->JgMemSys__DOT__u_vaw__DOT__t_ppn
-                              [(7U & (vlSelf->v_awaddr 
+                              [(3U & (vlSelf->v_awaddr 
                                       >> 0xcU))] << 0xcU) 
                              | (0xfffU & vlSelf->v_awaddr));
     } else {
@@ -112,7 +112,7 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
     vlSelf->JgMemSys__DOT__u_vaw__DOT__perm = (1U & 
                                                ((IData)(vlSelf->JgMemSys__DOT__u_vaw__DOT__t_wr) 
                                                 >> 
-                                                (7U 
+                                                (3U 
                                                  & (vlSelf->v_awaddr 
                                                     >> 0xcU))));
     vlSelf->JgMemSys__DOT__u_split__DOT__b_pick = (1U 
@@ -129,7 +129,7 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
     vlSelf->JgMemSys__DOT__u_xaw__DOT__perm = (1U & 
                                                ((IData)(vlSelf->JgMemSys__DOT__u_xaw__DOT__t_wr) 
                                                 >> 
-                                                (0xfU 
+                                                (7U 
                                                  & (vlSelf->x_awaddr 
                                                     >> 0xcU))));
     vlSelf->JgMemSys__DOT__u_split__DOT__r_pick = (1U 
@@ -143,49 +143,49 @@ VL_INLINE_OPT void VJgMemSys___024root___ico_sequent__TOP__0(VJgMemSys___024root
                                                         : 
                                                        (~ (IData)(vlSelf->JgMemSys__DOT__u_split__DOT__r_sel)))));
     vlSelf->JgMemSys__DOT__u_var__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_var__DOT__t_val) 
-                                               >> (0xfU 
+                                               >> (7U 
                                                    & (vlSelf->v_araddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_var__DOT__t_tag
-                                                 [(0xfU 
+                                                 [(7U 
                                                    & (vlSelf->v_araddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->v_araddr 
-                                                  >> 0x10U)));
+                                                  >> 0xfU)));
     vlSelf->JgMemSys__DOT__u_vaw__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_vaw__DOT__t_val) 
-                                               >> (7U 
+                                               >> (3U 
                                                    & (vlSelf->v_awaddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_vaw__DOT__t_tag
-                                                 [(7U 
+                                                 [(3U 
                                                    & (vlSelf->v_awaddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->v_awaddr 
-                                                  >> 0xfU)));
-    vlSelf->JgMemSys__DOT__u_xar__DOT__hit = ((vlSelf->JgMemSys__DOT__u_xar__DOT__t_val 
-                                               >> (0x1fU 
+                                                  >> 0xeU)));
+    vlSelf->JgMemSys__DOT__u_xar__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_xar__DOT__t_val) 
+                                               >> (0xfU 
                                                    & (vlSelf->x_araddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_xar__DOT__t_tag
-                                                 [(0x1fU 
+                                                 [(0xfU 
                                                    & (vlSelf->x_araddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->x_araddr 
-                                                  >> 0x11U)));
+                                                  >> 0x10U)));
     vlSelf->JgMemSys__DOT__u_xaw__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_xaw__DOT__t_val) 
-                                               >> (0xfU 
+                                               >> (7U 
                                                    & (vlSelf->x_awaddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_xaw__DOT__t_tag
-                                                 [(0xfU 
+                                                 [(7U 
                                                    & (vlSelf->x_awaddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->x_awaddr 
-                                                  >> 0x10U)));
+                                                  >> 0xfU)));
     vlSelf->h_wvalid = ((((IData)(JgMemSys__DOT__u_split__DOT____VdfgTmp_h2a77ba03__0) 
                           & (IData)(vlSelf->JgMemSys__DOT__u_split__DOT__wp)) 
                          << 1U) | ((~ (IData)(vlSelf->JgMemSys__DOT__u_split__DOT__wp)) 
@@ -346,19 +346,19 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
     VJgMemSys__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
     VL_DEBUG_IF(VL_DBG_MSGF("+    VJgMemSys___024root___nba_sequent__TOP__0\n"); );
     // Init
-    IData/*31:0*/ JgMemSys__DOT__u_xar__DOT__t_wr;
+    SData/*15:0*/ JgMemSys__DOT__u_xar__DOT__t_wr;
     JgMemSys__DOT__u_xar__DOT__t_wr = 0;
-    IData/*31:0*/ JgMemSys__DOT__u_xar__DOT__t_coh;
+    SData/*15:0*/ JgMemSys__DOT__u_xar__DOT__t_coh;
     JgMemSys__DOT__u_xar__DOT__t_coh = 0;
-    SData/*15:0*/ JgMemSys__DOT__u_xaw__DOT__t_coh;
+    CData/*7:0*/ JgMemSys__DOT__u_xaw__DOT__t_coh;
     JgMemSys__DOT__u_xaw__DOT__t_coh = 0;
-    SData/*15:0*/ JgMemSys__DOT__u_var__DOT__t_wr;
+    CData/*7:0*/ JgMemSys__DOT__u_var__DOT__t_wr;
     JgMemSys__DOT__u_var__DOT__t_wr = 0;
-    SData/*15:0*/ JgMemSys__DOT__u_var__DOT__t_coh;
+    CData/*7:0*/ JgMemSys__DOT__u_var__DOT__t_coh;
     JgMemSys__DOT__u_var__DOT__t_coh = 0;
     CData/*0:0*/ JgMemSys__DOT__u_var__DOT__pass;
     JgMemSys__DOT__u_var__DOT__pass = 0;
-    CData/*7:0*/ JgMemSys__DOT__u_vaw__DOT__t_coh;
+    CData/*3:0*/ JgMemSys__DOT__u_vaw__DOT__t_coh;
     JgMemSys__DOT__u_vaw__DOT__t_coh = 0;
     CData/*0:0*/ JgMemSys__DOT__u_vaw__DOT__pass;
     JgMemSys__DOT__u_vaw__DOT__pass = 0;
@@ -378,49 +378,49 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
     __Vdly__JgMemSys__DOT__w_ar_done = 0;
     CData/*1:0*/ __Vdly__JgMemSys__DOT__u_xar__DOT__st;
     __Vdly__JgMemSys__DOT__u_xar__DOT__st = 0;
-    CData/*4:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_tag__v0;
+    CData/*3:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_tag__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_tag__v0 = 0;
-    SData/*14:0*/ __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_tag__v0;
+    SData/*15:0*/ __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_tag__v0;
     __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_tag__v0 = 0;
     CData/*0:0*/ __Vdlyvset__JgMemSys__DOT__u_xar__DOT__t_tag__v0;
     __Vdlyvset__JgMemSys__DOT__u_xar__DOT__t_tag__v0 = 0;
-    CData/*4:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_ppn__v0;
+    CData/*3:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_ppn__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_ppn__v0 = 0;
     IData/*19:0*/ __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_ppn__v0;
     __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_ppn__v0 = 0;
     CData/*1:0*/ __Vdly__JgMemSys__DOT__u_xaw__DOT__st;
     __Vdly__JgMemSys__DOT__u_xaw__DOT__st = 0;
-    CData/*3:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_tag__v0;
+    CData/*2:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_tag__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_tag__v0 = 0;
-    SData/*15:0*/ __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_tag__v0;
+    IData/*16:0*/ __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_tag__v0;
     __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_tag__v0 = 0;
     CData/*0:0*/ __Vdlyvset__JgMemSys__DOT__u_xaw__DOT__t_tag__v0;
     __Vdlyvset__JgMemSys__DOT__u_xaw__DOT__t_tag__v0 = 0;
-    CData/*3:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0;
+    CData/*2:0*/ __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0 = 0;
     IData/*19:0*/ __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0;
     __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0 = 0;
     CData/*1:0*/ __Vdly__JgMemSys__DOT__u_var__DOT__st;
     __Vdly__JgMemSys__DOT__u_var__DOT__st = 0;
-    CData/*3:0*/ __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_tag__v0;
+    CData/*2:0*/ __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_tag__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_tag__v0 = 0;
-    SData/*15:0*/ __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_tag__v0;
+    IData/*16:0*/ __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_tag__v0;
     __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_tag__v0 = 0;
     CData/*0:0*/ __Vdlyvset__JgMemSys__DOT__u_var__DOT__t_tag__v0;
     __Vdlyvset__JgMemSys__DOT__u_var__DOT__t_tag__v0 = 0;
-    CData/*3:0*/ __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_ppn__v0;
+    CData/*2:0*/ __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_ppn__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_ppn__v0 = 0;
     IData/*19:0*/ __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_ppn__v0;
     __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_ppn__v0 = 0;
     CData/*1:0*/ __Vdly__JgMemSys__DOT__u_vaw__DOT__st;
     __Vdly__JgMemSys__DOT__u_vaw__DOT__st = 0;
-    CData/*2:0*/ __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_tag__v0;
+    CData/*1:0*/ __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_tag__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_tag__v0 = 0;
-    IData/*16:0*/ __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_tag__v0;
+    IData/*17:0*/ __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_tag__v0;
     __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_tag__v0 = 0;
     CData/*0:0*/ __Vdlyvset__JgMemSys__DOT__u_vaw__DOT__t_tag__v0;
     __Vdlyvset__JgMemSys__DOT__u_vaw__DOT__t_tag__v0 = 0;
-    CData/*2:0*/ __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0;
+    CData/*1:0*/ __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0;
     __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0 = 0;
     IData/*19:0*/ __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0;
     __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0 = 0;
@@ -554,43 +554,38 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                 vlSelf->JgMemSys__DOT____Vcellout__u_var__w_req = 0U;
                 if ((1U & vlSelf->JgMemSys__DOT__w_data)) {
                     __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_tag__v0 
-                        = (vlSelf->v_araddr >> 0x10U);
+                        = (vlSelf->v_araddr >> 0xfU);
                     __Vdlyvset__JgMemSys__DOT__u_var__DOT__t_tag__v0 = 1U;
                     __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_tag__v0 
-                        = (0xfU & (vlSelf->v_araddr 
-                                   >> 0xcU));
+                        = (7U & (vlSelf->v_araddr >> 0xcU));
                     __Vdlyvval__JgMemSys__DOT__u_var__DOT__t_ppn__v0 
                         = (vlSelf->JgMemSys__DOT__w_data 
                            >> 0xcU);
                     __Vdlyvdim0__JgMemSys__DOT__u_var__DOT__t_ppn__v0 
-                        = (0xfU & (vlSelf->v_araddr 
-                                   >> 0xcU));
+                        = (7U & (vlSelf->v_araddr >> 0xcU));
                     vlSelf->JgMemSys__DOT__u_var__DOT__t_val 
                         = ((IData)(vlSelf->JgMemSys__DOT__u_var__DOT__t_val) 
-                           | (0xffffU & ((IData)(1U) 
-                                         << (0xfU & 
-                                             (vlSelf->v_araddr 
-                                              >> 0xcU)))));
+                           | (0xffU & ((IData)(1U) 
+                                       << (7U & (vlSelf->v_araddr 
+                                                 >> 0xcU)))));
                     JgMemSys__DOT__u_var__DOT__t_wr 
-                        = (((~ ((IData)(1U) << (0xfU 
+                        = (((~ ((IData)(1U) << (7U 
                                                 & (vlSelf->v_araddr 
                                                    >> 0xcU)))) 
                             & (IData)(JgMemSys__DOT__u_var__DOT__t_wr)) 
-                           | (0xffffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
-                                                >> 1U)) 
-                                         << (0xfU & 
-                                             (vlSelf->v_araddr 
-                                              >> 0xcU)))));
+                           | (0xffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                              >> 1U)) 
+                                       << (7U & (vlSelf->v_araddr 
+                                                 >> 0xcU)))));
                     JgMemSys__DOT__u_var__DOT__t_coh 
-                        = (((~ ((IData)(1U) << (0xfU 
+                        = (((~ ((IData)(1U) << (7U 
                                                 & (vlSelf->v_araddr 
                                                    >> 0xcU)))) 
                             & (IData)(JgMemSys__DOT__u_var__DOT__t_coh)) 
-                           | (0xffffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
-                                                >> 2U)) 
-                                         << (0xfU & 
-                                             (vlSelf->v_araddr 
-                                              >> 0xcU)))));
+                           | (0xffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                              >> 2U)) 
+                                       << (7U & (vlSelf->v_araddr 
+                                                 >> 0xcU)))));
                     __Vdly__JgMemSys__DOT__u_var__DOT__st = 0U;
                 } else {
                     vlSelf->JgMemSys__DOT____Vcellout__u_var__fault = 1U;
@@ -657,45 +652,43 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                 vlSelf->JgMemSys__DOT____Vcellout__u_xar__w_req = 0U;
                 if ((1U & vlSelf->JgMemSys__DOT__w_data)) {
                     __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_tag__v0 
-                        = (vlSelf->x_araddr >> 0x11U);
+                        = (vlSelf->x_araddr >> 0x10U);
                     __Vdlyvset__JgMemSys__DOT__u_xar__DOT__t_tag__v0 = 1U;
                     __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_tag__v0 
-                        = (0x1fU & (vlSelf->x_araddr 
-                                    >> 0xcU));
+                        = (0xfU & (vlSelf->x_araddr 
+                                   >> 0xcU));
                     __Vdlyvval__JgMemSys__DOT__u_xar__DOT__t_ppn__v0 
                         = (vlSelf->JgMemSys__DOT__w_data 
                            >> 0xcU);
                     __Vdlyvdim0__JgMemSys__DOT__u_xar__DOT__t_ppn__v0 
-                        = (0x1fU & (vlSelf->x_araddr 
-                                    >> 0xcU));
+                        = (0xfU & (vlSelf->x_araddr 
+                                   >> 0xcU));
                     vlSelf->JgMemSys__DOT__u_xar__DOT__t_val 
-                        = (vlSelf->JgMemSys__DOT__u_xar__DOT__t_val 
-                           | (0xffffffffULL & ((IData)(1U) 
-                                               << (0x1fU 
-                                                   & (vlSelf->x_araddr 
-                                                      >> 0xcU)))));
+                        = ((IData)(vlSelf->JgMemSys__DOT__u_xar__DOT__t_val) 
+                           | (0xffffU & ((IData)(1U) 
+                                         << (0xfU & 
+                                             (vlSelf->x_araddr 
+                                              >> 0xcU)))));
                     JgMemSys__DOT__u_xar__DOT__t_wr 
-                        = (((~ ((IData)(1U) << (0x1fU 
+                        = (((~ ((IData)(1U) << (0xfU 
                                                 & (vlSelf->x_araddr 
                                                    >> 0xcU)))) 
-                            & JgMemSys__DOT__u_xar__DOT__t_wr) 
-                           | (0xffffffffULL & ((1U 
-                                                & (vlSelf->JgMemSys__DOT__w_data 
-                                                   >> 1U)) 
-                                               << (0x1fU 
-                                                   & (vlSelf->x_araddr 
-                                                      >> 0xcU)))));
+                            & (IData)(JgMemSys__DOT__u_xar__DOT__t_wr)) 
+                           | (0xffffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                                >> 1U)) 
+                                         << (0xfU & 
+                                             (vlSelf->x_araddr 
+                                              >> 0xcU)))));
                     JgMemSys__DOT__u_xar__DOT__t_coh 
-                        = (((~ ((IData)(1U) << (0x1fU 
+                        = (((~ ((IData)(1U) << (0xfU 
                                                 & (vlSelf->x_araddr 
                                                    >> 0xcU)))) 
-                            & JgMemSys__DOT__u_xar__DOT__t_coh) 
-                           | (0xffffffffULL & ((1U 
-                                                & (vlSelf->JgMemSys__DOT__w_data 
-                                                   >> 2U)) 
-                                               << (0x1fU 
-                                                   & (vlSelf->x_araddr 
-                                                      >> 0xcU)))));
+                            & (IData)(JgMemSys__DOT__u_xar__DOT__t_coh)) 
+                           | (0xffffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                                >> 2U)) 
+                                         << (0xfU & 
+                                             (vlSelf->x_araddr 
+                                              >> 0xcU)))));
                     __Vdly__JgMemSys__DOT__u_xar__DOT__st = 0U;
                 } else {
                     vlSelf->JgMemSys__DOT____Vcellout__u_xar__fault = 1U;
@@ -769,38 +762,38 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                 vlSelf->JgMemSys__DOT____Vcellout__u_vaw__w_req = 0U;
                 if ((1U & vlSelf->JgMemSys__DOT__w_data)) {
                     __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_tag__v0 
-                        = (vlSelf->v_awaddr >> 0xfU);
+                        = (vlSelf->v_awaddr >> 0xeU);
                     __Vdlyvset__JgMemSys__DOT__u_vaw__DOT__t_tag__v0 = 1U;
                     __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_tag__v0 
-                        = (7U & (vlSelf->v_awaddr >> 0xcU));
+                        = (3U & (vlSelf->v_awaddr >> 0xcU));
                     __Vdlyvval__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0 
                         = (vlSelf->JgMemSys__DOT__w_data 
                            >> 0xcU);
                     __Vdlyvdim0__JgMemSys__DOT__u_vaw__DOT__t_ppn__v0 
-                        = (7U & (vlSelf->v_awaddr >> 0xcU));
+                        = (3U & (vlSelf->v_awaddr >> 0xcU));
                     vlSelf->JgMemSys__DOT__u_vaw__DOT__t_val 
                         = ((IData)(vlSelf->JgMemSys__DOT__u_vaw__DOT__t_val) 
-                           | (0xffU & ((IData)(1U) 
-                                       << (7U & (vlSelf->v_awaddr 
-                                                 >> 0xcU)))));
+                           | (0xfU & ((IData)(1U) << 
+                                      (3U & (vlSelf->v_awaddr 
+                                             >> 0xcU)))));
                     vlSelf->JgMemSys__DOT__u_vaw__DOT__t_wr 
-                        = (((~ ((IData)(1U) << (7U 
+                        = (((~ ((IData)(1U) << (3U 
                                                 & (vlSelf->v_awaddr 
                                                    >> 0xcU)))) 
                             & (IData)(vlSelf->JgMemSys__DOT__u_vaw__DOT__t_wr)) 
-                           | (0xffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
-                                              >> 1U)) 
-                                       << (7U & (vlSelf->v_awaddr 
-                                                 >> 0xcU)))));
+                           | (0xfU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                             >> 1U)) 
+                                      << (3U & (vlSelf->v_awaddr 
+                                                >> 0xcU)))));
                     JgMemSys__DOT__u_vaw__DOT__t_coh 
-                        = (((~ ((IData)(1U) << (7U 
+                        = (((~ ((IData)(1U) << (3U 
                                                 & (vlSelf->v_awaddr 
                                                    >> 0xcU)))) 
                             & (IData)(JgMemSys__DOT__u_vaw__DOT__t_coh)) 
-                           | (0xffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
-                                              >> 2U)) 
-                                       << (7U & (vlSelf->v_awaddr 
-                                                 >> 0xcU)))));
+                           | (0xfU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                             >> 2U)) 
+                                      << (3U & (vlSelf->v_awaddr 
+                                                >> 0xcU)))));
                     __Vdly__JgMemSys__DOT__u_vaw__DOT__st = 0U;
                 } else {
                     vlSelf->JgMemSys__DOT____Vcellout__u_vaw__fault = 1U;
@@ -874,43 +867,38 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                 vlSelf->JgMemSys__DOT____Vcellout__u_xaw__w_req = 0U;
                 if ((1U & vlSelf->JgMemSys__DOT__w_data)) {
                     __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_tag__v0 
-                        = (vlSelf->x_awaddr >> 0x10U);
+                        = (vlSelf->x_awaddr >> 0xfU);
                     __Vdlyvset__JgMemSys__DOT__u_xaw__DOT__t_tag__v0 = 1U;
                     __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_tag__v0 
-                        = (0xfU & (vlSelf->x_awaddr 
-                                   >> 0xcU));
+                        = (7U & (vlSelf->x_awaddr >> 0xcU));
                     __Vdlyvval__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0 
                         = (vlSelf->JgMemSys__DOT__w_data 
                            >> 0xcU);
                     __Vdlyvdim0__JgMemSys__DOT__u_xaw__DOT__t_ppn__v0 
-                        = (0xfU & (vlSelf->x_awaddr 
-                                   >> 0xcU));
+                        = (7U & (vlSelf->x_awaddr >> 0xcU));
                     vlSelf->JgMemSys__DOT__u_xaw__DOT__t_val 
                         = ((IData)(vlSelf->JgMemSys__DOT__u_xaw__DOT__t_val) 
-                           | (0xffffU & ((IData)(1U) 
-                                         << (0xfU & 
-                                             (vlSelf->x_awaddr 
-                                              >> 0xcU)))));
+                           | (0xffU & ((IData)(1U) 
+                                       << (7U & (vlSelf->x_awaddr 
+                                                 >> 0xcU)))));
                     vlSelf->JgMemSys__DOT__u_xaw__DOT__t_wr 
-                        = (((~ ((IData)(1U) << (0xfU 
+                        = (((~ ((IData)(1U) << (7U 
                                                 & (vlSelf->x_awaddr 
                                                    >> 0xcU)))) 
                             & (IData)(vlSelf->JgMemSys__DOT__u_xaw__DOT__t_wr)) 
-                           | (0xffffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
-                                                >> 1U)) 
-                                         << (0xfU & 
-                                             (vlSelf->x_awaddr 
-                                              >> 0xcU)))));
+                           | (0xffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                              >> 1U)) 
+                                       << (7U & (vlSelf->x_awaddr 
+                                                 >> 0xcU)))));
                     JgMemSys__DOT__u_xaw__DOT__t_coh 
-                        = (((~ ((IData)(1U) << (0xfU 
+                        = (((~ ((IData)(1U) << (7U 
                                                 & (vlSelf->x_awaddr 
                                                    >> 0xcU)))) 
                             & (IData)(JgMemSys__DOT__u_xaw__DOT__t_coh)) 
-                           | (0xffffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
-                                                >> 2U)) 
-                                         << (0xfU & 
-                                             (vlSelf->x_awaddr 
-                                              >> 0xcU)))));
+                           | (0xffU & ((1U & (vlSelf->JgMemSys__DOT__w_data 
+                                              >> 2U)) 
+                                       << (7U & (vlSelf->x_awaddr 
+                                                 >> 0xcU)))));
                     __Vdly__JgMemSys__DOT__u_xaw__DOT__st = 0U;
                 } else {
                     vlSelf->JgMemSys__DOT____Vcellout__u_xaw__fault = 1U;
@@ -959,11 +947,11 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
     vlSelf->JgMemSys__DOT__f_va[2U] = vlSelf->JgMemSys__DOT____Vcellout__u_var__fault_va;
     if (vlSelf->mmu_en) {
         vlSelf->p3_araddr = ((vlSelf->JgMemSys__DOT__u_var__DOT__t_ppn
-                              [(0xfU & (vlSelf->v_araddr 
-                                        >> 0xcU))] 
-                              << 0xcU) | (0xfffU & vlSelf->v_araddr));
+                              [(7U & (vlSelf->v_araddr 
+                                      >> 0xcU))] << 0xcU) 
+                             | (0xfffU & vlSelf->v_araddr));
         vlSelf->p3_awaddr = ((vlSelf->JgMemSys__DOT__u_vaw__DOT__t_ppn
-                              [(7U & (vlSelf->v_awaddr 
+                              [(3U & (vlSelf->v_awaddr 
                                       >> 0xcU))] << 0xcU) 
                              | (0xfffU & vlSelf->v_awaddr));
     } else {
@@ -971,20 +959,20 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
         vlSelf->p3_awaddr = vlSelf->v_awaddr;
     }
     vlSelf->JgMemSys__DOT__u_var__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_var__DOT__t_val) 
-                                               >> (0xfU 
+                                               >> (7U 
                                                    & (vlSelf->v_araddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_var__DOT__t_tag
-                                                 [(0xfU 
+                                                 [(7U 
                                                    & (vlSelf->v_araddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->v_araddr 
-                                                  >> 0x10U)));
+                                                  >> 0xfU)));
     vlSelf->JgMemSys__DOT__f_va[0U] = vlSelf->JgMemSys__DOT____Vcellout__u_xar__fault_va;
     vlSelf->h_araddr = (((QData)((IData)(((IData)(vlSelf->mmu_en)
                                            ? ((vlSelf->JgMemSys__DOT__u_xar__DOT__t_ppn
-                                               [(0x1fU 
+                                               [(0xfU 
                                                  & (vlSelf->x_araddr 
                                                     >> 0xcU))] 
                                                << 0xcU) 
@@ -996,42 +984,42 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                                                        ? 
                                                       ((vlSelf->JgMemSys__DOT__u_xar__DOT__t_ppn
                                                         [
-                                                        (0x1fU 
+                                                        (0xfU 
                                                          & (vlSelf->x_araddr 
                                                             >> 0xcU))] 
                                                         << 0xcU) 
                                                        | (0xfffU 
                                                           & vlSelf->x_araddr))
                                                        : vlSelf->x_araddr))));
-    vlSelf->JgMemSys__DOT__u_xar__DOT__hit = ((vlSelf->JgMemSys__DOT__u_xar__DOT__t_val 
-                                               >> (0x1fU 
+    vlSelf->JgMemSys__DOT__u_xar__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_xar__DOT__t_val) 
+                                               >> (0xfU 
                                                    & (vlSelf->x_araddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_xar__DOT__t_tag
-                                                 [(0x1fU 
+                                                 [(0xfU 
                                                    & (vlSelf->x_araddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->x_araddr 
-                                                  >> 0x11U)));
+                                                  >> 0x10U)));
     vlSelf->JgMemSys__DOT__f_va[3U] = vlSelf->JgMemSys__DOT____Vcellout__u_vaw__fault_va;
     vlSelf->JgMemSys__DOT__u_vaw__DOT__perm = (1U & 
                                                ((IData)(vlSelf->JgMemSys__DOT__u_vaw__DOT__t_wr) 
                                                 >> 
-                                                (7U 
+                                                (3U 
                                                  & (vlSelf->v_awaddr 
                                                     >> 0xcU))));
     vlSelf->JgMemSys__DOT__u_vaw__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_vaw__DOT__t_val) 
-                                               >> (7U 
+                                               >> (3U 
                                                    & (vlSelf->v_awaddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_vaw__DOT__t_tag
-                                                 [(7U 
+                                                 [(3U 
                                                    & (vlSelf->v_awaddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->v_awaddr 
-                                                  >> 0xfU)));
+                                                  >> 0xeU)));
     vlSelf->fault = (((IData)(vlSelf->JgMemSys__DOT____Vcellout__u_vaw__fault) 
                       << 3U) | (((IData)(vlSelf->JgMemSys__DOT____Vcellout__u_var__fault) 
                                  << 2U) | (((IData)(vlSelf->JgMemSys__DOT____Vcellout__u_xaw__fault) 
@@ -1041,12 +1029,12 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
     vlSelf->JgMemSys__DOT__u_xaw__DOT__perm = (1U & 
                                                ((IData)(vlSelf->JgMemSys__DOT__u_xaw__DOT__t_wr) 
                                                 >> 
-                                                (0xfU 
+                                                (7U 
                                                  & (vlSelf->x_awaddr 
                                                     >> 0xcU))));
     vlSelf->h_awaddr = (((QData)((IData)(((IData)(vlSelf->mmu_en)
                                            ? ((vlSelf->JgMemSys__DOT__u_xaw__DOT__t_ppn
-                                               [(0xfU 
+                                               [(7U 
                                                  & (vlSelf->x_awaddr 
                                                     >> 0xcU))] 
                                                << 0xcU) 
@@ -1058,7 +1046,7 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                                                        ? 
                                                       ((vlSelf->JgMemSys__DOT__u_xaw__DOT__t_ppn
                                                         [
-                                                        (0xfU 
+                                                        (7U 
                                                          & (vlSelf->x_awaddr 
                                                             >> 0xcU))] 
                                                         << 0xcU) 
@@ -1066,16 +1054,16 @@ VL_INLINE_OPT void VJgMemSys___024root___nba_sequent__TOP__0(VJgMemSys___024root
                                                           & vlSelf->x_awaddr))
                                                        : vlSelf->x_awaddr))));
     vlSelf->JgMemSys__DOT__u_xaw__DOT__hit = (((IData)(vlSelf->JgMemSys__DOT__u_xaw__DOT__t_val) 
-                                               >> (0xfU 
+                                               >> (7U 
                                                    & (vlSelf->x_awaddr 
                                                       >> 0xcU))) 
                                               & (vlSelf->JgMemSys__DOT__u_xaw__DOT__t_tag
-                                                 [(0xfU 
+                                                 [(7U 
                                                    & (vlSelf->x_awaddr 
                                                       >> 0xcU))] 
                                                  == 
                                                  (vlSelf->x_awaddr 
-                                                  >> 0x10U)));
+                                                  >> 0xfU)));
     __Vdly__JgMemSys__DOT__w_ack = 0U;
     if (vlSelf->rst) {
         __Vdly__JgMemSys__DOT__w_busy = 0U;
