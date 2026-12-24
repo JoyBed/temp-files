@@ -1,0 +1,10 @@
+%Warning-WIDTHEXPAND: ../../mem/JgRing.v:58:59: Operator SUB expects 8 bits on the LHS, but LHS's VARREF 'beats' generates 5 bits.
+                                              : ... note: In instance 'JgRing'
+   58 |                 m_araddr <= base + fptr; m_arlen <= beats - 1'b1; m_arvalid <= 1'b1; rbusy <= 1'b1;
+      |                                                           ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: ../../mem/JgRing.v:59:31: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 8 bits.
+                                              : ... note: In instance 'JgRing'
+   59 |                 fptr <= (fptr + {beats, 3'b000}) & mask;
+      |                               ^
