@@ -384,3 +384,12 @@ Rule for new blocks until then: no new MMIO-window peripherals poking CC RAM.
 - Checked: whole design (Dec 18 nr.json on the Pi) = 42,111 FFs in only 799 control sets; perfect packing needs ~10.9k of 26.6k half-slices; bridge standalone = 185 FFs in 13 sets. So control-set fragmentation is not it; the cells that fail are just the last ones legalised.
 - Next lever: HeAP --placer-heap-beta (max placement density, default 0.9) - at ~88% average LUT the spreader has no slack. Run rev2b-b tests 0.95 / 1.0 on seeds 11-14. Also possible: --placer-heap-cell-placement-timeout was not the limit (seed 4 failed after 1e9 attempts, seeds 6/10 after 8.5e6).
 - Tool on the Pi: /mnt/data/jgpu/cs/cs_full.py <nr.json> prints control set statistics.
+
+## REV3 GO (Dec 24, user: "do the rev3! we going all in")
+rev2b/rev2c do not route on the laptop (87% LUT slots; router iterations 2.7-7 h each, congestion stuck at 21-26k nets). Step 0 dropped: reference = rev1 on the board (top_vfu_ci4_s1.bit) + golden fix3 frame CRC.
+Hard constraint: rev3 must land at <= 80% LUT slots (~42.5k of 53.2k) -> cut >= 4k LUT-slot equivalents vs rev2c.
+Area map, rev2c, yosys 0.33 hierarchical (no -flatten, abc9 per module; total 32.7k LUT cells vs 30.0k flat, 2690 CARRY4):
+- RasterIXRenderCore 17.1k: AttributeInterpolatorX 5.7k (interp 2.1k, persp corr 1.9k / 7.3k FF / 76 DSP, CubeMapCoordX 2x0.65k), PixelPipeline 7.0k (TMU0 3.1k, TMU1 3.7k; their sfifo/StreamConcatFifo ~1.7k LUT), PerFragment 0.75k, TriangleStreamF2X 0.3k, Rasterizer 0.55k, top sfifo 0.6k
+- StreamFramebuffer x3 (color/depth/stencil) 3.5k, AxiNto1 0.7k, FrameStreamingCore 0.4k
+- VsuCtl side 10.0k: VsuCore 4.7k, VexRiscv 2.1k, JoyGpuStats 1.4k, VsuVfu 0.6k, TriFeed 0.15k, VsuDma 0.14k, VsuCtl own ~1k
+Rev3 area levers (estimates): distributed-RAM FIFOs -> BRAM (~2k; BRAM 67/140 RAMB36 used), F2X gone (0.3k), one arbiter + shared coalescer instead of 3 StreamFramebuffer + AxiNto1 + VFU/VsuDma paths (~1-1.5k), packer/CC copy path + MMIO windows (~0.3-0.5k), CDC unification (afifo per crossing, small).
