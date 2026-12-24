@@ -1,0 +1,10 @@
+%Warning-WIDTHEXPAND: ../../vsu/VsuVfu.v:102:43: Operator COND expects 6 bits on the Conditional True, but Conditional True's REPLICATE generates 5 bits.
+                                               : ... note: In instance 'VsuVfu'
+  102 |     wire [5:0]  a_bytes = (r_typ == 3'd0) ? {r_n, 2'b00} : {3'b000, r_n};
+      |                                           ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: ../../vsu/VsuVfu.v:103:25: Operator ASSIGNW expects 3 bits on the Assign RHS, but Assign RHS's SHIFTR generates 6 bits.
+                                              : ... note: In instance 'VsuVfu'
+  103 |     wire [2:0]  a_beats = (({3'b000, a_off} + a_bytes + 6'd7) >> 3);      
+      |                         ^

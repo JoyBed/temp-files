@@ -6,7 +6,8 @@
 // Window (word addresses inside the VFU window, byte base 0x4000_0400, see VsuCtl.v):
 //   0x00 W  CFG    {n_out[28:24], n_in[20:16], entry[10:0]}       n_in / n_out = number of table rows used (0..16)
 //   0x01 W  CLEAR  (any write: drop queue and results, rewind)   R: STATUS {done_vertices[31:16], queued[15:8], err@2, 0@1, busy@0}
-//   0x02 W  PUSH   vertex index (16 bit)
+//   0x02 W  PUSH   {dst_en@31, dst@26:16, index@15:0}: dst_en = 1 stores this vertex's record at word dst of the result RAM
+//                  (rev3 step 2: the result RAM is the post-transform vertex store; VsuTriFeed reads records from it directly)
 //   0x03 W  RPTR   result read pointer (word index)              R: current pointer
 //   0x04 R  RDATA  result word at the pointer, pointer auto increments
 //   0x10 + 8 * i   input row i (i < 16):  +0 base address, +1 stride (bytes), +2 {has_array@16, dst@13:8, n@5:3, type@2:0}, +3 unused,
@@ -25,6 +26,10 @@ module VsuVfu (
     input  wire         r_rd,                 // a read access of the core (advances the result pointer for RDATA)
     output reg  [31:0]  r_data,               // combinational on w_addr
     output wire         own,                  // the VFU owns the AXI read channel and the VSU ports
+    // vertex store read port for VsuTriFeed (shares the result RAM read port: t_rd = 1 takes it from the core's RDATA pointer)
+    input  wire         t_rd,
+    input  wire [10:0]  t_addr,
+    output wire [31:0]  t_q,
     // VSU
     output reg          v_start,
     output reg  [10:0]  v_entry,
@@ -51,7 +56,7 @@ module VsuVfu (
     reg [11:0] otab [0:15];
     reg [10:0] cfg_entry;
     reg [4:0]  cfg_nin, cfg_nout;
-    reg [15:0] q [0:127];
+    reg [27:0] q [0:127];                    // {dst_en, dst[10:0], index[15:0]}
     reg [7:0]  q_wp, q_rp;                   // 8 bit pointers over a 128 entry FIFO (bit 7 = wrap flag)
     reg [31:0] res [0:2047];
     reg [10:0] res_wp, res_rp;
@@ -112,21 +117,25 @@ module VsuVfu (
 
     always @(posedge clk) begin
         v_start <= 1'b0; v_we <= 1'b0;
-        res_q <= res[res_rp];
+        res_q <= res[t_rd ? t_addr : res_rp];
         if (rst || clr) begin
             st <= S_IDLE; q_wp <= 8'd0; q_rp <= 8'd0; res_wp <= 11'd0; res_rp <= 11'd0; nvtx <= 16'd0; err <= 1'b0; m_arvalid <= 1'b0;
         end else begin
             if (w_we) begin
                 case (w_addr)
                     8'h00: begin cfg_entry <= w_data[10:0]; cfg_nin <= w_data[20:16]; cfg_nout <= w_data[28:24]; end
-                    8'h02: begin q[q_wp[6:0]] <= w_data[15:0]; q_wp <= q_wp + 8'd1; end
+                    8'h02: begin q[q_wp[6:0]] <= {w_data[31], w_data[26:16], w_data[15:0]}; q_wp <= q_wp + 8'd1; end
                     8'h03: res_rp <= w_data[10:0];
                     default: ;
                 endcase
             end
             if (r_rd && w_addr == 8'h04) res_rp <= res_rp + 11'd1;
             case (st)
-                S_IDLE: if (!q_empty && cfg_nin != 5'd0) begin idx <= q[q_rp[6:0]]; q_rp <= q_rp + 8'd1; ri <= 5'd0; st <= S_ROW; end
+                S_IDLE: if (!q_empty && cfg_nin != 5'd0) begin : pop
+                    reg [27:0] qe; qe = q[q_rp[6:0]];
+                    idx <= qe[15:0]; if (qe[27]) res_wp <= qe[26:16];
+                    q_rp <= q_rp + 8'd1; ri <= 5'd0; st <= S_ROW;
+                end
                 S_ROW: begin
                     if (ri == cfg_nin) st <= S_START;
                     else begin ldk <= 3'd0; st <= S_LD; end
@@ -189,6 +198,7 @@ module VsuVfu (
             endcase
         end
     end
+    assign t_q = res_q;
 
     always @* begin
         r_data = 32'd0;

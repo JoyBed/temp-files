@@ -150,8 +150,10 @@ module VsuCtl #(
     // port B: the PS when it is about to access the RAM (p_re / p_we), otherwise the triangle feeder
     wire        tf_breq;
     wire [13:0] tf_baddr;
-    wire        tf_bgnt = !(p_re || p_we);
-    wire [13:0] b_adr   = (tf_breq && tf_bgnt) ? tf_baddr : p_addr[15:2];
+    wire        tf_bvfu;                                   // rev3 step 2: records come from the VFU vertex store (always granted)
+    wire        tf_bgnt = tf_bvfu || !(p_re || p_we);
+    wire [13:0] b_adr   = (tf_breq && tf_bgnt && !tf_bvfu) ? tf_baddr : p_addr[15:2];
+    wire [31:0] vfu_tq;
     reg         d_hi_r;
     always @(posedge clk) d_hi_r <= d_hi;
     genvar bl;
@@ -277,11 +279,12 @@ module VsuCtl #(
         .m_araddr(dma_araddr), .m_arlen(dma_arlen), .m_arsize(m_arsize), .m_arburst(m_arburst), .m_arvalid(dma_arvalid), .m_arready(m_arready & !vfu_own),
         .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid & !vfu_own), .m_rready(dma_rready));
     VsuVfu u_vfu (.clk(clk), .rst(rst_vfu), .w_addr(d_adr[7:0]), .w_we(d_per && d_we && !busy_a && per_win_vfu), .w_data(d_dat_o), .r_rd(g_pd && per_win_vfu), .r_data(vfu_q), .own(vfu_own),
+        .t_rd(tf_breq && tf_bvfu), .t_addr(tf_baddr[10:0]), .t_q(vfu_tq),
         .v_start(vfu_start), .v_entry(vfu_entry), .v_busy(v_busy), .v_we(vfu_we), .v_waddr(vfu_waddr), .v_wdata(vfu_wdata), .v_raddr(vfu_raddr), .v_rdata(h_rdata),
         .m_araddr(vfu_araddr), .m_arlen(vfu_arlen), .m_arvalid(vfu_arvalid), .m_arready(m_arready), .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid & vfu_own), .m_rready(vfu_rready));
     wire per_win_tf = (d_adr[11:8] == 4'd3);                            // triangle feeder window (VsuTriFeed.v), byte 0x4000_0C00
     VsuTriFeed u_tf (.clk(clk), .rst(rst_tf), .w_addr(d_adr[2:0]), .w_we(d_per && d_we && !busy_a && per_win_tf), .w_data(d_dat_o), .r_data(tf_q),
-        .b_addr(tf_baddr), .b_req(tf_breq), .b_gnt(tf_bgnt), .b_q(qb_w),
+        .b_addr(tf_baddr), .b_req(tf_breq), .b_vfu(tf_bvfu), .b_gnt(tf_bgnt), .b_q(tf_bvfu ? vfu_tq : qb_w),
         .own(tf_own), .vfu_own(vfu_own), .v_start(tf_start), .v_entry(tf_entry), .v_busy(v_busy), .v_rej(v_rej),
         .v_we(tf_we), .v_waddr(tf_waddr), .v_wdata(tf_wdata), .v_raddr(tf_raddr), .v_sign(h_rdata[31]),
         .pk_go(tf_pk_go), .pk_busy(pk_busy), .tri_pulse(tf_tri));

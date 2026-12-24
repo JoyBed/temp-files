@@ -13,7 +13,8 @@
 //            row word: [5:0] dst register, [7:6] vertex (0..2), [15:8] word offset in the record, [19:16] row index, [24] table (0 front / 1 back colours)
 //   3 W  B0    record address of vertex 0 (byte address in the RAM)   R culled
 //   4 W  B1    record address of vertex 1
-//   5 W  B2    record address of vertex 2, bit 31 = use the back table: pushes the triangle (FIFO, 8 entries; the core must check the count first)
+//   5 W  B2    record address of vertex 2, bit 31 = use the back table, bit 30 = the three records are in the VFU vertex store (word addresses
+//              B0..B2 >> 2, rev3 step 2) instead of the shared RAM: pushes the triangle (FIFO, 8 entries; the core must check the count first)
 // The core must not touch the VSU (window, VFU) while busy or the FIFO is not empty, and must keep the vertex records unchanged until then.
 module VsuTriFeed (
     input  wire         clk,
@@ -25,6 +26,7 @@ module VsuTriFeed (
     // shared RAM, port B (granted when the PS is not about to access it, data one cycle after the address)
     output wire [13:0]  b_addr,
     output wire         b_req,
+    output wire         b_vfu,               // 1: the current triangle reads the VFU vertex store, not the shared RAM
     input  wire         b_gnt,
     input  wire [31:0]  b_q,
     // VSU
@@ -49,7 +51,7 @@ module VsuTriFeed (
     reg  [4:0]  n_rows;
     reg         cull_en, cull_front, cull_back, front_ccw;
     reg  [13:0] b0, b1;
-    reg  [42:0] fifo [0:7];
+    reg  [43:0] fifo [0:7];
     reg  [3:0]  f_wp, f_rp;
     wire [3:0]  f_cnt = f_wp - f_rp;
     reg  [31:0] n_acc, n_rej, n_cull;
@@ -64,7 +66,7 @@ module VsuTriFeed (
                 3'd2: rows[{w_data[24], w_data[19:16]}] <= w_data[15:0];
                 3'd3: b0 <= w_data[15:2];
                 3'd4: b1 <= w_data[15:2];
-                3'd5: begin fifo[f_wp[2:0]] <= {w_data[31], w_data[15:2], b1, b0}; f_wp <= f_wp + 4'd1; end
+                3'd5: begin fifo[f_wp[2:0]] <= {w_data[30], w_data[31], w_data[15:2], b1, b0}; f_wp <= f_wp + 4'd1; end
                 default: ;
             endcase
         end
@@ -73,7 +75,7 @@ module VsuTriFeed (
     // ------------------------------------------------------------ FSM
     localparam S_IDLE = 0, S_LOAD = 1, S_WR = 2, S_START = 3, S_WAIT0 = 4, S_WAIT = 5, S_CHECK = 6, S_PKW = 7, S_PK = 8;
     reg  [3:0]  st;
-    reg  [42:0] cur;
+    reg  [43:0] cur;
     reg  [4:0]  rj;                          // row index
     reg  [2:0]  il, cl;                      // lanes issued / captured
     reg         pend;
@@ -85,6 +87,7 @@ module VsuTriFeed (
     wire [13:0] vbase = (row[7:6] == 2'd0) ? cur[13:0] : (row[7:6] == 2'd1) ? cur[27:14] : cur[41:28];
     assign own   = (st != S_IDLE);
     assign b_req = (st == S_LOAD) && (il != 3'd4);
+    assign b_vfu = cur[43];
     assign b_addr = vbase + {6'd0, row[15:8]} + {12'd0, il[1:0]};   // combinational: the RAM registers it in the grant cycle, data the next cycle
     assign v_raddr = 6'd23;                  // SetupRegs::SIGN
     wire   front = front_ccw ? v_sign : !v_sign;   // pos = !sign; front = front_ccw ? !pos : pos (CullingCalc convention of the firmware)
