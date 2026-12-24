@@ -9,7 +9,7 @@ volatile struct VProf g_vprof[64];
 #ifdef PROF
 volatile struct Prof g_prof __attribute__((section(".prof")));
 #endif
-volatile uint32_t g_ps[24];
+volatile uint32_t g_ps[24] __attribute__((section(".psv")));
 volatile uint32_t g_knob __attribute__((section(".knob")));
 volatile uint32_t g_vp2[24] __attribute__((section(".prof")));
 static inline void vsu_run_dbg(uint32_t e) { vsu_run(e); }
