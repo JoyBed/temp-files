@@ -67,6 +67,9 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         CData/*0:0*/ JgFp__DOT__lt__Vstatic__az;
         CData/*0:0*/ JgFp__DOT__lt__Vstatic__bz;
         CData/*7:0*/ JgFp__DOT__flr__Vstatic__e;
+        CData/*7:0*/ JgFp__DOT__i2f__Vstatic__m;
+        CData/*0:0*/ JgFp__DOT__i2f__Vstatic__sg;
+        CData/*7:0*/ JgFp__DOT__i2f__Vstatic__ex;
         CData/*0:0*/ JgFp__DOT__t_pop;
         CData/*0:0*/ JgFp__DOT__t_push;
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__s1_sign;
@@ -77,11 +80,11 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__s2_g;
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__s2_s;
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__a_big;
+    };
+    struct {
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__p_sign;
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__p_sub;
         CData/*7:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__p_exp;
-    };
-    struct {
         CData/*7:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__p_d;
         CData/*4:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__tz;
         CData/*0:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_a__DOT__s1_sign;
@@ -143,11 +146,11 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         CData/*0:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_m__DOT__s2_s;
         CData/*0:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__a_big;
         CData/*0:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__p_sign;
+    };
+    struct {
         CData/*0:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__p_sub;
         CData/*7:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__p_exp;
         CData/*7:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__p_d;
-    };
-    struct {
         CData/*4:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__tz;
         CData/*0:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__s1_sign;
         CData/*0:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__s1_sub;
@@ -175,14 +178,16 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         CData/*1:0*/ __Vfunc_JgFp__DOT__pick32__15__i;
         CData/*1:0*/ __Vfunc_JgFp__DOT__pick32__16__i;
         CData/*1:0*/ __Vfunc_JgFp__DOT__pick32__17__i;
-        CData/*0:0*/ __Vfunc_JgFp__DOT__lt__19__Vfuncout;
-        CData/*0:0*/ __Vfunc_JgFp__DOT__lt__20__Vfuncout;
+        CData/*7:0*/ __Vfunc_JgFp__DOT__i2f__19__e8;
         CData/*0:0*/ __Vfunc_JgFp__DOT__lt__21__Vfuncout;
         CData/*0:0*/ __Vfunc_JgFp__DOT__lt__22__Vfuncout;
+        CData/*0:0*/ __Vfunc_JgFp__DOT__lt__23__Vfuncout;
+        CData/*0:0*/ __Vfunc_JgFp__DOT__lt__24__Vfuncout;
         CData/*0:0*/ __VstlFirstIteration;
         CData/*0:0*/ __VicoFirstIteration;
         CData/*0:0*/ __Vtrigprevexpr___TOP__clk__0;
         CData/*0:0*/ __VactContinue;
+        SData/*9:0*/ JgFp__DOT__ldx__Vstatic__e;
         SData/*9:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__s1_exp;
         SData/*9:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__s2_exp;
         SData/*9:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__exp_r;
@@ -202,18 +207,19 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         SData/*15:0*/ __Vfunc_JgFp__DOT__sidx__0__s;
         SData/*15:0*/ __Vfunc_JgFp__DOT__sidx__1__s;
         SData/*15:0*/ __Vfunc_JgFp__DOT__sidx__2__s;
+        SData/*8:0*/ __Vfunc_JgFp__DOT__ldx__18__n;
         VL_INW(cw_data,127,0,4);
         VL_INW(s_in,1023,0,32);
         VL_OUTW(m_color,127,0,4);
         VL_OUTW(t_req_coord,127,0,4);
+    };
+    struct {
         VL_INW(t_rsp_texel,127,0,4);
         VlWide<4>/*127:0*/ JgFp__DOT__wr_data;
         VlWide<4>/*127:0*/ JgFp__DOT__wr_val;
         VlWide<32>/*1023:0*/ JgFp__DOT__ld_in;
         VlWide<4>/*127:0*/ JgFp__DOT__tw_texel;
         VlWide<4>/*127:0*/ JgFp__DOT__va;
-    };
-    struct {
         VlWide<4>/*127:0*/ JgFp__DOT__vb;
         VlWide<4>/*127:0*/ JgFp__DOT__vc;
         VlWide<4>/*127:0*/ JgFp__DOT__mc_d1;
@@ -222,6 +228,8 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         IData/*31:0*/ JgFp__DOT__flr__Vstatic__t;
         IData/*31:0*/ JgFp__DOT__flr__Vstatic__sh;
         IData/*22:0*/ JgFp__DOT__flr__Vstatic__mask;
+        IData/*31:0*/ JgFp__DOT__i2f__Vstatic__p;
+        IData/*30:0*/ JgFp__DOT__i2f__Vstatic__sh;
         VlWide<4>/*127:0*/ JgFp__DOT__misc;
         VlWide<4>/*127:0*/ JgFp__DOT__w_res0;
         VlWide<4>/*127:0*/ JgFp__DOT__w_res;
@@ -270,6 +278,8 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         IData/*27:0*/ JgFp__DOT__lane__BRA__2__KET____DOT__u_a__DOT__sum;
         IData/*27:0*/ JgFp__DOT__lane__BRA__2__KET____DOT__u_a__DOT__s2_sum;
         IData/*24:0*/ JgFp__DOT__lane__BRA__2__KET____DOT__u_a__DOT__mr;
+    };
+    struct {
         IData/*31:0*/ JgFp__DOT__lane__BRA__2__KET____DOT__u_a__DOT__r;
         IData/*23:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_m__DOT__s2_mant;
         IData/*24:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_m__DOT__mant_r;
@@ -278,8 +288,6 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         IData/*31:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__n;
         IData/*23:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__p_mx;
         IData/*23:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__p_mn;
-    };
-    struct {
         IData/*26:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__mn_sh;
         IData/*26:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__s1_mx;
         IData/*26:0*/ JgFp__DOT__lane__BRA__3__KET____DOT__u_a__DOT__s1_mn;
@@ -311,28 +319,33 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         VlWide<4>/*127:0*/ __Vfunc_JgFp__DOT__pick32__16__v;
         IData/*31:0*/ __Vfunc_JgFp__DOT__pick32__17__Vfuncout;
         VlWide<4>/*127:0*/ __Vfunc_JgFp__DOT__pick32__17__v;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__flr__18__Vfuncout;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__flr__18__x;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__19__a;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__19__b;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__20__a;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__20__b;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__ldx__18__Vfuncout;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__ldx__18__a;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__i2f__19__Vfuncout;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__flr__20__Vfuncout;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__flr__20__x;
         IData/*31:0*/ __Vfunc_JgFp__DOT__lt__21__a;
         IData/*31:0*/ __Vfunc_JgFp__DOT__lt__21__b;
         IData/*31:0*/ __Vfunc_JgFp__DOT__lt__22__a;
         IData/*31:0*/ __Vfunc_JgFp__DOT__lt__22__b;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__23__Vfuncout;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__23__x;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__24__Vfuncout;
-        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__24__x;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__23__a;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__23__b;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__24__a;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__lt__24__b;
         IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__25__Vfuncout;
         IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__25__x;
         IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__26__Vfuncout;
         IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__26__x;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__27__Vfuncout;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__27__x;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__28__Vfuncout;
+        IData/*31:0*/ __Vfunc_JgFp__DOT__sat1__28__x;
         IData/*31:0*/ __VactIterCount;
         VL_IN64(iw_data,63,0);
         VL_IN64(s_user,63,0);
         VL_OUT64(m_user,63,0);
+    };
+    struct {
         QData/*63:0*/ JgFp__DOT__s1_ins;
         QData/*63:0*/ JgFp__DOT__ins0;
         QData/*47:0*/ JgFp__DOT__lane__BRA__0__KET____DOT__u_m__DOT__s1_prod;
@@ -344,8 +357,6 @@ class alignas(VL_CACHE_LINE_BYTES) VJgFp___024root final : public VerilatedModul
         VlUnpacked<VlWide<4>/*127:0*/, 256> JgFp__DOT__rfb;
         VlUnpacked<VlWide<4>/*127:0*/, 256> JgFp__DOT__rfc;
         VlUnpacked<CData/*7:0*/, 8> JgFp__DOT__c_pc;
-    };
-    struct {
         VlUnpacked<VlWide<4>/*127:0*/, 8> JgFp__DOT__c_out;
         VlUnpacked<QData/*63:0*/, 8> JgFp__DOT__c_user;
         VlUnpacked<CData/*0:0*/, 7> JgFp__DOT__p_v;

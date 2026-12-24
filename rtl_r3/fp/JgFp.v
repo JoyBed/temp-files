@@ -48,7 +48,8 @@ module JgFp #(
     input  wire [127:0] t_rsp_texel
 );
     localparam [5:0] OP_NOP = 0, OP_MAD = 1, OP_MUL = 2, OP_ADD = 3, OP_MOV = 4, OP_MIN = 5, OP_MAX = 6, OP_SLT = 7, OP_SGE = 8,
-                     OP_CMP = 9, OP_FLR = 10, OP_RCP0 = 11, OP_RSQ0 = 12, OP_TEX = 13, OP_KIL = 14, OP_END = 15, OP_ABS = 16;
+                     OP_CMP = 9, OP_FLR = 10, OP_RCP0 = 11, OP_RSQ0 = 12, OP_TEX = 13, OP_KIL = 14, OP_END = 15, OP_ABS = 16,
+                     OP_FREXP = 17, OP_LDEXP = 18;
     localparam LAT = 8;                    // issue -> writeback (S1 read, 7 cycles MAD)
     localparam NC = 8;
 
@@ -148,6 +149,27 @@ module JgFp #(
             end
         end
     endfunction
+    function [31:0] i2f; input [7:0] e8;   // signed 8 bit integer -> fp32
+        reg [7:0] m; reg sg; integer b, p; reg [30:0] sh; reg [7:0] ex;
+        begin
+            sg = e8[7]; m = sg ? (~e8 + 8'd1) : e8;
+            if (m == 0) i2f = 32'd0;
+            else begin
+                p = 0; for (b = 0; b < 8; b = b + 1) if (m[b]) p = b;
+                sh = {m, 23'd0} >> p; ex = 8'd127 + p[7:0];
+                i2f = {sg, ex, sh[22:0]};
+            end
+        end
+    endfunction
+    function [31:0] ldx; input [31:0] a; input [8:0] n;
+        reg [9:0] e;
+        begin
+            e = {2'b00, a[30:23]} + {n[8], n};
+            if (a[30:23] == 8'd0 || e[9] || e == 10'd0) ldx = {a[31], 31'd0};
+            else if (e >= 10'd255) ldx = {a[31], 8'hFF, 23'd0};
+            else ldx = {a[31], e[7:0], a[22:0]};
+        end
+    endfunction
     reg [127:0] misc;
     integer q;
     always @(*) begin
@@ -163,6 +185,10 @@ module JgFp #(
                 OP_ABS: misc[32*q +: 32] = {1'b0, va[32*q +: 31]};
                 OP_RCP0: misc[32*q +: 32] = {va[31], 31'h7EF311C3 - {1'b0, va[30:0]}};   // initial 1/x (scalar .x), Newton steps in microcode
                 OP_RSQ0: misc[32*q +: 32] = 32'h5F3759DF - {2'b0, va[30:1]};              // initial 1/sqrt(|x|)
+                // FREXP: x = exponent (float, unbiased), y = mantissa as 1.m in [1, 2), z / w = x / y again (0 for a zero input)
+                OP_FREXP: misc[32*q +: 32] = (va[30:23] == 8'd0) ? 32'd0 : q[0] ? {9'h07F, va[22:0]} : i2f(va[30:23] - 8'd127);
+                // LDEXP: a * 2^n with n = the low 9 bits (signed) of b's mantissa (b pre-biased by 1.5 * 2^23); flush / saturate at the ends
+                OP_LDEXP: misc[32*q +: 32] = ldx(va[32*q +: 32], vb[32*q +: 9]);
                 default: misc[32*q +: 32] = va[32*q +: 32];   // END / KIL: the operand itself
             endcase
         end

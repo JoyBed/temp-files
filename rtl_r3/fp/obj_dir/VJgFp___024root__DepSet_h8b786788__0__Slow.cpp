@@ -1162,52 +1162,52 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                  & (IData)(vlSelf->t_rsp_valid));
     VL_CONCAT_WQI(96,64,32, __Vtemp_5, (((QData)((IData)(
                                                          ([&]() {
-                                vlSelf->__Vfunc_JgFp__DOT__sat1__23__x 
+                                vlSelf->__Vfunc_JgFp__DOT__sat1__25__x 
                                     = vlSelf->JgFp__DOT__w_res0[3U];
-                                vlSelf->__Vfunc_JgFp__DOT__sat1__23__Vfuncout 
-                                    = ((vlSelf->__Vfunc_JgFp__DOT__sat1__23__x 
+                                vlSelf->__Vfunc_JgFp__DOT__sat1__25__Vfuncout 
+                                    = ((vlSelf->__Vfunc_JgFp__DOT__sat1__25__x 
                                         >> 0x1fU) ? 0U
                                         : ((0x3f800000U 
                                             <= (0x7fffffffU 
-                                                & vlSelf->__Vfunc_JgFp__DOT__sat1__23__x))
+                                                & vlSelf->__Vfunc_JgFp__DOT__sat1__25__x))
                                             ? 0x3f800000U
-                                            : vlSelf->__Vfunc_JgFp__DOT__sat1__23__x));
-                            }(), vlSelf->__Vfunc_JgFp__DOT__sat1__23__Vfuncout))) 
+                                            : vlSelf->__Vfunc_JgFp__DOT__sat1__25__x));
+                            }(), vlSelf->__Vfunc_JgFp__DOT__sat1__25__Vfuncout))) 
                                          << 0x20U) 
                                         | (QData)((IData)(
                                                           ([&]() {
-                            vlSelf->__Vfunc_JgFp__DOT__sat1__24__x 
+                            vlSelf->__Vfunc_JgFp__DOT__sat1__26__x 
                                 = vlSelf->JgFp__DOT__w_res0[2U];
-                            vlSelf->__Vfunc_JgFp__DOT__sat1__24__Vfuncout 
-                                = ((vlSelf->__Vfunc_JgFp__DOT__sat1__24__x 
+                            vlSelf->__Vfunc_JgFp__DOT__sat1__26__Vfuncout 
+                                = ((vlSelf->__Vfunc_JgFp__DOT__sat1__26__x 
                                     >> 0x1fU) ? 0U : 
                                    ((0x3f800000U <= 
-                                     (0x7fffffffU & vlSelf->__Vfunc_JgFp__DOT__sat1__24__x))
-                                     ? 0x3f800000U : vlSelf->__Vfunc_JgFp__DOT__sat1__24__x));
-                        }(), vlSelf->__Vfunc_JgFp__DOT__sat1__24__Vfuncout)))), 
+                                     (0x7fffffffU & vlSelf->__Vfunc_JgFp__DOT__sat1__26__x))
+                                     ? 0x3f800000U : vlSelf->__Vfunc_JgFp__DOT__sat1__26__x));
+                        }(), vlSelf->__Vfunc_JgFp__DOT__sat1__26__Vfuncout)))), 
                   ([&]() {
-                vlSelf->__Vfunc_JgFp__DOT__sat1__25__x 
+                vlSelf->__Vfunc_JgFp__DOT__sat1__27__x 
                     = vlSelf->JgFp__DOT__w_res0[1U];
-                vlSelf->__Vfunc_JgFp__DOT__sat1__25__Vfuncout 
-                    = ((vlSelf->__Vfunc_JgFp__DOT__sat1__25__x 
+                vlSelf->__Vfunc_JgFp__DOT__sat1__27__Vfuncout 
+                    = ((vlSelf->__Vfunc_JgFp__DOT__sat1__27__x 
                         >> 0x1fU) ? 0U : ((0x3f800000U 
                                            <= (0x7fffffffU 
-                                               & vlSelf->__Vfunc_JgFp__DOT__sat1__25__x))
+                                               & vlSelf->__Vfunc_JgFp__DOT__sat1__27__x))
                                            ? 0x3f800000U
-                                           : vlSelf->__Vfunc_JgFp__DOT__sat1__25__x));
-            }(), vlSelf->__Vfunc_JgFp__DOT__sat1__25__Vfuncout));
+                                           : vlSelf->__Vfunc_JgFp__DOT__sat1__27__x));
+            }(), vlSelf->__Vfunc_JgFp__DOT__sat1__27__Vfuncout));
     VL_CONCAT_WWI(128,96,32, __Vtemp_6, __Vtemp_5, 
                   ([&]() {
-                vlSelf->__Vfunc_JgFp__DOT__sat1__26__x 
+                vlSelf->__Vfunc_JgFp__DOT__sat1__28__x 
                     = vlSelf->JgFp__DOT__w_res0[0U];
-                vlSelf->__Vfunc_JgFp__DOT__sat1__26__Vfuncout 
-                    = ((vlSelf->__Vfunc_JgFp__DOT__sat1__26__x 
+                vlSelf->__Vfunc_JgFp__DOT__sat1__28__Vfuncout 
+                    = ((vlSelf->__Vfunc_JgFp__DOT__sat1__28__x 
                         >> 0x1fU) ? 0U : ((0x3f800000U 
                                            <= (0x7fffffffU 
-                                               & vlSelf->__Vfunc_JgFp__DOT__sat1__26__x))
+                                               & vlSelf->__Vfunc_JgFp__DOT__sat1__28__x))
                                            ? 0x3f800000U
-                                           : vlSelf->__Vfunc_JgFp__DOT__sat1__26__x));
-            }(), vlSelf->__Vfunc_JgFp__DOT__sat1__26__Vfuncout));
+                                           : vlSelf->__Vfunc_JgFp__DOT__sat1__28__x));
+            }(), vlSelf->__Vfunc_JgFp__DOT__sat1__28__Vfuncout));
     if (vlSelf->JgFp__DOT__p_sat[6U]) {
         vlSelf->JgFp__DOT__w_res[0U] = __Vtemp_6[0U];
         vlSelf->JgFp__DOT__w_res[1U] = __Vtemp_6[1U];
@@ -1705,29 +1705,115 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
         vlSelf->JgFp__DOT__misc[0U] = vlSelf->JgFp__DOT__va[0U];
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3eU)))) {
-        vlSelf->JgFp__DOT__misc[0U] = ((1U & (IData)(
-                                                     (vlSelf->JgFp__DOT__s1_ins 
-                                                      >> 0x3dU)))
-                                        ? vlSelf->JgFp__DOT__va[0U]
-                                        : ((1U & (IData)(
-                                                         (vlSelf->JgFp__DOT__s1_ins 
-                                                          >> 0x3cU)))
-                                            ? vlSelf->JgFp__DOT__va[0U]
-                                            : ((1U 
-                                                & (IData)(
-                                                          (vlSelf->JgFp__DOT__s1_ins 
-                                                           >> 0x3bU)))
-                                                ? vlSelf->JgFp__DOT__va[0U]
-                                                : (
-                                                   (1U 
-                                                    & (IData)(
-                                                              (vlSelf->JgFp__DOT__s1_ins 
-                                                               >> 0x3aU)))
-                                                    ? 
-                                                   vlSelf->JgFp__DOT__va[0U]
-                                                    : 
-                                                   (0x7fffffffU 
-                                                    & vlSelf->JgFp__DOT__va[0U])))));
+        if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                           >> 0x3dU)))) {
+            vlSelf->JgFp__DOT__misc[0U] = vlSelf->JgFp__DOT__va[0U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3cU)))) {
+            vlSelf->JgFp__DOT__misc[0U] = vlSelf->JgFp__DOT__va[0U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3bU)))) {
+            if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                               >> 0x3aU)))) {
+                vlSelf->JgFp__DOT__misc[0U] = vlSelf->JgFp__DOT__va[0U];
+            } else {
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__n 
+                    = (0x1ffU & vlSelf->JgFp__DOT__vb[0U]);
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                    = vlSelf->JgFp__DOT__va[0U];
+                vlSelf->JgFp__DOT__ldx__Vstatic__e 
+                    = (0x3ffU & ((0xffU & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                           >> 0x17U)) 
+                                 + ((0x200U & ((IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n) 
+                                               << 1U)) 
+                                    | (IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n))));
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout 
+                    = ((IData)((((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                 >> 9U) | ((0U == (0xffU 
+                                                   & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                                      >> 0x17U))) 
+                                           | (0U == (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e)))))
+                        ? (0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)
+                        : ((0xffU <= (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e))
+                            ? (0x7f800000U | (0x80000000U 
+                                              & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a))
+                            : ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a) 
+                               | ((0x7f800000U & ((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                                  << 0x17U)) 
+                                  | (0x7fffffU & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)))));
+                vlSelf->JgFp__DOT__misc[0U] = vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout;
+            }
+        } else {
+            VL_ASSIGNSEL_WI(128,32,0U, vlSelf->JgFp__DOT__misc, 
+                            ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                            >> 0x3aU)))
+                              ? ((0U == (0xffU & (vlSelf->JgFp__DOT__va[0U] 
+                                                  >> 0x17U)))
+                                  ? 0U : ([&]() {
+                                vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8 
+                                    = (0xffU & (((vlSelf->JgFp__DOT__va[0U] 
+                                                  << 9U) 
+                                                 | (vlSelf->JgFp__DOT__va[0U] 
+                                                    >> 0x17U)) 
+                                                - (IData)(0x7fU)));
+                                vlSelf->JgFp__DOT__i2f__Vstatic__sg 
+                                    = (1U & ((IData)(vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8) 
+                                             >> 7U));
+                                vlSelf->JgFp__DOT__i2f__Vstatic__m 
+                                    = (0xffU & ((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__sg)
+                                                 ? 
+                                                ((IData)(1U) 
+                                                 + 
+                                                 (~ (IData)(vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8)))
+                                                 : (IData)(vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8)));
+                                if ((0U == (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                    vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout = 0U;
+                                } else {
+                                    vlSelf->JgFp__DOT__i2f__Vstatic__p = 0U;
+                                    if ((1U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 0U;
+                                    }
+                                    if ((2U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 1U;
+                                    }
+                                    if ((4U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 2U;
+                                    }
+                                    if ((8U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 3U;
+                                    }
+                                    if ((0x10U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 4U;
+                                    }
+                                    if ((0x20U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 5U;
+                                    }
+                                    if ((0x40U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 6U;
+                                    }
+                                    if ((0x80U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 7U;
+                                    }
+                                    vlSelf->JgFp__DOT__i2f__Vstatic__sh 
+                                        = (0x7fffffffU 
+                                           & VL_SHIFTR_III(31,31,32, 
+                                                           ((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m) 
+                                                            << 0x17U), vlSelf->JgFp__DOT__i2f__Vstatic__p));
+                                    vlSelf->JgFp__DOT__i2f__Vstatic__ex 
+                                        = (0xffU & 
+                                           ((IData)(0x7fU) 
+                                            + vlSelf->JgFp__DOT__i2f__Vstatic__p));
+                                    vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout 
+                                        = (((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__sg) 
+                                            << 0x1fU) 
+                                           | (((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__ex) 
+                                               << 0x17U) 
+                                              | (0x7fffffU 
+                                                 & vlSelf->JgFp__DOT__i2f__Vstatic__sh)));
+                                }
+                            }(), vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout))
+                              : (0x7fffffffU & vlSelf->JgFp__DOT__va[0U])));
+        }
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3dU)))) {
         if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
@@ -1754,20 +1840,20 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                - (0x7fffffffU 
                                                   & vlSelf->JgFp__DOT__va[0U]));
             } else {
-                vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                     = vlSelf->JgFp__DOT__va[0U];
                 vlSelf->JgFp__DOT__flr__Vstatic__e 
-                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                 >> 0x17U));
                 if ((0x7fU > (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                              >> 0x1fU) & (0U != (0x7fffffffU 
-                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__18__x)))
+                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__20__x)))
                             ? 0xbf800000U : 0U);
                 } else if ((0x96U <= (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = vlSelf->__Vfunc_JgFp__DOT__flr__18__x;
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = vlSelf->__Vfunc_JgFp__DOT__flr__20__x;
                 } else {
                     vlSelf->JgFp__DOT__flr__Vstatic__sh 
                         = ((IData)(0x96U) - (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e));
@@ -1775,23 +1861,23 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                         = (0x7fffffU & (~ (VL_SHIFTL_III(23,23,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh) 
                                            - (IData)(1U))));
                     vlSelf->JgFp__DOT__flr__Vstatic__t 
-                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
-                           | (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
+                           | (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                               & vlSelf->JgFp__DOT__flr__Vstatic__mask));
-                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                           >> 0x1fU) & (0U != (0x7fffffU 
-                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                                  & (~ vlSelf->JgFp__DOT__flr__Vstatic__mask)))))) {
                         vlSelf->JgFp__DOT__flr__Vstatic__t 
-                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
+                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
                                | (0x7fffffffU & (vlSelf->JgFp__DOT__flr__Vstatic__t 
                                                  + 
                                                  VL_SHIFTL_III(31,31,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh))));
                     }
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
                         = vlSelf->JgFp__DOT__flr__Vstatic__t;
                 }
-                vlSelf->JgFp__DOT__misc[0U] = vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout;
+                vlSelf->JgFp__DOT__misc[0U] = vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout;
             }
         } else {
             VL_ASSIGNSEL_WI(128,32,0U, vlSelf->JgFp__DOT__misc, 
@@ -1805,46 +1891,46 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                   ? vlSelf->JgFp__DOT__vb[0U]
                                   : vlSelf->JgFp__DOT__vc[0U])
                               : (([&]() {
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                     = vlSelf->JgFp__DOT__vb[0U];
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                     = vlSelf->JgFp__DOT__va[0U];
                                 vlSelf->JgFp__DOT__lt__Vstatic__az 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__a));
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
                                 vlSelf->JgFp__DOT__lt__Vstatic__bz 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__b));
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout 
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
                                     = (1U & ((~ ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                  & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  != 
-                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                                   >> 0x1fU))
                                                  ? 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  & (~ 
                                                     ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                      & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
                                                  : 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU)
                                                   ? 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   > 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
                                                   : 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   < 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))))));
-                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
+                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
                                   ? 0U : 0x3f800000U)));
         }
     } else {
@@ -1854,95 +1940,6 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                           ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                             >> 0x3bU)))
                               ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
-                                                >> 0x3aU)))
-                                  ? (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                        = vlSelf->JgFp__DOT__vb[0U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                        = vlSelf->JgFp__DOT__va[0U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout))
-                                      ? 0x3f800000U
-                                      : 0U) : (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                        = vlSelf->JgFp__DOT__vb[0U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                        = vlSelf->JgFp__DOT__va[0U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
-                                                ? vlSelf->JgFp__DOT__vb[0U]
-                                                : vlSelf->JgFp__DOT__va[0U]))
-                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                                 >> 0x3aU)))
                                   ? (([&]() {
                                     vlSelf->__Vfunc_JgFp__DOT__lt__22__b 
@@ -1986,6 +1983,95 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                       (0x7fffffffU 
                                                        & vlSelf->__Vfunc_JgFp__DOT__lt__22__b))))));
                                 }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__22__Vfuncout))
+                                      ? 0x3f800000U
+                                      : 0U) : (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                        = vlSelf->JgFp__DOT__vb[0U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                        = vlSelf->JgFp__DOT__va[0U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout))
+                                                ? vlSelf->JgFp__DOT__vb[0U]
+                                                : vlSelf->JgFp__DOT__va[0U]))
+                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                                >> 0x3aU)))
+                                  ? (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                        = vlSelf->JgFp__DOT__vb[0U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                        = vlSelf->JgFp__DOT__va[0U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout))
                                       ? vlSelf->JgFp__DOT__va[0U]
                                       : vlSelf->JgFp__DOT__vb[0U])
                                   : vlSelf->JgFp__DOT__va[0U]))
@@ -1995,29 +2081,60 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
         vlSelf->JgFp__DOT__misc[1U] = vlSelf->JgFp__DOT__va[1U];
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3eU)))) {
-        vlSelf->JgFp__DOT__misc[1U] = ((1U & (IData)(
-                                                     (vlSelf->JgFp__DOT__s1_ins 
-                                                      >> 0x3dU)))
-                                        ? vlSelf->JgFp__DOT__va[1U]
-                                        : ((1U & (IData)(
+        if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                           >> 0x3dU)))) {
+            vlSelf->JgFp__DOT__misc[1U] = vlSelf->JgFp__DOT__va[1U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3cU)))) {
+            vlSelf->JgFp__DOT__misc[1U] = vlSelf->JgFp__DOT__va[1U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3bU)))) {
+            if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                               >> 0x3aU)))) {
+                vlSelf->JgFp__DOT__misc[1U] = vlSelf->JgFp__DOT__va[1U];
+            } else {
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__n 
+                    = (0x1ffU & vlSelf->JgFp__DOT__vb[1U]);
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                    = vlSelf->JgFp__DOT__va[1U];
+                vlSelf->JgFp__DOT__ldx__Vstatic__e 
+                    = (0x3ffU & ((0xffU & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                           >> 0x17U)) 
+                                 + ((0x200U & ((IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n) 
+                                               << 1U)) 
+                                    | (IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n))));
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout 
+                    = ((IData)((((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                 >> 9U) | ((0U == (0xffU 
+                                                   & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                                      >> 0x17U))) 
+                                           | (0U == (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e)))))
+                        ? (0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)
+                        : ((0xffU <= (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e))
+                            ? (0x7f800000U | (0x80000000U 
+                                              & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a))
+                            : ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a) 
+                               | ((0x7f800000U & ((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                                  << 0x17U)) 
+                                  | (0x7fffffU & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)))));
+                vlSelf->JgFp__DOT__misc[1U] = vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout;
+            }
+        } else {
+            vlSelf->JgFp__DOT__misc[1U] = ((1U & (IData)(
                                                          (vlSelf->JgFp__DOT__s1_ins 
-                                                          >> 0x3cU)))
-                                            ? vlSelf->JgFp__DOT__va[1U]
-                                            : ((1U 
-                                                & (IData)(
-                                                          (vlSelf->JgFp__DOT__s1_ins 
-                                                           >> 0x3bU)))
-                                                ? vlSelf->JgFp__DOT__va[1U]
-                                                : (
-                                                   (1U 
-                                                    & (IData)(
-                                                              (vlSelf->JgFp__DOT__s1_ins 
-                                                               >> 0x3aU)))
-                                                    ? 
-                                                   vlSelf->JgFp__DOT__va[1U]
-                                                    : 
-                                                   (0x7fffffffU 
-                                                    & vlSelf->JgFp__DOT__va[1U])))));
+                                                          >> 0x3aU)))
+                                            ? ((0U 
+                                                == 
+                                                (0xffU 
+                                                 & (vlSelf->JgFp__DOT__va[0U] 
+                                                    >> 0x17U)))
+                                                ? 0U
+                                                : (0x3f800000U 
+                                                   | (0x7fffffU 
+                                                      & vlSelf->JgFp__DOT__va[0U])))
+                                            : (0x7fffffffU 
+                                               & vlSelf->JgFp__DOT__va[1U]));
+        }
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3dU)))) {
         if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
@@ -2044,20 +2161,20 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                - (0x7fffffffU 
                                                   & vlSelf->JgFp__DOT__va[0U]));
             } else {
-                vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                     = vlSelf->JgFp__DOT__va[1U];
                 vlSelf->JgFp__DOT__flr__Vstatic__e 
-                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                 >> 0x17U));
                 if ((0x7fU > (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                              >> 0x1fU) & (0U != (0x7fffffffU 
-                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__18__x)))
+                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__20__x)))
                             ? 0xbf800000U : 0U);
                 } else if ((0x96U <= (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = vlSelf->__Vfunc_JgFp__DOT__flr__18__x;
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = vlSelf->__Vfunc_JgFp__DOT__flr__20__x;
                 } else {
                     vlSelf->JgFp__DOT__flr__Vstatic__sh 
                         = ((IData)(0x96U) - (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e));
@@ -2065,23 +2182,23 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                         = (0x7fffffU & (~ (VL_SHIFTL_III(23,23,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh) 
                                            - (IData)(1U))));
                     vlSelf->JgFp__DOT__flr__Vstatic__t 
-                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
-                           | (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
+                           | (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                               & vlSelf->JgFp__DOT__flr__Vstatic__mask));
-                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                           >> 0x1fU) & (0U != (0x7fffffU 
-                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                                  & (~ vlSelf->JgFp__DOT__flr__Vstatic__mask)))))) {
                         vlSelf->JgFp__DOT__flr__Vstatic__t 
-                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
+                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
                                | (0x7fffffffU & (vlSelf->JgFp__DOT__flr__Vstatic__t 
                                                  + 
                                                  VL_SHIFTL_III(31,31,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh))));
                     }
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
                         = vlSelf->JgFp__DOT__flr__Vstatic__t;
                 }
-                vlSelf->JgFp__DOT__misc[1U] = vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout;
+                vlSelf->JgFp__DOT__misc[1U] = vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout;
             }
         } else {
             VL_ASSIGNSEL_WI(128,32,0x20U, vlSelf->JgFp__DOT__misc, 
@@ -2095,46 +2212,46 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                   ? vlSelf->JgFp__DOT__vb[1U]
                                   : vlSelf->JgFp__DOT__vc[1U])
                               : (([&]() {
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                     = vlSelf->JgFp__DOT__vb[1U];
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                     = vlSelf->JgFp__DOT__va[1U];
                                 vlSelf->JgFp__DOT__lt__Vstatic__az 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__a));
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
                                 vlSelf->JgFp__DOT__lt__Vstatic__bz 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__b));
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout 
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
                                     = (1U & ((~ ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                  & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  != 
-                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                                   >> 0x1fU))
                                                  ? 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  & (~ 
                                                     ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                      & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
                                                  : 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU)
                                                   ? 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   > 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
                                                   : 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   < 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))))));
-                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
+                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
                                   ? 0U : 0x3f800000U)));
         }
     } else {
@@ -2144,95 +2261,6 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                           ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                             >> 0x3bU)))
                               ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
-                                                >> 0x3aU)))
-                                  ? (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                        = vlSelf->JgFp__DOT__vb[1U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                        = vlSelf->JgFp__DOT__va[1U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout))
-                                      ? 0x3f800000U
-                                      : 0U) : (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                        = vlSelf->JgFp__DOT__vb[1U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                        = vlSelf->JgFp__DOT__va[1U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
-                                                ? vlSelf->JgFp__DOT__vb[1U]
-                                                : vlSelf->JgFp__DOT__va[1U]))
-                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                                 >> 0x3aU)))
                                   ? (([&]() {
                                     vlSelf->__Vfunc_JgFp__DOT__lt__22__b 
@@ -2276,6 +2304,95 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                       (0x7fffffffU 
                                                        & vlSelf->__Vfunc_JgFp__DOT__lt__22__b))))));
                                 }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__22__Vfuncout))
+                                      ? 0x3f800000U
+                                      : 0U) : (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                        = vlSelf->JgFp__DOT__vb[1U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                        = vlSelf->JgFp__DOT__va[1U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout))
+                                                ? vlSelf->JgFp__DOT__vb[1U]
+                                                : vlSelf->JgFp__DOT__va[1U]))
+                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                                >> 0x3aU)))
+                                  ? (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                        = vlSelf->JgFp__DOT__vb[1U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                        = vlSelf->JgFp__DOT__va[1U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout))
                                       ? vlSelf->JgFp__DOT__va[1U]
                                       : vlSelf->JgFp__DOT__vb[1U])
                                   : vlSelf->JgFp__DOT__va[1U]))
@@ -2285,29 +2402,115 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
         vlSelf->JgFp__DOT__misc[2U] = vlSelf->JgFp__DOT__va[2U];
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3eU)))) {
-        vlSelf->JgFp__DOT__misc[2U] = ((1U & (IData)(
-                                                     (vlSelf->JgFp__DOT__s1_ins 
-                                                      >> 0x3dU)))
-                                        ? vlSelf->JgFp__DOT__va[2U]
-                                        : ((1U & (IData)(
-                                                         (vlSelf->JgFp__DOT__s1_ins 
-                                                          >> 0x3cU)))
-                                            ? vlSelf->JgFp__DOT__va[2U]
-                                            : ((1U 
-                                                & (IData)(
-                                                          (vlSelf->JgFp__DOT__s1_ins 
-                                                           >> 0x3bU)))
-                                                ? vlSelf->JgFp__DOT__va[2U]
-                                                : (
-                                                   (1U 
-                                                    & (IData)(
-                                                              (vlSelf->JgFp__DOT__s1_ins 
-                                                               >> 0x3aU)))
-                                                    ? 
-                                                   vlSelf->JgFp__DOT__va[2U]
-                                                    : 
-                                                   (0x7fffffffU 
-                                                    & vlSelf->JgFp__DOT__va[2U])))));
+        if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                           >> 0x3dU)))) {
+            vlSelf->JgFp__DOT__misc[2U] = vlSelf->JgFp__DOT__va[2U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3cU)))) {
+            vlSelf->JgFp__DOT__misc[2U] = vlSelf->JgFp__DOT__va[2U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3bU)))) {
+            if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                               >> 0x3aU)))) {
+                vlSelf->JgFp__DOT__misc[2U] = vlSelf->JgFp__DOT__va[2U];
+            } else {
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__n 
+                    = (0x1ffU & vlSelf->JgFp__DOT__vb[2U]);
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                    = vlSelf->JgFp__DOT__va[2U];
+                vlSelf->JgFp__DOT__ldx__Vstatic__e 
+                    = (0x3ffU & ((0xffU & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                           >> 0x17U)) 
+                                 + ((0x200U & ((IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n) 
+                                               << 1U)) 
+                                    | (IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n))));
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout 
+                    = ((IData)((((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                 >> 9U) | ((0U == (0xffU 
+                                                   & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                                      >> 0x17U))) 
+                                           | (0U == (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e)))))
+                        ? (0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)
+                        : ((0xffU <= (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e))
+                            ? (0x7f800000U | (0x80000000U 
+                                              & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a))
+                            : ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a) 
+                               | ((0x7f800000U & ((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                                  << 0x17U)) 
+                                  | (0x7fffffU & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)))));
+                vlSelf->JgFp__DOT__misc[2U] = vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout;
+            }
+        } else {
+            VL_ASSIGNSEL_WI(128,32,0x40U, vlSelf->JgFp__DOT__misc, 
+                            ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                            >> 0x3aU)))
+                              ? ((0U == (0xffU & (vlSelf->JgFp__DOT__va[0U] 
+                                                  >> 0x17U)))
+                                  ? 0U : ([&]() {
+                                vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8 
+                                    = (0xffU & (((vlSelf->JgFp__DOT__va[0U] 
+                                                  << 9U) 
+                                                 | (vlSelf->JgFp__DOT__va[0U] 
+                                                    >> 0x17U)) 
+                                                - (IData)(0x7fU)));
+                                vlSelf->JgFp__DOT__i2f__Vstatic__sg 
+                                    = (1U & ((IData)(vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8) 
+                                             >> 7U));
+                                vlSelf->JgFp__DOT__i2f__Vstatic__m 
+                                    = (0xffU & ((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__sg)
+                                                 ? 
+                                                ((IData)(1U) 
+                                                 + 
+                                                 (~ (IData)(vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8)))
+                                                 : (IData)(vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8)));
+                                if ((0U == (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                    vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout = 0U;
+                                } else {
+                                    vlSelf->JgFp__DOT__i2f__Vstatic__p = 0U;
+                                    if ((1U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 0U;
+                                    }
+                                    if ((2U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 1U;
+                                    }
+                                    if ((4U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 2U;
+                                    }
+                                    if ((8U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 3U;
+                                    }
+                                    if ((0x10U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 4U;
+                                    }
+                                    if ((0x20U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 5U;
+                                    }
+                                    if ((0x40U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 6U;
+                                    }
+                                    if ((0x80U & (IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m))) {
+                                        vlSelf->JgFp__DOT__i2f__Vstatic__p = 7U;
+                                    }
+                                    vlSelf->JgFp__DOT__i2f__Vstatic__sh 
+                                        = (0x7fffffffU 
+                                           & VL_SHIFTR_III(31,31,32, 
+                                                           ((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__m) 
+                                                            << 0x17U), vlSelf->JgFp__DOT__i2f__Vstatic__p));
+                                    vlSelf->JgFp__DOT__i2f__Vstatic__ex 
+                                        = (0xffU & 
+                                           ((IData)(0x7fU) 
+                                            + vlSelf->JgFp__DOT__i2f__Vstatic__p));
+                                    vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout 
+                                        = (((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__sg) 
+                                            << 0x1fU) 
+                                           | (((IData)(vlSelf->JgFp__DOT__i2f__Vstatic__ex) 
+                                               << 0x17U) 
+                                              | (0x7fffffU 
+                                                 & vlSelf->JgFp__DOT__i2f__Vstatic__sh)));
+                                }
+                            }(), vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout))
+                              : (0x7fffffffU & vlSelf->JgFp__DOT__va[2U])));
+        }
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3dU)))) {
         if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
@@ -2334,20 +2537,20 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                - (0x7fffffffU 
                                                   & vlSelf->JgFp__DOT__va[0U]));
             } else {
-                vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                     = vlSelf->JgFp__DOT__va[2U];
                 vlSelf->JgFp__DOT__flr__Vstatic__e 
-                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                 >> 0x17U));
                 if ((0x7fU > (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                              >> 0x1fU) & (0U != (0x7fffffffU 
-                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__18__x)))
+                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__20__x)))
                             ? 0xbf800000U : 0U);
                 } else if ((0x96U <= (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = vlSelf->__Vfunc_JgFp__DOT__flr__18__x;
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = vlSelf->__Vfunc_JgFp__DOT__flr__20__x;
                 } else {
                     vlSelf->JgFp__DOT__flr__Vstatic__sh 
                         = ((IData)(0x96U) - (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e));
@@ -2355,23 +2558,23 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                         = (0x7fffffU & (~ (VL_SHIFTL_III(23,23,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh) 
                                            - (IData)(1U))));
                     vlSelf->JgFp__DOT__flr__Vstatic__t 
-                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
-                           | (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
+                           | (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                               & vlSelf->JgFp__DOT__flr__Vstatic__mask));
-                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                           >> 0x1fU) & (0U != (0x7fffffU 
-                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                                  & (~ vlSelf->JgFp__DOT__flr__Vstatic__mask)))))) {
                         vlSelf->JgFp__DOT__flr__Vstatic__t 
-                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
+                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
                                | (0x7fffffffU & (vlSelf->JgFp__DOT__flr__Vstatic__t 
                                                  + 
                                                  VL_SHIFTL_III(31,31,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh))));
                     }
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
                         = vlSelf->JgFp__DOT__flr__Vstatic__t;
                 }
-                vlSelf->JgFp__DOT__misc[2U] = vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout;
+                vlSelf->JgFp__DOT__misc[2U] = vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout;
             }
         } else {
             VL_ASSIGNSEL_WI(128,32,0x40U, vlSelf->JgFp__DOT__misc, 
@@ -2385,46 +2588,46 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                   ? vlSelf->JgFp__DOT__vb[2U]
                                   : vlSelf->JgFp__DOT__vc[2U])
                               : (([&]() {
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                     = vlSelf->JgFp__DOT__vb[2U];
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                     = vlSelf->JgFp__DOT__va[2U];
                                 vlSelf->JgFp__DOT__lt__Vstatic__az 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__a));
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
                                 vlSelf->JgFp__DOT__lt__Vstatic__bz 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__b));
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout 
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
                                     = (1U & ((~ ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                  & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  != 
-                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                                   >> 0x1fU))
                                                  ? 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  & (~ 
                                                     ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                      & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
                                                  : 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU)
                                                   ? 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   > 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
                                                   : 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   < 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))))));
-                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
+                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
                                   ? 0U : 0x3f800000U)));
         }
     } else {
@@ -2434,95 +2637,6 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                           ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                             >> 0x3bU)))
                               ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
-                                                >> 0x3aU)))
-                                  ? (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                        = vlSelf->JgFp__DOT__vb[2U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                        = vlSelf->JgFp__DOT__va[2U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout))
-                                      ? 0x3f800000U
-                                      : 0U) : (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                        = vlSelf->JgFp__DOT__vb[2U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                        = vlSelf->JgFp__DOT__va[2U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
-                                                ? vlSelf->JgFp__DOT__vb[2U]
-                                                : vlSelf->JgFp__DOT__va[2U]))
-                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                                 >> 0x3aU)))
                                   ? (([&]() {
                                     vlSelf->__Vfunc_JgFp__DOT__lt__22__b 
@@ -2566,6 +2680,95 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                       (0x7fffffffU 
                                                        & vlSelf->__Vfunc_JgFp__DOT__lt__22__b))))));
                                 }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__22__Vfuncout))
+                                      ? 0x3f800000U
+                                      : 0U) : (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                        = vlSelf->JgFp__DOT__vb[2U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                        = vlSelf->JgFp__DOT__va[2U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout))
+                                                ? vlSelf->JgFp__DOT__vb[2U]
+                                                : vlSelf->JgFp__DOT__va[2U]))
+                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                                >> 0x3aU)))
+                                  ? (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                        = vlSelf->JgFp__DOT__vb[2U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                        = vlSelf->JgFp__DOT__va[2U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout))
                                       ? vlSelf->JgFp__DOT__va[2U]
                                       : vlSelf->JgFp__DOT__vb[2U])
                                   : vlSelf->JgFp__DOT__va[2U]))
@@ -2575,29 +2778,60 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
         vlSelf->JgFp__DOT__misc[3U] = vlSelf->JgFp__DOT__va[3U];
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3eU)))) {
-        vlSelf->JgFp__DOT__misc[3U] = ((1U & (IData)(
-                                                     (vlSelf->JgFp__DOT__s1_ins 
-                                                      >> 0x3dU)))
-                                        ? vlSelf->JgFp__DOT__va[3U]
-                                        : ((1U & (IData)(
+        if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                           >> 0x3dU)))) {
+            vlSelf->JgFp__DOT__misc[3U] = vlSelf->JgFp__DOT__va[3U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3cU)))) {
+            vlSelf->JgFp__DOT__misc[3U] = vlSelf->JgFp__DOT__va[3U];
+        } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                  >> 0x3bU)))) {
+            if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                               >> 0x3aU)))) {
+                vlSelf->JgFp__DOT__misc[3U] = vlSelf->JgFp__DOT__va[3U];
+            } else {
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__n 
+                    = (0x1ffU & vlSelf->JgFp__DOT__vb[3U]);
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                    = vlSelf->JgFp__DOT__va[3U];
+                vlSelf->JgFp__DOT__ldx__Vstatic__e 
+                    = (0x3ffU & ((0xffU & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                           >> 0x17U)) 
+                                 + ((0x200U & ((IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n) 
+                                               << 1U)) 
+                                    | (IData)(vlSelf->__Vfunc_JgFp__DOT__ldx__18__n))));
+                vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout 
+                    = ((IData)((((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                 >> 9U) | ((0U == (0xffU 
+                                                   & (vlSelf->__Vfunc_JgFp__DOT__ldx__18__a 
+                                                      >> 0x17U))) 
+                                           | (0U == (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e)))))
+                        ? (0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)
+                        : ((0xffU <= (IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e))
+                            ? (0x7f800000U | (0x80000000U 
+                                              & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a))
+                            : ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a) 
+                               | ((0x7f800000U & ((IData)(vlSelf->JgFp__DOT__ldx__Vstatic__e) 
+                                                  << 0x17U)) 
+                                  | (0x7fffffU & vlSelf->__Vfunc_JgFp__DOT__ldx__18__a)))));
+                vlSelf->JgFp__DOT__misc[3U] = vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout;
+            }
+        } else {
+            vlSelf->JgFp__DOT__misc[3U] = ((1U & (IData)(
                                                          (vlSelf->JgFp__DOT__s1_ins 
-                                                          >> 0x3cU)))
-                                            ? vlSelf->JgFp__DOT__va[3U]
-                                            : ((1U 
-                                                & (IData)(
-                                                          (vlSelf->JgFp__DOT__s1_ins 
-                                                           >> 0x3bU)))
-                                                ? vlSelf->JgFp__DOT__va[3U]
-                                                : (
-                                                   (1U 
-                                                    & (IData)(
-                                                              (vlSelf->JgFp__DOT__s1_ins 
-                                                               >> 0x3aU)))
-                                                    ? 
-                                                   vlSelf->JgFp__DOT__va[3U]
-                                                    : 
-                                                   (0x7fffffffU 
-                                                    & vlSelf->JgFp__DOT__va[3U])))));
+                                                          >> 0x3aU)))
+                                            ? ((0U 
+                                                == 
+                                                (0xffU 
+                                                 & (vlSelf->JgFp__DOT__va[0U] 
+                                                    >> 0x17U)))
+                                                ? 0U
+                                                : (0x3f800000U 
+                                                   | (0x7fffffU 
+                                                      & vlSelf->JgFp__DOT__va[0U])))
+                                            : (0x7fffffffU 
+                                               & vlSelf->JgFp__DOT__va[3U]));
+        }
     } else if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                               >> 0x3dU)))) {
         if ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
@@ -2624,20 +2858,20 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                - (0x7fffffffU 
                                                   & vlSelf->JgFp__DOT__va[0U]));
             } else {
-                vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                     = vlSelf->JgFp__DOT__va[3U];
                 vlSelf->JgFp__DOT__flr__Vstatic__e 
-                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    = (0xffU & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                 >> 0x17U));
                 if ((0x7fU > (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                              >> 0x1fU) & (0U != (0x7fffffffU 
-                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__18__x)))
+                                                 & vlSelf->__Vfunc_JgFp__DOT__flr__20__x)))
                             ? 0xbf800000U : 0U);
                 } else if ((0x96U <= (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e))) {
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
-                        = vlSelf->__Vfunc_JgFp__DOT__flr__18__x;
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
+                        = vlSelf->__Vfunc_JgFp__DOT__flr__20__x;
                 } else {
                     vlSelf->JgFp__DOT__flr__Vstatic__sh 
                         = ((IData)(0x96U) - (IData)(vlSelf->JgFp__DOT__flr__Vstatic__e));
@@ -2645,23 +2879,23 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                         = (0x7fffffU & (~ (VL_SHIFTL_III(23,23,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh) 
                                            - (IData)(1U))));
                     vlSelf->JgFp__DOT__flr__Vstatic__t 
-                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
-                           | (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                        = ((0xff800000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
+                           | (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                               & vlSelf->JgFp__DOT__flr__Vstatic__mask));
-                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                    if (((vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                           >> 0x1fU) & (0U != (0x7fffffU 
-                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__18__x 
+                                              & (vlSelf->__Vfunc_JgFp__DOT__flr__20__x 
                                                  & (~ vlSelf->JgFp__DOT__flr__Vstatic__mask)))))) {
                         vlSelf->JgFp__DOT__flr__Vstatic__t 
-                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__18__x) 
+                            = ((0x80000000U & vlSelf->__Vfunc_JgFp__DOT__flr__20__x) 
                                | (0x7fffffffU & (vlSelf->JgFp__DOT__flr__Vstatic__t 
                                                  + 
                                                  VL_SHIFTL_III(31,31,32, (IData)(1U), vlSelf->JgFp__DOT__flr__Vstatic__sh))));
                     }
-                    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout 
+                    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout 
                         = vlSelf->JgFp__DOT__flr__Vstatic__t;
                 }
-                vlSelf->JgFp__DOT__misc[3U] = vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout;
+                vlSelf->JgFp__DOT__misc[3U] = vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout;
             }
         } else {
             VL_ASSIGNSEL_WI(128,32,0x60U, vlSelf->JgFp__DOT__misc, 
@@ -2675,46 +2909,46 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                   ? vlSelf->JgFp__DOT__vb[3U]
                                   : vlSelf->JgFp__DOT__vc[3U])
                               : (([&]() {
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                     = vlSelf->JgFp__DOT__vb[3U];
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                     = vlSelf->JgFp__DOT__va[3U];
                                 vlSelf->JgFp__DOT__lt__Vstatic__az 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__a));
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
                                 vlSelf->JgFp__DOT__lt__Vstatic__bz 
                                     = (0U == (0x7fffffffU 
-                                              & vlSelf->__Vfunc_JgFp__DOT__lt__19__b));
-                                vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout 
+                                              & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
+                                vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
                                     = (1U & ((~ ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                  & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                             & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  != 
-                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__19__b 
+                                                 (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
                                                   >> 0x1fU))
                                                  ? 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU) 
                                                  & (~ 
                                                     ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
                                                      & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
                                                  : 
-                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__19__a 
+                                                ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
                                                   >> 0x1fU)
                                                   ? 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   > 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
                                                   : 
                                                  ((0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__a) 
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
                                                   < 
                                                   (0x7fffffffU 
-                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__19__b))))));
-                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout))
+                                                   & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
+                            }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
                                   ? 0U : 0x3f800000U)));
         }
     } else {
@@ -2724,95 +2958,6 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                           ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                             >> 0x3bU)))
                               ? ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
-                                                >> 0x3aU)))
-                                  ? (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                        = vlSelf->JgFp__DOT__vb[3U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                        = vlSelf->JgFp__DOT__va[3U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__20__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__20__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__20__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__20__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout))
-                                      ? 0x3f800000U
-                                      : 0U) : (([&]() {
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                        = vlSelf->JgFp__DOT__vb[3U];
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                        = vlSelf->JgFp__DOT__va[3U];
-                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__a));
-                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
-                                        = (0U == (0x7fffffffU 
-                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__21__b));
-                                    vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout 
-                                        = (1U & ((~ 
-                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
-                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     != 
-                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__21__b 
-                                                      >> 0x1fU))
-                                                     ? 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU) 
-                                                     & (~ 
-                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
-                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
-                                                     : 
-                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__21__a 
-                                                      >> 0x1fU)
-                                                      ? 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      > 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))
-                                                      : 
-                                                     ((0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__a) 
-                                                      < 
-                                                      (0x7fffffffU 
-                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__21__b))))));
-                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout))
-                                                ? vlSelf->JgFp__DOT__vb[3U]
-                                                : vlSelf->JgFp__DOT__va[3U]))
-                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
                                                 >> 0x3aU)))
                                   ? (([&]() {
                                     vlSelf->__Vfunc_JgFp__DOT__lt__22__b 
@@ -2856,6 +3001,95 @@ VL_ATTR_COLD void VJgFp___024root___stl_sequent__TOP__0(VJgFp___024root* vlSelf)
                                                       (0x7fffffffU 
                                                        & vlSelf->__Vfunc_JgFp__DOT__lt__22__b))))));
                                 }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__22__Vfuncout))
+                                      ? 0x3f800000U
+                                      : 0U) : (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                        = vlSelf->JgFp__DOT__vb[3U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                        = vlSelf->JgFp__DOT__va[3U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__23__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__23__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__23__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__23__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout))
+                                                ? vlSelf->JgFp__DOT__vb[3U]
+                                                : vlSelf->JgFp__DOT__va[3U]))
+                              : ((1U & (IData)((vlSelf->JgFp__DOT__s1_ins 
+                                                >> 0x3aU)))
+                                  ? (([&]() {
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                        = vlSelf->JgFp__DOT__vb[3U];
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                        = vlSelf->JgFp__DOT__va[3U];
+                                    vlSelf->JgFp__DOT__lt__Vstatic__az 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__a));
+                                    vlSelf->JgFp__DOT__lt__Vstatic__bz 
+                                        = (0U == (0x7fffffffU 
+                                                  & vlSelf->__Vfunc_JgFp__DOT__lt__24__b));
+                                    vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout 
+                                        = (1U & ((~ 
+                                                  ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                   & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))) 
+                                                 & (((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     != 
+                                                     (vlSelf->__Vfunc_JgFp__DOT__lt__24__b 
+                                                      >> 0x1fU))
+                                                     ? 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU) 
+                                                     & (~ 
+                                                        ((IData)(vlSelf->JgFp__DOT__lt__Vstatic__az) 
+                                                         & (IData)(vlSelf->JgFp__DOT__lt__Vstatic__bz))))
+                                                     : 
+                                                    ((vlSelf->__Vfunc_JgFp__DOT__lt__24__a 
+                                                      >> 0x1fU)
+                                                      ? 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      > 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))
+                                                      : 
+                                                     ((0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__a) 
+                                                      < 
+                                                      (0x7fffffffU 
+                                                       & vlSelf->__Vfunc_JgFp__DOT__lt__24__b))))));
+                                }(), (IData)(vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout))
                                       ? vlSelf->JgFp__DOT__va[3U]
                                       : vlSelf->JgFp__DOT__vb[3U])
                                   : vlSelf->JgFp__DOT__va[3U]))
@@ -3049,6 +3283,12 @@ VL_ATTR_COLD void VJgFp___024root___ctor_var_reset(VJgFp___024root* vlSelf) {
     vlSelf->JgFp__DOT__flr__Vstatic__t = VL_RAND_RESET_I(32);
     vlSelf->JgFp__DOT__flr__Vstatic__sh = VL_RAND_RESET_I(32);
     vlSelf->JgFp__DOT__flr__Vstatic__mask = VL_RAND_RESET_I(23);
+    vlSelf->JgFp__DOT__i2f__Vstatic__m = VL_RAND_RESET_I(8);
+    vlSelf->JgFp__DOT__i2f__Vstatic__sg = VL_RAND_RESET_I(1);
+    vlSelf->JgFp__DOT__i2f__Vstatic__p = VL_RAND_RESET_I(32);
+    vlSelf->JgFp__DOT__i2f__Vstatic__sh = VL_RAND_RESET_I(31);
+    vlSelf->JgFp__DOT__i2f__Vstatic__ex = VL_RAND_RESET_I(8);
+    vlSelf->JgFp__DOT__ldx__Vstatic__e = VL_RAND_RESET_I(10);
     VL_RAND_RESET_W(128, vlSelf->JgFp__DOT__misc);
     for (int __Vi0 = 0; __Vi0 < 7; ++__Vi0) {
         vlSelf->JgFp__DOT__p_v[__Vi0] = VL_RAND_RESET_I(1);
@@ -3305,27 +3545,32 @@ VL_ATTR_COLD void VJgFp___024root___ctor_var_reset(VJgFp___024root* vlSelf) {
     vlSelf->__Vfunc_JgFp__DOT__pick32__17__Vfuncout = VL_RAND_RESET_I(32);
     VL_RAND_RESET_W(128, vlSelf->__Vfunc_JgFp__DOT__pick32__17__v);
     vlSelf->__Vfunc_JgFp__DOT__pick32__17__i = VL_RAND_RESET_I(2);
-    vlSelf->__Vfunc_JgFp__DOT__flr__18__Vfuncout = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__flr__18__x = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__lt__19__Vfuncout = VL_RAND_RESET_I(1);
-    vlSelf->__Vfunc_JgFp__DOT__lt__19__a = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__lt__19__b = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__lt__20__Vfuncout = VL_RAND_RESET_I(1);
-    vlSelf->__Vfunc_JgFp__DOT__lt__20__a = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__lt__20__b = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__ldx__18__Vfuncout = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__ldx__18__a = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__ldx__18__n = VL_RAND_RESET_I(9);
+    vlSelf->__Vfunc_JgFp__DOT__i2f__19__Vfuncout = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__i2f__19__e8 = VL_RAND_RESET_I(8);
+    vlSelf->__Vfunc_JgFp__DOT__flr__20__Vfuncout = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__flr__20__x = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__lt__21__Vfuncout = VL_RAND_RESET_I(1);
     vlSelf->__Vfunc_JgFp__DOT__lt__21__a = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__lt__21__b = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__lt__22__Vfuncout = VL_RAND_RESET_I(1);
     vlSelf->__Vfunc_JgFp__DOT__lt__22__a = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__lt__22__b = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__sat1__23__Vfuncout = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__sat1__23__x = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__sat1__24__Vfuncout = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_JgFp__DOT__sat1__24__x = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__lt__23__Vfuncout = VL_RAND_RESET_I(1);
+    vlSelf->__Vfunc_JgFp__DOT__lt__23__a = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__lt__23__b = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__lt__24__Vfuncout = VL_RAND_RESET_I(1);
+    vlSelf->__Vfunc_JgFp__DOT__lt__24__a = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__lt__24__b = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__sat1__25__Vfuncout = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__sat1__25__x = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__sat1__26__Vfuncout = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_JgFp__DOT__sat1__26__x = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__sat1__27__Vfuncout = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__sat1__27__x = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__sat1__28__Vfuncout = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_JgFp__DOT__sat1__28__x = VL_RAND_RESET_I(32);
     vlSelf->__Vtrigprevexpr___TOP__clk__0 = VL_RAND_RESET_I(1);
 }

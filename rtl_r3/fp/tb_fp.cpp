@@ -11,7 +11,7 @@
 static float u2f(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
 static uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
 static float ftz(float f) { uint32_t u = f2u(f); if (((u >> 23) & 255) == 0) { u &= 0x80000000u; } return u2f(u); }
-enum { NOP, MAD, MUL, ADD, MOV, MIN, MAX, SLT, SGE, CMP, FLR, RCP0, RSQ0, TEX, KIL, END, ABS };
+enum { NOP, MAD, MUL, ADD, MOV, MIN, MAX, SLT, SGE, CMP, FLR, RCP0, RSQ0, TEX, KIL, END, ABS, FREXP, LDEXP };
 struct V { float c[4]; };
 static std::mt19937 rng(7);
 static float rf() { std::uniform_real_distribution<float> d(-4.0f, 4.0f); return std::round(d(rng) * 64.0f) / 64.0f; }   // exact-ish values
@@ -46,8 +46,8 @@ int main(int argc, char** argv)
         for (int t = 0; t < 16; t++) { P.push_back(((uint64_t)MOV << 58) | ((uint64_t)t << 53) | (15ull << 49) | ((uint64_t)src(1 + (t & 1), t & 7, 0, 0xE4) << 32)); }   // temps start defined
         for (int i = 0; i < n; i++)
         {
-            int ops[] = { MAD, MUL, ADD, MOV, MIN, MAX, SLT, SGE, CMP, FLR, ABS, TEX, KIL };
-            const int op = ops[rng() % 13];
+            int ops[] = { MAD, MUL, ADD, MOV, MIN, MAX, SLT, SGE, CMP, FLR, ABS, TEX, KIL, FREXP, LDEXP };
+            const int op = ops[rng() % 15];
             auto rs = [&] { int f = rng() % 3; int idx = f == 0 ? rng() % 16 : f == 1 ? rng() % 8 : rng() % 32; return src(f, idx, rng() % 2, rng() & 255); };
             uint64_t s0 = rs(), s1 = rs(), s2 = rs();
             if (op == TEX) { s1 = (rng() % 2) << 8; }
@@ -87,6 +87,9 @@ int main(int argc, char** argv)
                     case CMP: r.c[k] = (x < 0.0f) ? y : z; break;
                     case FLR: r.c[k] = flrf(x); break;
                     case ABS: r.c[k] = std::fabs(x); break;
+                    case FREXP: { const uint32_t ux = f2u(a.c[0]); const int e = (ux >> 23) & 255; r.c[k] = e == 0 ? 0.0f : (k & 1) ? u2f(0x3f800000u | (ux & 0x7FFFFFu)) : (float)(int8_t)(uint8_t)(e - 127); break; }
+                    case LDEXP: { const uint32_t ux = f2u(x); int n = f2u(y) & 511; if (n & 256) { n -= 512; } const int e0 = (ux >> 23) & 255; const int e = e0 + n;
+                        r.c[k] = (e0 == 0 || e <= 0) ? u2f(ux & 0x80000000u) : e >= 255 ? u2f((ux & 0x80000000u) | 0x7F800000u) : u2f((ux & 0x807FFFFFu) | ((uint32_t)e << 23)); break; }
                     default: r.c[k] = x; break;
                     }
                     if (sat) { r.c[k] = r.c[k] < 0.0f ? 0.0f : r.c[k] > 1.0f ? 1.0f : r.c[k]; }
