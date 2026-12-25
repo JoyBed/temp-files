@@ -1749,8 +1749,15 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
         fence_value = ring_word(first);
         PROF_COUNT(frm); STATS_BASE[STATS_FRAME_PULSE] = 1;      // a fence ends a frame in the call stream
 #ifdef RING_ACP
-        while (RG[4] & 2u) { }          // fence FIFO full
+        while (RG[4] & 2u) { }          // fence queue full
         RG[8] = fence_value;            // rev3: the memory system writes it coherently to FENCE_ADDR (ACP)
+#ifdef FENCE_ACK
+        // rev3 step 4: the value waits in the fence gate until RasterIX has finished everything before this point and the memory port has
+        // acknowledged every write; OP_FENCE with the signal bit (27) marks the point in the command stream. Value first, then the marker.
+        if (npk) { flush_pk(); }
+        while (VSU_BASE[VSU_CTL] & VSU_PK_BUSY) { }    // the hardware setup streamer has emitted its last triangle
+        cs_push(0x68000000u, 1);
+#endif
 #else
         RING_CTL[3] = fence_value;     // reserved word doubles as the fence status read by the A9
 #endif

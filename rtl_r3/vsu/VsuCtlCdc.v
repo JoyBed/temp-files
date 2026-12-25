@@ -13,7 +13,9 @@
 module VsuCtlCdc #(
     parameter ROM_FILE = "vsu_ucode.hex",
     parameter CS_FIFO_LG = 4,
-    parameter PK_NOHDR = 0
+    parameter PK_NOHDR = 0,
+    parameter CS_SYNC = 0,        // rev3 step 7: 1 = RasterIX runs on vclk (compute clock): cs_* are vclk signals, no csFifo
+    parameter FENCE_GATE = 0      // rev3 step 4: 1 = a fence value waits in a queue until RasterIX reports the matching OP_FENCE done (v_fence_done)
 ) (
     input  wire        cclk,
     input  wire        rst_c,
@@ -76,7 +78,8 @@ module VsuCtlCdc #(
     output wire        c_rg_ready,
     output wire [31:0] c_fence_val,
     output wire        c_fence_v,
-    input  wire        c_fence_busy
+    input  wire        c_fence_busy,
+    input  wire        v_fence_done   // vclk pulse: RasterIX finished an OP_FENCE with the signal bit (all writes before it acknowledged)
 );
     ////////////////////////////////////////////////////////////////////////////
     // PS register bridge
@@ -170,18 +173,41 @@ module VsuCtlCdc #(
         .i_wclk(cclk), .i_wr_reset_n(!rst_c), .i_wr(c_rg_valid && !rg_full), .i_wr_data(c_rg_data), .o_wr_full(rg_full),
         .i_rclk(vclk), .i_rd_reset_n(!rst_v), .i_rd(v_rg_pop), .o_rd_data(v_rg_q), .o_rd_empty(v_rg_empty), .o_rd_fill(v_rg_fill));
     assign c_rg_ready = !rg_full;
+    // rev3 fence gate: the firmware writes the fence value, then pushes OP_FENCE | bit 27 into the command stream. The value waits here
+    // (in order, 4 deep) until RasterIX has drained everything before that OP_FENCE and the memory port has no write in flight.
+    wire        g_we;  wire [31:0] g_val; wire gq_full;
+    generate if (FENCE_GATE) begin : g_fgate
+        reg [31:0] gq [0:3]; reg [2:0] gw = 3'd0, gr = 3'd0;
+        wire [2:0] gcnt = gw - gr;
+        assign gq_full = gcnt[2];
+        always @(posedge vclk) begin
+            if (rst_v) begin gw <= 3'd0; gr <= 3'd0; end
+            else begin
+                if (v_fence_we && !gq_full) begin gq[gw[1:0]] <= v_fence_val; gw <= gw + 3'd1; end
+                if (v_fence_done && gcnt != 3'd0) gr <= gr + 3'd1;
+            end
+        end
+        assign g_we  = v_fence_done && gcnt != 3'd0;
+        assign g_val = gq[gr[1:0]];
+    end else begin : g_fdirect
+        assign g_we = v_fence_we; assign g_val = v_fence_val; assign gq_full = 1'b0;
+    end endgenerate
     afifo #(.LGFIFO(2), .WIDTH(32)) fenceFifo (
-        .i_wclk(vclk), .i_wr_reset_n(!rst_v), .i_wr(v_fence_we && !fn_full), .i_wr_data(v_fence_val), .o_wr_full(fn_full),
+        .i_wclk(vclk), .i_wr_reset_n(!rst_v), .i_wr(g_we && !fn_full), .i_wr_data(g_val), .o_wr_full(fn_full),
         .i_rclk(cclk), .i_rd_reset_n(!rst_c), .i_rd(!fn_empty && !c_fence_busy), .o_rd_data(fn_q), .o_rd_empty(fn_empty));
     assign c_fence_val = fn_q;
     assign c_fence_v   = !fn_empty && !c_fence_busy;
-    assign v_fence_busy = fn_full;   // the firmware waits while the fence FIFO is full
+    assign v_fence_busy = FENCE_GATE ? gq_full : fn_full;   // the firmware waits while the fence queue (gate) / FIFO is full
 
     ////////////////////////////////////////////////////////////////////////////
     // Command stream vclk -> cclk
     ////////////////////////////////////////////////////////////////////////////
     wire        fifo_empty;
     wire [32:0] fifo_q;
+    generate if (CS_SYNC) begin : g_cs_sync
+        // same clock: the control core's push register drives RasterIX directly (VsuCtl holds cs_v until cs_r)
+        assign fifo_full = !cs_r; assign fifo_empty = !v_cs_v; assign fifo_q = {v_cs_last, v_cs_data}; assign cs_fifo_dbg = 20'd0;
+    end else begin : g_cs_afifo
     afifo #(
         .LGFIFO(CS_FIFO_LG),
         .WIDTH(33)
@@ -189,6 +215,7 @@ module VsuCtlCdc #(
         .i_wclk(vclk), .i_wr_reset_n(!rst_v), .i_wr(v_cs_v && !fifo_full), .i_wr_data({v_cs_last, v_cs_data}), .o_wr_full(fifo_full),
         .i_rclk(cclk), .i_rd_reset_n(!rst_c), .i_rd(!fifo_empty && cs_r), .o_rd_data(fifo_q), .o_rd_empty(fifo_empty), .o_rd_fill(), .o_dbg(cs_fifo_dbg)
     );
+    end endgenerate
     assign cs_v = !fifo_empty;
     assign {cs_last, cs_data} = fifo_q;
 

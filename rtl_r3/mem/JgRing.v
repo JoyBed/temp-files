@@ -25,7 +25,8 @@ module JgRing (
     output reg  [31:0] m_awaddr, output reg m_awvalid, input wire m_awready,
     output reg  [63:0] m_wdata, output reg [7:0] m_wstrb, output reg m_wvalid, input wire m_wready,
     input  wire m_bvalid, output wire m_bready,
-    output wire ev_starve                     // CP wants work, FIFO empty, ring not empty (fetch latency)
+    output wire ev_starve,                    // CP wants work, FIFO empty, ring not empty (fetch latency)
+    output reg  fence_done                    // rev3: pulse, the fence write was acknowledged (IRQ source)
 );
     wire [31:0] mask = (32'd1 << size_lg) - 1;
     // ---- FIFO: 32 x 64 bit beats (one write port, LUTRAM), read as 64 x 32 bit words
@@ -74,6 +75,7 @@ module JgRing (
     assign fence_busy = fbusy;
     assign m_bready = 1'b1;
     always @(posedge clk) begin
+        fence_done <= 1'b0;
         if (rst) begin fbusy <= 1'b0; m_awvalid <= 1'b0; m_wvalid <= 1'b0; end
         else begin
             if (fence_we && !fbusy) begin
@@ -82,7 +84,7 @@ module JgRing (
             end
             if (m_awvalid && m_awready) m_awvalid <= 1'b0;
             if (m_wvalid && m_wready) m_wvalid <= 1'b0;
-            if (m_bvalid && fbusy && !m_awvalid && !m_wvalid) fbusy <= 1'b0;
+            if (m_bvalid && fbusy && !m_awvalid && !m_wvalid) begin fbusy <= 1'b0; fence_done <= 1'b1; end
         end
     end
 endmodule

@@ -172,6 +172,8 @@ module RasterIX_EF #(
 
      
     output wire [15:0]                      dbgStatus,   // JoyGPU debug (RasterIXRenderCore)
+    input  wire                             extWritesPending,   // rev3 fence
+    output wire                             fenceDone,          // rev3 fence
     output wire [31:0]                      dbgStatus2,  // JoyGPU debug: {dma dbg[15:0], s_cmd v/r, core cmd v/r, dmaIdle, renderCoreIdle, 10'd0}
     output reg                              idle,
 
@@ -838,6 +840,8 @@ module RasterIX_EF #(
         .m_tmu1_axi_rready(xbar_axi_rready[5 * 1 +: 1]),
 
         .dbgStatus(dbgStatus),
+        .extWritesPending(extWritesPending),
+        .fenceDone(fenceDone),
         .idle(renderCoreIdle),
 
         .perfBusy(perfBusy),

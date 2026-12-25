@@ -5,7 +5,7 @@
 // Everything runs in the pixel clock domain (PS7 lets HP0 / GP0 use any PL clock): no CDC in here.
 // AXI3 read master, 64 bit, 16-beat INCR bursts (128 B); up to 4 bursts outstanding so a 5120 B line fits comfortably in one line time.
 // Register map (GP0 base 0x4000_0000, 32 bit): 0x00 FB_BASE (128 B aligned), 0x04 CTRL[0]=enable, 0x08 FRAME (RO), 0x0C ERRORS (RO),
-//                                                0x10 STATUS (RO), 0x1C MODE[0]=hires (applies at the next frame; FB_BASE too)
+//                                                0x10 STATUS (RO), 0x14 VA2PA (rev3: added to RasterIX swap addresses, GPU VA -> PA), 0x1C MODE[0]=hires (applies at the next frame; FB_BASE too)
 module fbscan720 (
     input  wire        pclk, input wire rst,
     output reg         o_act, o_hs, o_vs,
@@ -18,14 +18,15 @@ module fbscan720 (
 );
     reg [10:0] hx; reg [9:0] vy; reg pend;
     // ---------------------------------------------------------------- registers
-    reg [31:0] fb_base; reg en; reg [1:0] hires_reg; reg [31:0] frame_cnt; reg [15:0] err_cnt;
+    reg [31:0] fb_base; reg [31:0] va2pa; reg en; reg [1:0] hires_reg; reg [31:0] frame_cnt; reg [15:0] err_cnt;
     always @(posedge pclk) begin
-        if (rst) begin fb_base <= 32'h1F00_0000; en <= 1'b0; hires_reg <= 2'd0; swapped <= 1'b1; pend <= 1'b0; end
-        else if (swap_req && swapped) begin fb_base <= {swap_addr[31:7], 7'd0}; swapped <= 1'b0; pend <= 1'b1; end
+        if (rst) begin fb_base <= 32'h1F00_0000; va2pa <= 32'd0; en <= 1'b0; hires_reg <= 2'd0; swapped <= 1'b1; pend <= 1'b0; end
+        else if (swap_req && swapped) begin fb_base <= {swap_addr[31:7] + va2pa[31:7], 7'd0}; swapped <= 1'b0; pend <= 1'b1; end   // rev3 D3: RasterIX swaps a GPU VA, scanout reads physical
         else if (pend && (!en || (trig && tw))) begin pend <= 1'b0; swapped <= 1'b1; end   // scanout off: at once, else when the frame-wrap fetch has latched fb_base
         else if (rg_we) begin
             if (rg_addr[4:2] == 3'd0) fb_base <= {rg_wdata[31:7], 7'd0};
             if (rg_addr[4:2] == 3'd1) en <= rg_wdata[0];
+            if (rg_addr[4:2] == 3'd5) va2pa <= rg_wdata;
             if (rg_addr[4:2] == 3'd7) hires_reg <= (rg_wdata[1:0] == 2'd3) ? 2'd1 : rg_wdata[1:0];
         end
     end
@@ -37,6 +38,7 @@ module fbscan720 (
             3'd2: rg_rdata = frame_cnt;
             3'd3: rg_rdata = {16'd0, err_cnt};
             3'd4: rg_rdata = {fetch_busy, 21'd0, vy};
+            3'd5: rg_rdata = va2pa;
             3'd7: rg_rdata = {30'd0, hires_reg};
             default: rg_rdata = 32'd0;
         endcase

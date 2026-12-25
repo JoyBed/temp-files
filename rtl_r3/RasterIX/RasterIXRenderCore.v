@@ -243,6 +243,8 @@ localparam RR_CMD_POP = 6'b100000,
     // JoyGPU debug: [4:0] parser state, 5 rasterizer running, 6 pixel in pipeline, 7 triangle interpolator busy,
     // 8 color writes pending, 9 depth, 10 stencil, 11 tmu0 memory pending, 12 tmu1, 13 cmd tmu0 tready, 14 cmd tmu1 tready, 15 fb control busy
     output wire [15 : 0]                        dbgStatus,
+    input  wire                                 extWritesPending,   // rev3 fence: writes in flight at the memory port
+    output wire                                 fenceDone,          // rev3 fence: OP_FENCE with signal bit done
 
     // Performance signals
     output wire                                 perfBusy,
@@ -922,6 +924,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .textureMemoryTransactionsPending(tmu0MemoryTransactionsPending | tmu1MemoryTransactionsPending),
         .idle(idle),
         .dbgState(dbgParserState),
+        .extWritesPending(extWritesPending),
+        .fenceDone(fenceDone),
 
         // applied
         .colorBufferApply(colorBufferApply),

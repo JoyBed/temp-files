@@ -259,6 +259,8 @@ module RasterIXCoreEF #(
 
      
     output wire [15:0]                      dbgStatus,   // JoyGPU debug (RasterIXRenderCore)
+    input  wire                             extWritesPending,   // rev3 fence
+    output wire                             fenceDone,          // rev3 fence
     output wire                             idle,
 
      
@@ -1406,6 +1408,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .m_tmu1_axi_rready(m_tmu1_axi_rready),
 
         .dbgStatus(dbgStatus),
+        .extWritesPending(extWritesPending),
+        .fenceDone(fenceDone),
         .idle(idle),
 
         .perfBusy(perfBusy),

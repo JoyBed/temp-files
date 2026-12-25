@@ -34,6 +34,8 @@ module CommandParser #(
     input  wire             dataInTriangleInterpolator,
     input  wire             framebufferWritesPending,
     input  wire             textureMemoryTransactionsPending,
+    input  wire             extWritesPending,          // rev3: AXI writes issued by the core and not acknowledged yet (counted at the memory port)
+    output reg              fenceDone,                 // rev3: pulse, an OP_FENCE with the signal bit (27) completed: everything before it is in memory
 
      
     output wire             idle,
@@ -604,6 +606,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     localparam DATABUS_SCALE_FACTOR_LOG2 = $clog2(DATABUS_SCALE_FACTOR);
 
      
+    reg fenceSignal = 0;
     localparam WAIT_FOR_IDLE = 5'd0;
     localparam COMMAND_IN = 5'd1;
     localparam EXEC_STREAM = 5'd2;
@@ -685,6 +688,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         begin
             state <= WAIT_FOR_IDLE;
             mux <= MUX_NONE;
+            fenceDone <= 0;
 
             fbControlState <= FB_CONTROL_WAITFORCOMMAND;
             fbControlClearState <= FB_CONTROL_CLEAR_WAITFORCOMMAND;
@@ -701,6 +705,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         end
         else 
         begin
+            fenceDone <= 0;
             case (state)
             WAIT_FOR_IDLE:
             begin : WaitForIdle
@@ -841,6 +846,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                     OP_FENCE:
                     begin
                         s_cmd_axis_tready <= 0;
+                        fenceSignal <= s_cmd_axis_tdata[27];
                         state <= EXEC_FENCE;
                     end
                     OP_NOP_STREAM:
@@ -853,8 +859,9 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             end
             EXEC_FENCE:
             begin
-                if (!framebufferWritesPending && !textureMemoryTransactionsPending)
+                if (!framebufferWritesPending && !textureMemoryTransactionsPending && !extWritesPending)
                 begin
+                    fenceDone <= fenceSignal;
                     state <= WAIT_FOR_IDLE;
                 end
             end

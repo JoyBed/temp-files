@@ -111,3 +111,29 @@ Area check after every step (hierarchical yosys stat, same flow as JoyGPU.md). S
 - Area (yosys 0.33, standalone): JgMemSys ~720 LUT + 150 RAM32M (~1.3k LUT slots), JgRing ~440 LUT + 11 RAM32M. The old MMUs it replaces are tiny (FramebufferMMU ~27 LUT x3, TextureMMU ~26 LUT + 20 RAM64M x2), so unified memory COSTS ~1.2k slots net, it does not pay for itself. TLB arrays map 1 bit per RAM32M (read and write share the index): fix pending. Options: MMU only on texture + vertex reads (framebuffers contiguous from CMA, physical), smaller PPN (18 bit for 1 GB).
 - 2026-12-24 13:00: step 2 done in RTL: the VFU result RAM is the post-transform vertex store (PUSH {dst_en@31, dst@26:16, index}), VsuTriFeed reads records straight from it (B2 bit 30), no CC copy. VsuVfu test (tb/vfu) pass, VsuCtl lint clean. Firmware must use it (cc: push with dst, TriFeed B2 bit 30).
 - Step 3 re-scoped: the "packer" is already a table-driven hardware streamer (VSU RF -> command stream), and the float -> fixed converter (TriangleStreamF2XConverter) must stay as long as the ARM cmddma path sends float triangles. Plan: step 5 removes cmddma (everything through the CP ring); the converter then moves out of RasterIX to the CP stream front unchanged (bit exact), owned by the CP. No area change either way (~0.3k), so it is not an area lever.
+- 2026-12-25 evening, "true rev3" pass (RTL + firmware + driver; no Vivado run, Verilator lint of the full top):
+  - errata fixed (driver ring-full aliasing, see patches/errata_ring_full.md), board: 1162 / 1166 frames per 120 s Doom demo loop.
+  - step 1 (FSC out, CC frames the stream): board-tested (r8.bit).
+  - step 2 (fixed-point SETUP): VsuF2XC in the setup streamer, RasterIX ENABLE_F2X = 0, driver converts its own CPU-rasterized
+    triangles bit-exact (JgF2X.hpp, run-time switch from capability bit 9). 2b (microcode writes the packed record, streamer becomes
+    linear) dropped: the conversion moved, it was not duplicated, and doing it in microcode costs VSU cycles per triangle and an F2X
+    datapath in VsuCore for no area gain.
+  - step 3 (one register map): new GP0 map (section 4, exact layout in jgpu_r3_top.v header). The 48 KB CC window, the run7 0x00..0x3F
+    registers and all debug probes (0x20/0x24/0x28/0x30/0x34 trace) are gone; the control core is reached through the CP window
+    (0x3000 CP_ADDR/CP_DATA, 0x3100 control, 0x4000 stats), the raster status word lives at 0x8000. Driver detects the map by ID 'JGPU'.
+  - step 4 (FENCE after the last write ack + IRQ): firmware writes the fence value, then OP_FENCE | bit 27 into the stream. The value
+    waits in a 4-deep gate in VsuCtlCdc; RasterIX's parser leaves EXEC_FENCE only when its own pending flags and the top-level
+    write tracker (AW handshakes minus B handshakes of RasterIX + VSU master) are clear, then pulses fenceDone -> JgRing writes the
+    value over the ACP -> after its B: IRQ_STATUS bit 0 -> IRQF2P[0] (GIC SPI 61). Driver: JOYGPU_UIO=/dev/uioN sleeps on the IRQ.
+  - step 5 (memory system): the arbiter is JgMemSys (MMU + ID-class split, 4 MMU channels, one walker on the ACP) on the compute clock;
+    the PS7 HP/ACP port FIFOs are the crossing into the DDR clock, a fabric mclk would only add two AXI CDCs. VSU master now goes
+    through the MMU (was physical). Shared colour/depth/stencil coalescer: NOT done yet (measured ~600 FF per Coalescer instance; needs
+    sticky AW/AR arbitration in front of a single coalescer because it coalesces reads too and returns rlast = 1 per beat).
+  - step 6 (unified memory): driver GpuVm (VsuUnified.hpp): ordinary mlocked pages, PAs from pagemap, written back out of L1 + PL310
+    once, CPU access through an uncached /dev/mem alias, page tables in normal memory (walker reads them over the coherent ACP).
+    GPU VA layout unchanged; texture pages backed on first use (TextureMemoryManager hook). Scanout colour buffers stay physical
+    (identity mapped, VA2PA register in the display block). Kernel side still to do: shrink reserved-memory to the 8 MB scanout area.
+  - step 7 (clocks): cclk and its MMCM are gone. kclk = control clock (CC), vclk = compute clock for everything else in the fabric
+    (VSU, VFU, setup, RasterIX, fabric registers, memory system, ring, GP0/HP1-3/ACP). Only vclk <-> pclk handshakes remain async
+    (top/jgpu_r3_cdc.xdc). The command stream goes VsuCtl -> RasterIX directly (csFifo gone, CS_SYNC). Cost: raster at 65.4 MHz
+    instead of 70 (VC_MULT tunes both clocks together).
