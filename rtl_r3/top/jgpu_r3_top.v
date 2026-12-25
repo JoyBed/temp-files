@@ -26,7 +26,7 @@
 //   0x2000 memory    0x00/0x04 ROUTE_AR lo/hi  0x08/0x0C ROUTE_AW lo/hi (RasterIX ID class -> HP1 / HP2)
 //   0x3000 CP        0x000 CP_ADDR (control core address space)  0x004 CP_DATA (access at CP_ADDR, then CP_ADDR += 4)
 //                    0x100..0x1FC control registers (control core space 0xC000.., e.g. 0x100 = hold, 0x104 = stream source)
-//   0x4000 stats     JoyGpuStats (control core space 0xE000.., 4 KB)
+//   0x4000 stats     JoyGpuStats (control core space 0xE000..0xFFFF, 8 KB: counters at 0x4000, frame ring at 0x5000)
 //   0x8000 debug     R 0x00 raster status word (RasterIX dbgStatus: parser state, pending writes, TMU state)
 module jgpu_r3_top #(
     parameter [31:0] BUILD_ID = 32'h2026_1225
@@ -189,7 +189,7 @@ module jgpu_r3_top #(
     // block decode (64 KB map, address bits 15:0; bit 16 is ignored, the map repeats)
     function [3:0] blk(input [15:0] a);
         blk = (a[15:12] == 4'h0) ? ((a[11:8] == 4'h0) ? 4'd0 : (a[11:8] == 4'h1) ? 4'd1 : (a[11:8] == 4'h2) ? 4'd2 : (a[11:10] == 2'b01) ? 4'd3 : 4'd15)
-            : (a[15:12] == 4'h1) ? 4'd4 : (a[15:12] == 4'h2) ? 4'd5 : (a[15:12] == 4'h3) ? 4'd6 : (a[15:12] == 4'h4) ? 4'd7 : (a[15:12] == 4'h8) ? 4'd8 : 4'd15;
+            : (a[15:12] == 4'h1) ? 4'd4 : (a[15:12] == 4'h2) ? 4'd5 : (a[15:12] == 4'h3) ? 4'd6 : (a[15:13] == 3'b010) ? 4'd7 : (a[15:12] == 4'h8) ? 4'd8 : 4'd15;
     endfunction
     localparam B_ID = 4'd0, B_GLB = 4'd1, B_DSP = 4'd2, B_RING = 4'd3, B_MMU = 4'd4, B_MEM = 4'd5, B_CP = 4'd6, B_STAT = 4'd7, B_DBG = 4'd8;
     wire [3:0] wblk = blk(l_awaddr[15:0]), rblk = blk(l_araddr[15:0]);
@@ -284,7 +284,7 @@ module jgpu_r3_top #(
     wire ctl_r = rd_go && ctl_rd;
     wire [15:0] ctl_addr = (ctl_w ? w_cpd : r_cpd) ? cp_addr
                          : (ctl_w ? w_cpc : r_cpc) ? {8'hC0, (ctl_w ? wa : ra)}
-                         : {4'hE, (ctl_w ? l_awaddr[11:0] : l_araddr[11:0])};
+                         : {3'b111, (ctl_w ? l_awaddr[12:0] : l_araddr[12:0])};
     always @(posedge vclk) begin
         if (rst_v) cp_addr <= 16'd0;
         else if (wr && wblk == B_CP && l_awaddr[11:8] == 4'h0 && wa[7:2] == 6'd0) cp_addr <= l_wdata[15:0];
