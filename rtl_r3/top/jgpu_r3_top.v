@@ -274,7 +274,7 @@ module jgpu_r3_top (
     wire ctl_w = wfire && l_awaddr[16];
     wire [15:0] ctl_addr = ctl_w ? l_awaddr[15:0] : l_araddr[15:0];
     wire ctl_issue = ctl_w || (rd_go && ctl_rd);
-    VsuCtlCdc #(.ROM_FILE("vsu_ucode.hex")) u_ctl (
+    VsuCtlCdc #(.ROM_FILE("vsu_ucode.hex"), .PK_NOHDR(1)) u_ctl (
         .cclk(cclk), .rst_c(rst_c), .vclk(vclk), .cpu_clk(kclk), .rst_v(rst_v),
         .c_issue(ctl_issue), .c_we(ctl_w), .c_addr(ctl_addr), .c_wdata(l_wdata), .c_busy(ctl_busy), .c_rdata(ctl_rdata),
         .cs_sel(cs_sel), .dbg_c(cdc_dbg), .cs_v(ctl_v), .cs_r(cs_ready), .cs_last(ctl_last), .cs_data(ctl_data),
@@ -321,7 +321,7 @@ module jgpu_r3_top (
     assign tr_q = tr_mem[tr_sel];
     RasterIX_EF #(
         .DATA_WIDTH(64), .ADDR_WIDTH(28), .ID_WIDTH(6), .TMU_COUNT(2), .ENABLE_TEXTURE_CACHE(1), .TEXTURE_CACHE_SIZE(65536), .TEXTURE_PAGE_SIZE(16384), .ENABLE_TEXTURE_3D(1), .ENABLE_CUBE_MAP(1), .ENABLE_SEPARATE_SPECULAR(1), .ENABLE_VERTEX_FOG(1),
-        .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(0)
+        .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(0), .CMD_DIRECT(1)
     ) u_rix (
         .aclk(cclk), .resetn(aresetn && !rix_hold),
         .s_cmd_axis_tvalid(cs_valid), .s_cmd_axis_tready(cs_ready), .s_cmd_axis_tlast(cs_last), .s_cmd_axis_tdata(cs_data),

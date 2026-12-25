@@ -13,7 +13,7 @@ MEMORY { ROM (rwx) : ORIGIN = 0x00000000, LENGTH = 0x7770
 SECTIONS
 {
     .text : { *(.text.start) *(.text*) } > ROM
-    .text2 : { *(.text2*) *(.rodata*) *(.srodata*) } > ROM2
+    .text2 : { *(.cold*) *(.text2*) *(.rodata*) *(.srodata*) } > ROM2
     .data : { *(.data*) *(.sdata*) } > ROM2
     .knob (NOLOAD) : { *(.knob*) } > KNOB
     .prof (NOLOAD) : { *(.prof*) } > PROF

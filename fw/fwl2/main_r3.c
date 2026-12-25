@@ -665,8 +665,10 @@ static void tcs(uint32_t w, int l) { (void)l; pk[npk++] = w; }
 // Every triangle is its own stream packet: the stream header (0x9 | payload bytes) and the address word (unused) precede the payload.
 // The Verilator top gates the command stream on the byte count of the packet header, so a header covering a different amount of data stalls it.
 static void flush_pk(void) {
+#ifndef CMD_DIRECT
     cs_push(0x90000000u | (npk * 4u), 0);
     cs_push(0, 0);
+#endif
  for (uint32_t i = 0; i < npk; i++) { cs_push(pk[i], i == npk - 1); }
     npk = 0;
 }
@@ -1294,7 +1296,7 @@ static void draw_quad(const Vtx* q)                                          // 
     tri[0] = q[2]; tri[1] = q[1]; tri[2] = q[3]; use_store();
     draw_prepared();
 }
-static void line_core(const Vtx* pa, const Vtx* pb)
+__attribute__((section(".cold"), noinline)) static void line_core(const Vtx* pa, const Vtx* pb)
 {
     Vtx a, b, q[4];
     a = *pa; b = *pb;
@@ -1376,13 +1378,13 @@ static void stip_segment(const Vtx* pa, const Vtx* pb)
     }
     stip_cnt = c1;
 }
-static void draw_line(const uint32_t i0, const uint32_t i1)
+__attribute__((section(".cold"), noinline)) static void draw_line(const uint32_t i0, const uint32_t i1)
 {
     transform_vertex(i0, &tri[0]);
     transform_vertex(i1, &tri[1]);
     if (stip_en) { stip_segment(&tri[0], &tri[1]); } else { line_core(&tri[0], &tri[1]); }
 }
-static void draw_point(const uint32_t i0)
+__attribute__((section(".cold"), noinline)) static void draw_point(const uint32_t i0)
 {
     Vtx a, q[4];
     transform_vertex(i0, &tri[0]);
@@ -1519,10 +1521,18 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
     case C_SET_STATE:
         // payload: stateId, value words; forwarded to RasterIX as is, last value kept for the draw-time validation
         if (words >= 2 && ring_word(first) < 64) { state_shadow[ring_word(first)] = ring_word(first + 1); }
+#ifdef CMD_DIRECT
+        for (uint32_t i = 1; i < words; i++) { fwd(ring_word(first + i), i == words - 1); }
+#else
         for (uint32_t i = 1; i < words; i++) { cs_push(ring_word(first + i), i == words - 1); }
+#endif
         break;
     case C_TEXTURE_CMD:
+#ifdef CMD_DIRECT
+        for (uint32_t i = 0; i < words; i++) { fwd(ring_word(first + i), i == words - 1); }
+#else
         for (uint32_t i = 0; i < words; i++) { cs_push(ring_word(first + i), i == words - 1); }
+#endif
         break;
     case C_LOAD_MATRIX:
     {

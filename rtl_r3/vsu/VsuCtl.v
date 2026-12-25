@@ -22,6 +22,7 @@
 // PS side also sees the stats block at 0xE000 + 4k (same map); 0xF000 + 4n reads frame ring word n (n < 1024).
 module VsuCtl #(
     parameter ROM_FILE = "vsu_ucode.hex",
+    parameter PK_NOHDR = 0,             // rev3 CMD_DIRECT: the packer streams the triangle words only (no 0x9 stream header + address word)
     parameter ENABLE_TRIFEED = 0        // rev2 triangle feeder (0x4000_0C00); rev3 firmware does not use it
 ) (
     input  wire        clk,
@@ -416,7 +417,7 @@ module VsuCtl #(
         end else begin
             if (cs_full && cs_r) cs_full <= 1'b0;
             // triangle packer
-            if ((pk_go || tf_pk_go) && !pk_busy) begin pk_busy <= 1'b1; pk_ph <= 2'd0; pk_i <= 6'd0; pk_lane <= 2'd0; pk_left <= pk_len; end
+            if ((pk_go || tf_pk_go) && !pk_busy) begin pk_busy <= 1'b1; pk_ph <= PK_NOHDR ? 2'd2 : 2'd0; pk_i <= 6'd0; pk_lane <= 2'd0; pk_left <= pk_len; end
             else if (pk_busy && (!cs_full || cs_r)) begin
                 case (pk_ph)
                     2'd0: begin cs_full <= 1'b1; cs_d <= 32'h90000000 | {22'd0, pk_len, 2'b00}; cs_l <= 1'b0; pk_ph <= 2'd1; end

@@ -65,6 +65,9 @@ module RasterIX_EF #(
      
     parameter ENABLE_CUBE_MAP = 0,
 
+    // rev3: 1 = command stream goes straight to the command parser (no FrameStreamingCore, no 0x9 framing, no STORE/LOAD)
+    parameter CMD_DIRECT = 0,
+
     localparam CMD_STREAM_WIDTH = 32,
     localparam FB_SIZE_IN_PIXEL_LG = 20
 )
@@ -542,77 +545,99 @@ module RasterIX_EF #(
         end
     end
 
-    FrameStreamingCore #(
-        .STREAM_WIDTH(CMD_STREAM_WIDTH),
-        .MEM_WIDTH(DATA_WIDTH),
-        .ADDR_WIDTH(ADDR_WIDTH),
-        .ID_WIDTH(ID_WIDTH_LOC)
-    ) dma (
-        .aclk(aclk),
-        .resetn(rstq_dma),
-        .idle(dmaIdle),
-        .dbg(dma_dbg),
-
-        .m_st1_axis_tvalid(cmd_axis_tvalid),
-        .m_st1_axis_tready(cmd_axis_tready),
-        .m_st1_axis_tlast(cmd_axis_tlast),
-        .m_st1_axis_tdata(cmd_axis_tdata),
-
-        .s_st1_axis_tvalid(0),
-        .s_st1_axis_tready(),
-        .s_st1_axis_tlast(0),
-        .s_st1_axis_tdata(0),
-
-        .m_st0_axis_tvalid(m_cmd_resp_axis_tvalid),
-        .m_st0_axis_tready(m_cmd_resp_axis_tready),
-        .m_st0_axis_tlast(m_cmd_resp_axis_tlast),
-        .m_st0_axis_tdata(m_cmd_resp_axis_tdata),
-
-        .s_st0_axis_tvalid(s_cmd_axis_tvalid),
-        .s_st0_axis_tready(s_cmd_axis_tready),
-        .s_st0_axis_tlast(s_cmd_axis_tlast),
-        .s_st0_axis_tdata(s_cmd_axis_tdata),
-
-        .m_mem_axi_awid(xbar_axi_awid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
-        .m_mem_axi_awaddr(xbar_axi_awaddr[0 * ADDR_WIDTH +: ADDR_WIDTH]),
-        .m_mem_axi_awlen(xbar_axi_awlen[0 * 8 +: 8]), 
-        .m_mem_axi_awsize(xbar_axi_awsize[0 * 3 +: 3]), 
-        .m_mem_axi_awburst(xbar_axi_awburst[0 * 2 +: 2]), 
-        .m_mem_axi_awlock(xbar_axi_awlock[0 * 1 +: 1]), 
-        .m_mem_axi_awcache(xbar_axi_awcache[0 * 4 +: 4]), 
-        .m_mem_axi_awprot(xbar_axi_awprot[0 * 3 +: 3]), 
-        .m_mem_axi_awvalid(xbar_axi_awvalid[0 * 1 +: 1]),
-        .m_mem_axi_awready(xbar_axi_awready[0 * 1 +: 1]),
-
-        .m_mem_axi_wdata(xbar_axi_wdata[0 * DATA_WIDTH +: DATA_WIDTH]),
-        .m_mem_axi_wstrb(xbar_axi_wstrb[0 * STRB_WIDTH +: STRB_WIDTH]),
-        .m_mem_axi_wlast(xbar_axi_wlast[0 * 1 +: 1]),
-        .m_mem_axi_wvalid(xbar_axi_wvalid[0 * 1 +: 1]),
-        .m_mem_axi_wready(xbar_axi_wready[0 * 1 +: 1]),
-
-        .m_mem_axi_bid(xbar_axi_bid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
-        .m_mem_axi_bresp(xbar_axi_bresp[0 * 2 +: 2]),
-        .m_mem_axi_bvalid(xbar_axi_bvalid[0 * 1 +: 1]),
-        .m_mem_axi_bready(xbar_axi_bready[0 * 1 +: 1]),
-
-        .m_mem_axi_arid(xbar_axi_arid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
-        .m_mem_axi_araddr(xbar_axi_araddr[0 * ADDR_WIDTH +: ADDR_WIDTH]),
-        .m_mem_axi_arlen(xbar_axi_arlen[0 * 8 +: 8]),
-        .m_mem_axi_arsize(xbar_axi_arsize[0 * 3 +: 3]),
-        .m_mem_axi_arburst(xbar_axi_arburst[0 * 2 +: 2]),
-        .m_mem_axi_arlock(xbar_axi_arlock[0 * 1 +: 1]),
-        .m_mem_axi_arcache(xbar_axi_arcache[0 * 4 +: 4]),
-        .m_mem_axi_arprot(xbar_axi_arprot[0 * 3 +: 3]),
-        .m_mem_axi_arvalid(xbar_axi_arvalid[0 * 1 +: 1]),
-        .m_mem_axi_arready(xbar_axi_arready[0 * 1 +: 1]),
-
-        .m_mem_axi_rid(xbar_axi_rid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
-        .m_mem_axi_rdata(xbar_axi_rdata[0 * DATA_WIDTH +: DATA_WIDTH]),
-        .m_mem_axi_rresp(xbar_axi_rresp[0 * 2 +: 2]),
-        .m_mem_axi_rlast(xbar_axi_rlast[0 * 1 +: 1]),
-        .m_mem_axi_rvalid(xbar_axi_rvalid[0 * 1 +: 1]),
-        .m_mem_axi_rready(xbar_axi_rready[0 * 1 +: 1])
-    );
+    generate if (CMD_DIRECT) begin : g_cmd_direct
+        // rev3: the control core streams RasterIX commands straight into the command parser (no FrameStreamingCore framing,
+        // uploads are the control core's own DMA). The stream unit and its crossbar port are gone.
+        assign cmd_axis_tvalid = s_cmd_axis_tvalid;
+        assign s_cmd_axis_tready = cmd_axis_tready;
+        assign cmd_axis_tlast = s_cmd_axis_tlast;
+        assign cmd_axis_tdata = s_cmd_axis_tdata;
+        assign m_cmd_resp_axis_tvalid = 1'b0; assign m_cmd_resp_axis_tlast = 1'b0; assign m_cmd_resp_axis_tdata = 0;
+        assign dmaIdle = 1'b1;
+        assign dma_dbg = 16'd0;
+        assign xbar_axi_awid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC] = 0; assign xbar_axi_awaddr[0 * ADDR_WIDTH +: ADDR_WIDTH] = 0;
+        assign xbar_axi_awlen[0 * 8 +: 8] = 0; assign xbar_axi_awsize[0 * 3 +: 3] = 0; assign xbar_axi_awburst[0 * 2 +: 2] = 0;
+        assign xbar_axi_awlock[0 * 1 +: 1] = 0; assign xbar_axi_awcache[0 * 4 +: 4] = 0; assign xbar_axi_awprot[0 * 3 +: 3] = 0;
+        assign xbar_axi_awvalid[0 * 1 +: 1] = 1'b0;
+        assign xbar_axi_wdata[0 * DATA_WIDTH +: DATA_WIDTH] = 0; assign xbar_axi_wstrb[0 * STRB_WIDTH +: STRB_WIDTH] = 0;
+        assign xbar_axi_wlast[0 * 1 +: 1] = 1'b0; assign xbar_axi_wvalid[0 * 1 +: 1] = 1'b0; assign xbar_axi_bready[0 * 1 +: 1] = 1'b1;
+        assign xbar_axi_arid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC] = 0; assign xbar_axi_araddr[0 * ADDR_WIDTH +: ADDR_WIDTH] = 0;
+        assign xbar_axi_arlen[0 * 8 +: 8] = 0; assign xbar_axi_arsize[0 * 3 +: 3] = 0; assign xbar_axi_arburst[0 * 2 +: 2] = 0;
+        assign xbar_axi_arlock[0 * 1 +: 1] = 0; assign xbar_axi_arcache[0 * 4 +: 4] = 0; assign xbar_axi_arprot[0 * 3 +: 3] = 0;
+        assign xbar_axi_arvalid[0 * 1 +: 1] = 1'b0; assign xbar_axi_rready[0 * 1 +: 1] = 1'b1;
+    end else begin : g_cmd_fsc
+        FrameStreamingCore #(
+            .STREAM_WIDTH(CMD_STREAM_WIDTH),
+            .MEM_WIDTH(DATA_WIDTH),
+            .ADDR_WIDTH(ADDR_WIDTH),
+            .ID_WIDTH(ID_WIDTH_LOC)
+        ) dma (
+            .aclk(aclk),
+            .resetn(rstq_dma),
+            .idle(dmaIdle),
+            .dbg(dma_dbg),
+    
+            .m_st1_axis_tvalid(cmd_axis_tvalid),
+            .m_st1_axis_tready(cmd_axis_tready),
+            .m_st1_axis_tlast(cmd_axis_tlast),
+            .m_st1_axis_tdata(cmd_axis_tdata),
+    
+            .s_st1_axis_tvalid(0),
+            .s_st1_axis_tready(),
+            .s_st1_axis_tlast(0),
+            .s_st1_axis_tdata(0),
+    
+            .m_st0_axis_tvalid(m_cmd_resp_axis_tvalid),
+            .m_st0_axis_tready(m_cmd_resp_axis_tready),
+            .m_st0_axis_tlast(m_cmd_resp_axis_tlast),
+            .m_st0_axis_tdata(m_cmd_resp_axis_tdata),
+    
+            .s_st0_axis_tvalid(s_cmd_axis_tvalid),
+            .s_st0_axis_tready(s_cmd_axis_tready),
+            .s_st0_axis_tlast(s_cmd_axis_tlast),
+            .s_st0_axis_tdata(s_cmd_axis_tdata),
+    
+            .m_mem_axi_awid(xbar_axi_awid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
+            .m_mem_axi_awaddr(xbar_axi_awaddr[0 * ADDR_WIDTH +: ADDR_WIDTH]),
+            .m_mem_axi_awlen(xbar_axi_awlen[0 * 8 +: 8]), 
+            .m_mem_axi_awsize(xbar_axi_awsize[0 * 3 +: 3]), 
+            .m_mem_axi_awburst(xbar_axi_awburst[0 * 2 +: 2]), 
+            .m_mem_axi_awlock(xbar_axi_awlock[0 * 1 +: 1]), 
+            .m_mem_axi_awcache(xbar_axi_awcache[0 * 4 +: 4]), 
+            .m_mem_axi_awprot(xbar_axi_awprot[0 * 3 +: 3]), 
+            .m_mem_axi_awvalid(xbar_axi_awvalid[0 * 1 +: 1]),
+            .m_mem_axi_awready(xbar_axi_awready[0 * 1 +: 1]),
+    
+            .m_mem_axi_wdata(xbar_axi_wdata[0 * DATA_WIDTH +: DATA_WIDTH]),
+            .m_mem_axi_wstrb(xbar_axi_wstrb[0 * STRB_WIDTH +: STRB_WIDTH]),
+            .m_mem_axi_wlast(xbar_axi_wlast[0 * 1 +: 1]),
+            .m_mem_axi_wvalid(xbar_axi_wvalid[0 * 1 +: 1]),
+            .m_mem_axi_wready(xbar_axi_wready[0 * 1 +: 1]),
+    
+            .m_mem_axi_bid(xbar_axi_bid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
+            .m_mem_axi_bresp(xbar_axi_bresp[0 * 2 +: 2]),
+            .m_mem_axi_bvalid(xbar_axi_bvalid[0 * 1 +: 1]),
+            .m_mem_axi_bready(xbar_axi_bready[0 * 1 +: 1]),
+    
+            .m_mem_axi_arid(xbar_axi_arid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
+            .m_mem_axi_araddr(xbar_axi_araddr[0 * ADDR_WIDTH +: ADDR_WIDTH]),
+            .m_mem_axi_arlen(xbar_axi_arlen[0 * 8 +: 8]),
+            .m_mem_axi_arsize(xbar_axi_arsize[0 * 3 +: 3]),
+            .m_mem_axi_arburst(xbar_axi_arburst[0 * 2 +: 2]),
+            .m_mem_axi_arlock(xbar_axi_arlock[0 * 1 +: 1]),
+            .m_mem_axi_arcache(xbar_axi_arcache[0 * 4 +: 4]),
+            .m_mem_axi_arprot(xbar_axi_arprot[0 * 3 +: 3]),
+            .m_mem_axi_arvalid(xbar_axi_arvalid[0 * 1 +: 1]),
+            .m_mem_axi_arready(xbar_axi_arready[0 * 1 +: 1]),
+    
+            .m_mem_axi_rid(xbar_axi_rid[0 * ID_WIDTH_LOC +: ID_WIDTH_LOC]),
+            .m_mem_axi_rdata(xbar_axi_rdata[0 * DATA_WIDTH +: DATA_WIDTH]),
+            .m_mem_axi_rresp(xbar_axi_rresp[0 * 2 +: 2]),
+            .m_mem_axi_rlast(xbar_axi_rlast[0 * 1 +: 1]),
+            .m_mem_axi_rvalid(xbar_axi_rvalid[0 * 1 +: 1]),
+            .m_mem_axi_rready(xbar_axi_rready[0 * 1 +: 1])
+        );
+    end endgenerate
 
     RasterIXCoreEF #(
         .TEXTURE_PAGE_SIZE(TEXTURE_PAGE_SIZE),

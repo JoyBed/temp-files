@@ -98,10 +98,13 @@ No other MMIO. The 48 KB CC window, VSU/VFU MMIO windows and CC-RAM vertex recor
 5. CP becomes a command processor; ring on ACP; old windows removed
 Area check after every step (hierarchical yosys stat, same flow as JoyGPU.md). Stop and rethink if a step adds LUTs net.
 
+## Decisions
+- D1 page size: **4 KB two-level** (JoyBed, 2026-12-25).
+- D3 scanout: **physical, own HP port, outside the MMU**; framebuffers from contiguous CMA (JoyBed, 2026-12-25).
+- Order: **free area first** (JoyBed, 2026-12-25): errata -> packet protocol (FSC out of the command path) -> fixed-point SETUP (packer + F2X out) -> old windows out + clean GP0 map -> FENCE after last write ack + IRQ -> memory system (one arbiter, mclk, shared coalescer) -> unified memory (MMU on, GRAM carve-out gone) -> clocks (one compute clock + mclk, CC on kclk).
+
 ## Open decisions
-- D1 page size: 4 KB two-level (above, Linux-friendly) vs 64 KB flat table (simpler walker, wastes memory for userptr).
 - D2 setup: VSU microcode only for rev3, hardwired setup block later only if VSU becomes the bottleneck.
-- D3 scanout: keep its own HP0 path outside the MMU (physical, simplest) or put it behind the MMU (one rule for everything).
 
 ## Progress log
 - 2026-12-24 noon: JgMmu, JgAxiSplit, JgMemSys, JgRing written, Verilator random tests pass (rtl_r3/tb/*). Coherent routing changed to per client class (an AXI ID must not split between HP and ACP).
