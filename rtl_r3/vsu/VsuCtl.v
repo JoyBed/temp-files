@@ -38,7 +38,7 @@ module VsuCtl #(
     // command stream to RasterIX
     output wire [11:0] dbg_cs,              // JoyGPU debug: {pk_busy, pk_ph[1:0], pk_lane[0], pk_left[7:0]}
     output wire        cs_v,
-    input  wire        cs_r,
+    input  wire        cs_r_o,             // consumer ready (after the conversion stage)
     output wire        cs_last,
     output wire [31:0] cs_data,
     // DMA read master (vertex / index fetch from DDR)
@@ -226,10 +226,9 @@ module VsuCtl #(
     // rev3 step 2: the setup streamer emits the SETUP record in fixed point (RasterIX ENABLE_F2X = 0): the float -> fixed conversion of
     // TriangleStreamF2XConverter, per table entry, bit exact (VsuF2XC = FloatToInt with OVERFLOW_WRAP, combinational)
     wire [31:0] pk_word = (pk_e[11:10] == 2'd0) ? h_rdata[32 * pk_lane +: 32] : pk_const[pk_e[1:0]];
-    wire signed [7:0] pk_off = (pk_e[13:12] == 2'd1) ? -8'sd24 : (pk_e[13:12] == 2'd2) ? -8'sd30 : -8'sd28;
-    wire [31:0] pk_fix;
-    VsuF2XC #(.MANTISSA_SIZE(23), .EXPONENT_SIZE(8), .INT_SIZE(32), .DELAY(0), .OVERFLOW_WRAP(1)) u_pkf2x (.clk(clk), .ce(1'b1), .offset(pk_off), .in(pk_word), .out(pk_fix));
-    wire [31:0] pk_out = (pk_e[13:12] != 2'd0) ? pk_fix : pk_word;
+    // the conversion itself runs in the output stage below (cs_c = conversion code of the word in cs_d): the register-file read and the
+    // float -> fixed carry chains do not share a cycle
+    wire [31:0] pk_out = pk_word;
     wire [5:0]  pk_raddr = pk_e[9:4];
 
     // ------------------------------------------------------------ VFU (declared first: the VSU instance and the DMA read channel are shared with it)
@@ -301,7 +300,18 @@ module VsuCtl #(
     // ------------------------------------------------------------ command stream push register
     reg        cs_full, cs_l;
     reg [31:0] cs_d;
-    assign cs_v = cs_full; assign cs_last = cs_l; assign cs_data = cs_d;
+    reg [1:0]  cs_c = 2'd0;          // rev3 SETUP conversion of cs_d: 0 as is, 1 colour, 2 depth, 3 texture
+    // output stage: float -> fixed (VsuF2XC, bit exact with TriangleStreamF2XConverter) between cs_d and the command stream
+    reg [31:0] o_d; reg o_v = 1'b0, o_l;
+    wire cs_r = !o_v || cs_r_o;
+    wire signed [7:0] cs_off = (cs_c == 2'd1) ? -8'sd24 : (cs_c == 2'd2) ? -8'sd30 : -8'sd28;
+    wire [31:0] cs_fix;
+    VsuF2XC #(.MANTISSA_SIZE(23), .EXPONENT_SIZE(8), .INT_SIZE(32), .DELAY(0), .OVERFLOW_WRAP(1)) u_pkf2x (.clk(clk), .ce(1'b1), .offset(cs_off), .in(cs_d), .out(cs_fix));
+    always @(posedge clk) begin
+        if (rst) o_v <= 1'b0;
+        else if (cs_r) begin o_v <= cs_full; o_d <= (cs_c != 2'd0) ? cs_fix : cs_d; o_l <= cs_l; end
+    end
+    assign cs_v = o_v; assign cs_last = o_l; assign cs_data = o_d;
 
     wire        base_win    = (pa_adr[11:8] == 4'd0);
     wire        per_win_vsu = base_win && (pa_adr[7:6] == 2'b00);
@@ -427,18 +437,19 @@ module VsuCtl #(
             if ((pk_go || tf_pk_go) && !pk_busy) begin pk_busy <= 1'b1; pk_ph <= PK_NOHDR ? 2'd2 : 2'd0; pk_i <= 6'd0; pk_lane <= 2'd0; pk_left <= pk_len; end
             else if (pk_busy && (!cs_full || cs_r)) begin
                 case (pk_ph)
-                    2'd0: begin cs_full <= 1'b1; cs_d <= 32'h90000000 | {22'd0, pk_len, 2'b00}; cs_l <= 1'b0; pk_ph <= 2'd1; end
-                    2'd1: begin cs_full <= 1'b1; cs_d <= 32'd0; cs_l <= 1'b0; pk_ph <= 2'd2; end
+                    2'd0: begin cs_full <= 1'b1; cs_d <= 32'h90000000 | {22'd0, pk_len, 2'b00}; cs_c <= 2'd0; cs_l <= 1'b0; pk_ph <= 2'd1; end
+                    2'd1: begin cs_full <= 1'b1; cs_d <= 32'd0; cs_c <= 2'd0; cs_l <= 1'b0; pk_ph <= 2'd2; end
                     default: begin
                         if (pk_e[11:10] == 2'd0) begin                                    // lanes
                             if (pk_e[pk_lane]) begin
-                                cs_full <= 1'b1; cs_d <= pk_out; cs_l <= (pk_left == 8'd1); pk_left <= pk_left - 8'd1;
+                                cs_full <= 1'b1; cs_d <= pk_out; cs_c <= pk_e[13:12]; cs_l <= (pk_left == 8'd1); pk_left <= pk_left - 8'd1;
                                 if (pk_left == 8'd1) pk_busy <= 1'b0;
                             end
                             if (pk_lane == 2'd3) begin pk_lane <= 2'd0; pk_i <= pk_i + 6'd1; end else pk_lane <= pk_lane + 2'd1;
                         end else begin                                                    // pack16 / constant
                             cs_full <= 1'b1; cs_l <= (pk_left == 8'd1); pk_left <= pk_left - 8'd1;
                             cs_d <= (pk_e[11:10] == 2'd1) ? {h_rdata[32 * pk_e[3:2] +: 16], h_rdata[32 * pk_e[1:0] +: 16]} : pk_out;
+                            cs_c <= (pk_e[11:10] == 2'd1) ? 2'd0 : pk_e[13:12];
                             if (pk_left == 8'd1) pk_busy <= 1'b0;
                             pk_i <= pk_i + 6'd1;
                         end
@@ -483,7 +494,7 @@ module VsuCtl #(
                     if (!pa_adr[5] && pa_adr[1:0] == 2'd1) begin dma_len <= pa_dat[3:0]; dma_wr <= pa_dat[9]; dma_go <= pa_dat[8]; end
                 end else if (per_win_cs && !cs_full) begin
                     if (pa_adr[1:0] == 2'd0 || pa_adr[1:0] == 2'd1) begin
-                        cs_full <= 1'b1; cs_d <= pa_dat; cs_l <= pa_adr[0];
+                        cs_full <= 1'b1; cs_d <= pa_dat; cs_c <= 2'd0; cs_l <= pa_adr[0];
                     end
                 end
             end

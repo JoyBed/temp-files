@@ -157,7 +157,7 @@ module VsuCtlCdc #(
     VsuCtl #(.ROM_FILE(ROM_FILE), .PK_NOHDR(PK_NOHDR)) u_ctl (
         .clk(vclk), .rst(rst_v), .cpu_clk(cpu_clk),
         .p_addr(a), .p_we(p_new & we), .p_wdata(wd), .p_re((t_s[0] ^ t_s[1]) | p_new), .p_rdata(v_rdata), .cs_src(v_cs_src),   // rev2: p_re = the PS owns RAM port B (one cycle before the access and in it)
-        .dbg_cs(v_dbg_cs), .cs_v(v_cs_v), .cs_r(!fifo_full), .cs_last(v_cs_last), .cs_data(v_cs_data),
+        .dbg_cs(v_dbg_cs), .cs_v(v_cs_v), .cs_r_o(!fifo_full), .cs_last(v_cs_last), .cs_data(v_cs_data),
         .m_araddr(m_araddr), .m_arlen(m_arlen), .m_arsize(m_arsize), .m_arburst(m_arburst), .m_arvalid(m_arvalid), .m_arready(m_arready),
         .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid), .m_rready(m_rready),
         .m_awaddr(m_awaddr), .m_awlen(m_awlen), .m_awsize(m_awsize), .m_awburst(m_awburst), .m_awvalid(m_awvalid), .m_awready(m_awready),
