@@ -380,7 +380,7 @@ module jgpu_r3_top #(
     assign x_awaddr = VA_BASE | {4'b0000, x_awaddr28}; assign x_araddr = VA_BASE | {4'b0000, x_araddr28}; assign fb_addr = VA_BASE | {4'b0000, fb_addr28};
     RasterIX_EF #(
         .DATA_WIDTH(64), .ADDR_WIDTH(28), .ID_WIDTH(6), .TMU_COUNT(2), .ENABLE_TEXTURE_CACHE(1), .TEXTURE_CACHE_SIZE(65536), .TEXTURE_PAGE_SIZE(16384), .ENABLE_TEXTURE_3D(1), .ENABLE_CUBE_MAP(1), .ENABLE_SEPARATE_SPECULAR(1), .ENABLE_VERTEX_FOG(1),
-        .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(0), .CMD_DIRECT(1), .ENABLE_F2X(0)
+        .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(0), .CMD_DIRECT(1), .ENABLE_F2X(0), .SHARED_FB_COALESCER(1)
     ) u_rix (
         .aclk(vclk), .resetn(aresetn && !rix_hold),
         .s_cmd_axis_tvalid(cs_valid), .s_cmd_axis_tready(cs_ready), .s_cmd_axis_tlast(cs_last), .s_cmd_axis_tdata(cs_data),

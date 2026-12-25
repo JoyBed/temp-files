@@ -50,6 +50,7 @@ module RasterIXCoreEF #(
     parameter STRB_WIDTH = DATA_WIDTH / 8,
      
     parameter ENABLE_MEMORY_COALESCING = 1,
+    parameter SHARED_FB_COALESCER = 0,     // rev3: one write coalescer for colour + depth + stencil (JgFbWriteMerge + Coalescer)
 
      
      
@@ -272,6 +273,11 @@ module RasterIXCoreEF #(
     output wire [31 : 0] querySamplesPassed,
     output wire [15 : 0] queryId
 );
+    // rev3: framebuffer write channels before the (optional) shared write coalescer
+    wire [ID_WIDTH - 1 : 0] fbw_color_awid; wire [ADDR_WIDTH - 1 : 0] fbw_color_awaddr; wire [ 7 : 0] fbw_color_awlen; wire [ 2 : 0] fbw_color_awsize; wire [ 1 : 0] fbw_color_awburst; wire  fbw_color_awlock; wire [ 3 : 0] fbw_color_awcache; wire [ 2 : 0] fbw_color_awprot; wire  fbw_color_awvalid; wire  fbw_color_awready; wire [DATA_WIDTH - 1 : 0] fbw_color_wdata; wire [STRB_WIDTH - 1 : 0] fbw_color_wstrb; wire  fbw_color_wlast; wire  fbw_color_wvalid; wire  fbw_color_wready; wire [ID_WIDTH - 1 : 0] fbw_color_bid; wire [ 1 : 0] fbw_color_bresp; wire  fbw_color_bvalid; wire  fbw_color_bready;
+    wire [ID_WIDTH - 1 : 0] fbw_depth_awid; wire [ADDR_WIDTH - 1 : 0] fbw_depth_awaddr; wire [ 7 : 0] fbw_depth_awlen; wire [ 2 : 0] fbw_depth_awsize; wire [ 1 : 0] fbw_depth_awburst; wire  fbw_depth_awlock; wire [ 3 : 0] fbw_depth_awcache; wire [ 2 : 0] fbw_depth_awprot; wire  fbw_depth_awvalid; wire  fbw_depth_awready; wire [DATA_WIDTH - 1 : 0] fbw_depth_wdata; wire [STRB_WIDTH - 1 : 0] fbw_depth_wstrb; wire  fbw_depth_wlast; wire  fbw_depth_wvalid; wire  fbw_depth_wready; wire [ID_WIDTH - 1 : 0] fbw_depth_bid; wire [ 1 : 0] fbw_depth_bresp; wire  fbw_depth_bvalid; wire  fbw_depth_bready;
+    wire [ID_WIDTH - 1 : 0] fbw_stencil_awid; wire [ADDR_WIDTH - 1 : 0] fbw_stencil_awaddr; wire [ 7 : 0] fbw_stencil_awlen; wire [ 2 : 0] fbw_stencil_awsize; wire [ 1 : 0] fbw_stencil_awburst; wire  fbw_stencil_awlock; wire [ 3 : 0] fbw_stencil_awcache; wire [ 2 : 0] fbw_stencil_awprot; wire  fbw_stencil_awvalid; wire  fbw_stencil_awready; wire [DATA_WIDTH - 1 : 0] fbw_stencil_wdata; wire [STRB_WIDTH - 1 : 0] fbw_stencil_wstrb; wire  fbw_stencil_wlast; wire  fbw_stencil_wvalid; wire  fbw_stencil_wready; wire [ID_WIDTH - 1 : 0] fbw_stencil_bid; wire [ 1 : 0] fbw_stencil_bresp; wire  fbw_stencil_bvalid; wire  fbw_stencil_bready;
+
     wire rstq_depth;
     (* keep *) ResetCopy rc_depth (.aclk(aclk), .resetn(resetn), .resetn_q(rstq_depth));
     wire rstq_color;
@@ -990,6 +996,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .ADDR_WIDTH(ADDR_WIDTH),
                 .ID_WIDTH(ID_WIDTH),
                 .MAX_BEATS_TO_COALESCE(ENABLE_MEMORY_COALESCING ? NR_OF_COALESCED_BEATS_DEPTH : 0),
+                .COALESCE_WRITES(!SHARED_FB_COALESCER),
                 .PIXEL_WIDTH(DEPTH_WIDTH),
                 .STRB_WIDTH(STRB_WIDTH)
             ) depthBuffer (
@@ -1015,27 +1022,27 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_frag_wstrb({ (DEPTH_WIDTH / 8) { m_depth_wstrb } }),
                 .s_frag_waddr(m_depth_waddr),
 
-                .m_mem_axi_awid(m_depth_axi_awid),
-                .m_mem_axi_awaddr(m_depth_axi_awaddr),
-                .m_mem_axi_awlen(m_depth_axi_awlen), 
-                .m_mem_axi_awsize(m_depth_axi_awsize), 
-                .m_mem_axi_awburst(m_depth_axi_awburst), 
-                .m_mem_axi_awlock(m_depth_axi_awlock), 
-                .m_mem_axi_awcache(m_depth_axi_awcache), 
-                .m_mem_axi_awprot(m_depth_axi_awprot), 
-                .m_mem_axi_awvalid(m_depth_axi_awvalid),
-                .m_mem_axi_awready(m_depth_axi_awready),
+                .m_mem_axi_awid(fbw_depth_awid),
+                .m_mem_axi_awaddr(fbw_depth_awaddr),
+                .m_mem_axi_awlen(fbw_depth_awlen), 
+                .m_mem_axi_awsize(fbw_depth_awsize), 
+                .m_mem_axi_awburst(fbw_depth_awburst), 
+                .m_mem_axi_awlock(fbw_depth_awlock), 
+                .m_mem_axi_awcache(fbw_depth_awcache), 
+                .m_mem_axi_awprot(fbw_depth_awprot), 
+                .m_mem_axi_awvalid(fbw_depth_awvalid),
+                .m_mem_axi_awready(fbw_depth_awready),
 
-                .m_mem_axi_wdata(m_depth_axi_wdata),
-                .m_mem_axi_wstrb(m_depth_axi_wstrb),
-                .m_mem_axi_wlast(m_depth_axi_wlast),
-                .m_mem_axi_wvalid(m_depth_axi_wvalid),
-                .m_mem_axi_wready(m_depth_axi_wready),
+                .m_mem_axi_wdata(fbw_depth_wdata),
+                .m_mem_axi_wstrb(fbw_depth_wstrb),
+                .m_mem_axi_wlast(fbw_depth_wlast),
+                .m_mem_axi_wvalid(fbw_depth_wvalid),
+                .m_mem_axi_wready(fbw_depth_wready),
 
-                .m_mem_axi_bid(m_depth_axi_bid),
-                .m_mem_axi_bresp(m_depth_axi_bresp),
-                .m_mem_axi_bvalid(m_depth_axi_bvalid),
-                .m_mem_axi_bready(m_depth_axi_bready),
+                .m_mem_axi_bid(fbw_depth_bid),
+                .m_mem_axi_bresp(fbw_depth_bresp),
+                .m_mem_axi_bvalid(fbw_depth_bvalid),
+                .m_mem_axi_bready(fbw_depth_bready),
 
                 .m_mem_axi_arid(m_depth_axi_arid),
                 .m_mem_axi_araddr(m_depth_axi_araddr),
@@ -1065,20 +1072,20 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign depthBufferWriteActive = 0;
             
              
-            assign m_depth_axi_awid = 0;
-            assign m_depth_axi_awaddr = 0;
-            assign m_depth_axi_awlen = 0;
-            assign m_depth_axi_awsize = 0;
-            assign m_depth_axi_awburst = 0;
-            assign m_depth_axi_awlock = 0;
-            assign m_depth_axi_awcache = 0;
-            assign m_depth_axi_awprot = 0;
-            assign m_depth_axi_awvalid = 0;
-            assign m_depth_axi_wdata = 0;
-            assign m_depth_axi_wstrb = 0;
-            assign m_depth_axi_wlast = 0;
-            assign m_depth_axi_wvalid = 0;
-            assign m_depth_axi_bready = 0;
+            assign fbw_depth_awid = 0;
+            assign fbw_depth_awaddr = 0;
+            assign fbw_depth_awlen = 0;
+            assign fbw_depth_awsize = 0;
+            assign fbw_depth_awburst = 0;
+            assign fbw_depth_awlock = 0;
+            assign fbw_depth_awcache = 0;
+            assign fbw_depth_awprot = 0;
+            assign fbw_depth_awvalid = 0;
+            assign fbw_depth_wdata = 0;
+            assign fbw_depth_wstrb = 0;
+            assign fbw_depth_wlast = 0;
+            assign fbw_depth_wvalid = 0;
+            assign fbw_depth_bready = 0;
             assign m_depth_axi_arid = 0;
             assign m_depth_axi_araddr = 0;
             assign m_depth_axi_arlen = 0;
@@ -1097,6 +1104,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .ADDR_WIDTH(ADDR_WIDTH),
         .ID_WIDTH(ID_WIDTH),
         .MAX_BEATS_TO_COALESCE(ENABLE_MEMORY_COALESCING ? NR_OF_COALESCED_BEATS_COLOR : 0),
+                .COALESCE_WRITES(!SHARED_FB_COALESCER),
         .PIXEL_WIDTH(PIXEL_WIDTH),
         .STRB_WIDTH(STRB_WIDTH)
     ) colorBuffer (
@@ -1122,27 +1130,27 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .s_frag_wstrb({ (PIXEL_WIDTH / 8) { &ColorBufferReduceMask(m_color_wstrb) } }),
         .s_frag_waddr(m_color_waddr),
 
-        .m_mem_axi_awid(m_color_axi_awid),
-        .m_mem_axi_awaddr(m_color_axi_awaddr),
-        .m_mem_axi_awlen(m_color_axi_awlen), 
-        .m_mem_axi_awsize(m_color_axi_awsize), 
-        .m_mem_axi_awburst(m_color_axi_awburst), 
-        .m_mem_axi_awlock(m_color_axi_awlock), 
-        .m_mem_axi_awcache(m_color_axi_awcache), 
-        .m_mem_axi_awprot(m_color_axi_awprot), 
-        .m_mem_axi_awvalid(m_color_axi_awvalid),
-        .m_mem_axi_awready(m_color_axi_awready),
+        .m_mem_axi_awid(fbw_color_awid),
+        .m_mem_axi_awaddr(fbw_color_awaddr),
+        .m_mem_axi_awlen(fbw_color_awlen), 
+        .m_mem_axi_awsize(fbw_color_awsize), 
+        .m_mem_axi_awburst(fbw_color_awburst), 
+        .m_mem_axi_awlock(fbw_color_awlock), 
+        .m_mem_axi_awcache(fbw_color_awcache), 
+        .m_mem_axi_awprot(fbw_color_awprot), 
+        .m_mem_axi_awvalid(fbw_color_awvalid),
+        .m_mem_axi_awready(fbw_color_awready),
 
-        .m_mem_axi_wdata(m_color_axi_wdata),
-        .m_mem_axi_wstrb(m_color_axi_wstrb),
-        .m_mem_axi_wlast(m_color_axi_wlast),
-        .m_mem_axi_wvalid(m_color_axi_wvalid),
-        .m_mem_axi_wready(m_color_axi_wready),
+        .m_mem_axi_wdata(fbw_color_wdata),
+        .m_mem_axi_wstrb(fbw_color_wstrb),
+        .m_mem_axi_wlast(fbw_color_wlast),
+        .m_mem_axi_wvalid(fbw_color_wvalid),
+        .m_mem_axi_wready(fbw_color_wready),
 
-        .m_mem_axi_bid(m_color_axi_bid),
-        .m_mem_axi_bresp(m_color_axi_bresp),
-        .m_mem_axi_bvalid(m_color_axi_bvalid),
-        .m_mem_axi_bready(m_color_axi_bready),
+        .m_mem_axi_bid(fbw_color_bid),
+        .m_mem_axi_bresp(fbw_color_bresp),
+        .m_mem_axi_bvalid(fbw_color_bvalid),
+        .m_mem_axi_bready(fbw_color_bready),
 
         .m_mem_axi_arid(m_color_axi_arid),
         .m_mem_axi_araddr(m_color_axi_araddr),
@@ -1171,6 +1179,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .ADDR_WIDTH(ADDR_WIDTH),
                 .ID_WIDTH(ID_WIDTH),
                 .MAX_BEATS_TO_COALESCE(ENABLE_MEMORY_COALESCING ? NR_OF_COALESCED_BEATS_STENCIL : 0),
+                .COALESCE_WRITES(!SHARED_FB_COALESCER),
                 .PIXEL_WIDTH(8),
                 .STRB_WIDTH(STRB_WIDTH)
             ) stencilBuffer (
@@ -1196,27 +1205,27 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .s_frag_wstrb(&m_stencil_wstrb),
                 .s_frag_waddr(m_stencil_waddr),
 
-                .m_mem_axi_awid(m_stencil_axi_awid),
-                .m_mem_axi_awaddr(m_stencil_axi_awaddr),
-                .m_mem_axi_awlen(m_stencil_axi_awlen), 
-                .m_mem_axi_awsize(m_stencil_axi_awsize), 
-                .m_mem_axi_awburst(m_stencil_axi_awburst), 
-                .m_mem_axi_awlock(m_stencil_axi_awlock), 
-                .m_mem_axi_awcache(m_stencil_axi_awcache), 
-                .m_mem_axi_awprot(m_stencil_axi_awprot), 
-                .m_mem_axi_awvalid(m_stencil_axi_awvalid),
-                .m_mem_axi_awready(m_stencil_axi_awready),
+                .m_mem_axi_awid(fbw_stencil_awid),
+                .m_mem_axi_awaddr(fbw_stencil_awaddr),
+                .m_mem_axi_awlen(fbw_stencil_awlen), 
+                .m_mem_axi_awsize(fbw_stencil_awsize), 
+                .m_mem_axi_awburst(fbw_stencil_awburst), 
+                .m_mem_axi_awlock(fbw_stencil_awlock), 
+                .m_mem_axi_awcache(fbw_stencil_awcache), 
+                .m_mem_axi_awprot(fbw_stencil_awprot), 
+                .m_mem_axi_awvalid(fbw_stencil_awvalid),
+                .m_mem_axi_awready(fbw_stencil_awready),
 
-                .m_mem_axi_wdata(m_stencil_axi_wdata),
-                .m_mem_axi_wstrb(m_stencil_axi_wstrb),
-                .m_mem_axi_wlast(m_stencil_axi_wlast),
-                .m_mem_axi_wvalid(m_stencil_axi_wvalid),
-                .m_mem_axi_wready(m_stencil_axi_wready),
+                .m_mem_axi_wdata(fbw_stencil_wdata),
+                .m_mem_axi_wstrb(fbw_stencil_wstrb),
+                .m_mem_axi_wlast(fbw_stencil_wlast),
+                .m_mem_axi_wvalid(fbw_stencil_wvalid),
+                .m_mem_axi_wready(fbw_stencil_wready),
 
-                .m_mem_axi_bid(m_stencil_axi_bid),
-                .m_mem_axi_bresp(m_stencil_axi_bresp),
-                .m_mem_axi_bvalid(m_stencil_axi_bvalid),
-                .m_mem_axi_bready(m_stencil_axi_bready),
+                .m_mem_axi_bid(fbw_stencil_bid),
+                .m_mem_axi_bresp(fbw_stencil_bresp),
+                .m_mem_axi_bvalid(fbw_stencil_bvalid),
+                .m_mem_axi_bready(fbw_stencil_bready),
 
                 .m_mem_axi_arid(m_stencil_axi_arid),
                 .m_mem_axi_araddr(m_stencil_axi_araddr),
@@ -1246,6 +1255,88 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign stencilBufferWriteActive = 0;
             
              
+            assign fbw_stencil_awid = 0;
+            assign fbw_stencil_awaddr = 0;
+            assign fbw_stencil_awlen = 0;
+            assign fbw_stencil_awsize = 0;
+            assign fbw_stencil_awburst = 0;
+            assign fbw_stencil_awlock = 0;
+            assign fbw_stencil_awcache = 0;
+            assign fbw_stencil_awprot = 0;
+            assign fbw_stencil_awvalid = 0;
+            assign fbw_stencil_wdata = 0;
+            assign fbw_stencil_wstrb = 0;
+            assign fbw_stencil_wlast = 0;
+            assign fbw_stencil_wvalid = 0;
+            assign fbw_stencil_bready = 0;
+            assign m_stencil_axi_arid = 0;
+            assign m_stencil_axi_araddr = 0;
+            assign m_stencil_axi_arlen = 0;
+            assign m_stencil_axi_arsize = 0;
+            assign m_stencil_axi_arburst = 0;
+            assign m_stencil_axi_arlock = 0;
+            assign m_stencil_axi_arcache = 0;
+            assign m_stencil_axi_arprot = 0;
+            assign m_stencil_axi_arvalid = 0;
+            assign m_stencil_axi_rready = 0;
+        end
+    endgenerate
+
+
+    // rev3 (REV3_SPEC 6): one shared write coalescer for colour, depth and stencil. The framebuffers keep coalescing their reads but write
+    // single beats; JgFbWriteMerge interleaves them in sticky runs into one Coalescer whose output uses the colour master's write channels
+    // (the depth / stencil masters keep only their read channels). The shared coalescer's outstanding writes count as pending for all three.
+    wire fbShActive;
+    generate
+        if (SHARED_FB_COALESCER)
+        begin : g_fbshared
+            localparam SH_BEATS = (NR_OF_COALESCED_BEATS_COLOR > NR_OF_COALESCED_BEATS_DEPTH) ? NR_OF_COALESCED_BEATS_COLOR : NR_OF_COALESCED_BEATS_DEPTH;
+            wire [ID_WIDTH - 1 : 0] sh_awid; wire [ADDR_WIDTH - 1 : 0] sh_awaddr; wire [7 : 0] sh_awlen; wire [2 : 0] sh_awsize; wire [1 : 0] sh_awburst;
+            wire sh_awvalid, sh_awready; wire [DATA_WIDTH - 1 : 0] sh_wdata; wire [STRB_WIDTH - 1 : 0] sh_wstrb; wire sh_wlast, sh_wvalid, sh_wready;
+            wire [ID_WIDTH - 1 : 0] sh_bid; wire [1 : 0] sh_bresp; wire sh_bvalid, sh_bready; wire mergeActive, coalActive;
+            JgFbWriteMerge #(.ID_WIDTH(ID_WIDTH), .ADDR_WIDTH(ADDR_WIDTH), .DATA_WIDTH(DATA_WIDTH), .STRB_WIDTH(STRB_WIDTH), .RUN(SH_BEATS)) fbWriteMerge (
+                .aclk(aclk), .resetn(resetn),
+                .s_awid({fbw_stencil_awid, fbw_depth_awid, fbw_color_awid}), .s_awaddr({fbw_stencil_awaddr, fbw_depth_awaddr, fbw_color_awaddr}),
+                .s_awlen({fbw_stencil_awlen, fbw_depth_awlen, fbw_color_awlen}), .s_awsize({fbw_stencil_awsize, fbw_depth_awsize, fbw_color_awsize}),
+                .s_awburst({fbw_stencil_awburst, fbw_depth_awburst, fbw_color_awburst}),
+                .s_awvalid({fbw_stencil_awvalid, fbw_depth_awvalid, fbw_color_awvalid}), .s_awready({fbw_stencil_awready, fbw_depth_awready, fbw_color_awready}),
+                .s_wdata({fbw_stencil_wdata, fbw_depth_wdata, fbw_color_wdata}), .s_wstrb({fbw_stencil_wstrb, fbw_depth_wstrb, fbw_color_wstrb}),
+                .s_wlast({fbw_stencil_wlast, fbw_depth_wlast, fbw_color_wlast}),
+                .s_wvalid({fbw_stencil_wvalid, fbw_depth_wvalid, fbw_color_wvalid}), .s_wready({fbw_stencil_wready, fbw_depth_wready, fbw_color_wready}),
+                .s_bid({fbw_stencil_bid, fbw_depth_bid, fbw_color_bid}), .s_bresp({fbw_stencil_bresp, fbw_depth_bresp, fbw_color_bresp}),
+                .s_bvalid({fbw_stencil_bvalid, fbw_depth_bvalid, fbw_color_bvalid}), .s_bready({fbw_stencil_bready, fbw_depth_bready, fbw_color_bready}),
+                .m_awid(sh_awid), .m_awaddr(sh_awaddr), .m_awlen(sh_awlen), .m_awsize(sh_awsize), .m_awburst(sh_awburst), .m_awvalid(sh_awvalid), .m_awready(sh_awready),
+                .m_wdata(sh_wdata), .m_wstrb(sh_wstrb), .m_wlast(sh_wlast), .m_wvalid(sh_wvalid), .m_wready(sh_wready),
+                .m_bid(sh_bid), .m_bresp(sh_bresp), .m_bvalid(sh_bvalid), .m_bready(sh_bready), .active(mergeActive));
+            Coalescer #(.ID_WIDTH(ID_WIDTH), .ADDR_WIDTH(ADDR_WIDTH), .DATA_WIDTH(DATA_WIDTH), .STRB_WIDTH(STRB_WIDTH), .MAX_BEATS_TO_COALESCE(SH_BEATS)) fbSharedCoalescer (
+                .aclk(aclk), .resetn(resetn), .active(coalActive),
+                .s_mem_axi_awid(sh_awid), .s_mem_axi_awaddr(sh_awaddr), .s_mem_axi_awlen(sh_awlen), .s_mem_axi_awsize(sh_awsize), .s_mem_axi_awburst(sh_awburst),
+                .s_mem_axi_awlock(1'b0), .s_mem_axi_awcache(4'b0011), .s_mem_axi_awprot(3'd0), .s_mem_axi_awvalid(sh_awvalid), .s_mem_axi_awready(sh_awready),
+                .s_mem_axi_wdata(sh_wdata), .s_mem_axi_wstrb(sh_wstrb), .s_mem_axi_wlast(sh_wlast), .s_mem_axi_wvalid(sh_wvalid), .s_mem_axi_wready(sh_wready),
+                .s_mem_axi_bid(sh_bid), .s_mem_axi_bresp(sh_bresp), .s_mem_axi_bvalid(sh_bvalid), .s_mem_axi_bready(sh_bready),
+                .s_mem_axi_arid({ID_WIDTH{1'b0}}), .s_mem_axi_araddr({ADDR_WIDTH{1'b0}}), .s_mem_axi_arlen(8'd0), .s_mem_axi_arsize(3'd3), .s_mem_axi_arburst(2'd1),
+                .s_mem_axi_arlock(1'b0), .s_mem_axi_arcache(4'd0), .s_mem_axi_arprot(3'd0), .s_mem_axi_arvalid(1'b0), .s_mem_axi_arready(),
+                .s_mem_axi_rid(), .s_mem_axi_rdata(), .s_mem_axi_rresp(), .s_mem_axi_rlast(), .s_mem_axi_rvalid(), .s_mem_axi_rready(1'b1),
+                .m_mem_axi_awid(m_color_axi_awid), .m_mem_axi_awaddr(m_color_axi_awaddr), .m_mem_axi_awlen(m_color_axi_awlen), .m_mem_axi_awsize(m_color_axi_awsize),
+                .m_mem_axi_awburst(m_color_axi_awburst), .m_mem_axi_awlock(m_color_axi_awlock), .m_mem_axi_awcache(m_color_axi_awcache), .m_mem_axi_awprot(m_color_axi_awprot),
+                .m_mem_axi_awvalid(m_color_axi_awvalid), .m_mem_axi_awready(m_color_axi_awready),
+                .m_mem_axi_wdata(m_color_axi_wdata), .m_mem_axi_wstrb(m_color_axi_wstrb), .m_mem_axi_wlast(m_color_axi_wlast), .m_mem_axi_wvalid(m_color_axi_wvalid), .m_mem_axi_wready(m_color_axi_wready),
+                .m_mem_axi_bid(m_color_axi_bid), .m_mem_axi_bresp(m_color_axi_bresp), .m_mem_axi_bvalid(m_color_axi_bvalid), .m_mem_axi_bready(m_color_axi_bready),
+                .m_mem_axi_arid(), .m_mem_axi_araddr(), .m_mem_axi_arlen(), .m_mem_axi_arsize(), .m_mem_axi_arburst(), .m_mem_axi_arlock(), .m_mem_axi_arcache(), .m_mem_axi_arprot(),
+                .m_mem_axi_arvalid(), .m_mem_axi_arready(1'b1), .m_mem_axi_rid({ID_WIDTH{1'b0}}), .m_mem_axi_rdata({DATA_WIDTH{1'b0}}), .m_mem_axi_rresp(2'd0), .m_mem_axi_rlast(1'b0), .m_mem_axi_rvalid(1'b0), .m_mem_axi_rready());
+            assign m_depth_axi_awid = 0;
+            assign m_depth_axi_awaddr = 0;
+            assign m_depth_axi_awlen = 0;
+            assign m_depth_axi_awsize = 0;
+            assign m_depth_axi_awburst = 0;
+            assign m_depth_axi_awlock = 0;
+            assign m_depth_axi_awcache = 0;
+            assign m_depth_axi_awprot = 0;
+            assign m_depth_axi_awvalid = 0;
+            assign m_depth_axi_wdata = 0;
+            assign m_depth_axi_wstrb = 0;
+            assign m_depth_axi_wlast = 0;
+            assign m_depth_axi_wvalid = 0;
             assign m_stencil_axi_awid = 0;
             assign m_stencil_axi_awaddr = 0;
             assign m_stencil_axi_awlen = 0;
@@ -1259,17 +1350,70 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             assign m_stencil_axi_wstrb = 0;
             assign m_stencil_axi_wlast = 0;
             assign m_stencil_axi_wvalid = 0;
-            assign m_stencil_axi_bready = 0;
-            assign m_stencil_axi_arid = 0;
-            assign m_stencil_axi_araddr = 0;
-            assign m_stencil_axi_arlen = 0;
-            assign m_stencil_axi_arsize = 0;
-            assign m_stencil_axi_arburst = 0;
-            assign m_stencil_axi_arlock = 0;
-            assign m_stencil_axi_arcache = 0;
-            assign m_stencil_axi_arprot = 0;
-            assign m_stencil_axi_arvalid = 0;
-            assign m_stencil_axi_rready = 0;
+            assign m_depth_axi_bready = 1'b1;
+            assign m_stencil_axi_bready = 1'b1;
+            assign fbShActive = mergeActive | coalActive;
+        end
+        else
+        begin : g_fbprivate
+            assign m_color_axi_awid = fbw_color_awid;
+            assign m_color_axi_awaddr = fbw_color_awaddr;
+            assign m_color_axi_awlen = fbw_color_awlen;
+            assign m_color_axi_awsize = fbw_color_awsize;
+            assign m_color_axi_awburst = fbw_color_awburst;
+            assign m_color_axi_awlock = fbw_color_awlock;
+            assign m_color_axi_awcache = fbw_color_awcache;
+            assign m_color_axi_awprot = fbw_color_awprot;
+            assign m_color_axi_awvalid = fbw_color_awvalid;
+            assign m_color_axi_wdata = fbw_color_wdata;
+            assign m_color_axi_wstrb = fbw_color_wstrb;
+            assign m_color_axi_wlast = fbw_color_wlast;
+            assign m_color_axi_wvalid = fbw_color_wvalid;
+            assign m_color_axi_bready = fbw_color_bready;
+            assign m_depth_axi_awid = fbw_depth_awid;
+            assign m_depth_axi_awaddr = fbw_depth_awaddr;
+            assign m_depth_axi_awlen = fbw_depth_awlen;
+            assign m_depth_axi_awsize = fbw_depth_awsize;
+            assign m_depth_axi_awburst = fbw_depth_awburst;
+            assign m_depth_axi_awlock = fbw_depth_awlock;
+            assign m_depth_axi_awcache = fbw_depth_awcache;
+            assign m_depth_axi_awprot = fbw_depth_awprot;
+            assign m_depth_axi_awvalid = fbw_depth_awvalid;
+            assign m_depth_axi_wdata = fbw_depth_wdata;
+            assign m_depth_axi_wstrb = fbw_depth_wstrb;
+            assign m_depth_axi_wlast = fbw_depth_wlast;
+            assign m_depth_axi_wvalid = fbw_depth_wvalid;
+            assign m_depth_axi_bready = fbw_depth_bready;
+            assign m_stencil_axi_awid = fbw_stencil_awid;
+            assign m_stencil_axi_awaddr = fbw_stencil_awaddr;
+            assign m_stencil_axi_awlen = fbw_stencil_awlen;
+            assign m_stencil_axi_awsize = fbw_stencil_awsize;
+            assign m_stencil_axi_awburst = fbw_stencil_awburst;
+            assign m_stencil_axi_awlock = fbw_stencil_awlock;
+            assign m_stencil_axi_awcache = fbw_stencil_awcache;
+            assign m_stencil_axi_awprot = fbw_stencil_awprot;
+            assign m_stencil_axi_awvalid = fbw_stencil_awvalid;
+            assign m_stencil_axi_wdata = fbw_stencil_wdata;
+            assign m_stencil_axi_wstrb = fbw_stencil_wstrb;
+            assign m_stencil_axi_wlast = fbw_stencil_wlast;
+            assign m_stencil_axi_wvalid = fbw_stencil_wvalid;
+            assign m_stencil_axi_bready = fbw_stencil_bready;
+            assign fbw_color_awready = m_color_axi_awready;
+            assign fbw_color_wready = m_color_axi_wready;
+            assign fbw_color_bid = m_color_axi_bid;
+            assign fbw_color_bresp = m_color_axi_bresp;
+            assign fbw_color_bvalid = m_color_axi_bvalid;
+            assign fbw_depth_awready = m_depth_axi_awready;
+            assign fbw_depth_wready = m_depth_axi_wready;
+            assign fbw_depth_bid = m_depth_axi_bid;
+            assign fbw_depth_bresp = m_depth_axi_bresp;
+            assign fbw_depth_bvalid = m_depth_axi_bvalid;
+            assign fbw_stencil_awready = m_stencil_axi_awready;
+            assign fbw_stencil_wready = m_stencil_axi_wready;
+            assign fbw_stencil_bid = m_stencil_axi_bid;
+            assign fbw_stencil_bresp = m_stencil_axi_bresp;
+            assign fbw_stencil_bvalid = m_stencil_axi_bvalid;
+            assign fbShActive = 1'b0;
         end
     endgenerate
 
@@ -1316,7 +1460,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .colorBufferCmdRead(colorBufferCmdRead),
         .colorBufferCmdSwap(colorBufferCmdSwap),
         .colorBufferCmdSwapEnableVsync(colorBufferCmdSwapEnableVsync),
-        .colorBufferWritesPending(colorBufferWriteActive),
+        .colorBufferWritesPending(colorBufferWriteActive | fbShActive),
         .m_color_arready(m_color_arready),
         .m_color_arlast(m_color_arlast),
         .m_color_arvalid(m_color_arvalid),
@@ -1337,7 +1481,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .depthBufferApplied(!((depthBufferCmdCommit || depthBufferCmdRead) && depthBufferApply)),
         .depthBufferCmdCommit(depthBufferCmdCommit),
         .depthBufferCmdRead(depthBufferCmdRead),
-        .depthBufferWritesPending(depthBufferWriteActive),
+        .depthBufferWritesPending(depthBufferWriteActive | fbShActive),
         .m_depth_arready(m_depth_arready),
         .m_depth_arlast(m_depth_arlast),
         .m_depth_arvalid(m_depth_arvalid),
@@ -1358,7 +1502,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .stencilBufferApplied(!((stencilBufferCmdCommit || stencilBufferCmdRead) && stencilBufferApply)),
         .stencilBufferCmdCommit(stencilBufferCmdCommit),
         .stencilBufferCmdRead(stencilBufferCmdRead),
-        .stencilBufferWritesPending(stencilBufferWriteActive),
+        .stencilBufferWritesPending(stencilBufferWriteActive | fbShActive),
         .m_stencil_arready(m_stencil_arready),
         .m_stencil_arlast(m_stencil_arlast),
         .m_stencil_arvalid(m_stencil_arvalid),

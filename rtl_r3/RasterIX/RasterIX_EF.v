@@ -40,6 +40,7 @@ module RasterIX_EF #(
     parameter STRB_WIDTH = DATA_WIDTH / 8,
      
     parameter ENABLE_MEMORY_COALESCING = 1,
+    parameter SHARED_FB_COALESCER = 0,     // rev3: one write coalescer for the three framebuffers
 
      
      
@@ -667,7 +668,8 @@ module RasterIX_EF #(
         .ENABLE_CUBE_MAP(ENABLE_CUBE_MAP),
         .RASTERIZER_FLOAT_PRECISION(RASTERIZER_FLOAT_PRECISION),
         .RASTERIZER_FIXPOINT_PRECISION(RASTERIZER_FIXPOINT_PRECISION),
-        .ENABLE_MEMORY_COALESCING(ENABLE_MEMORY_COALESCING)
+        .ENABLE_MEMORY_COALESCING(ENABLE_MEMORY_COALESCING),
+        .SHARED_FB_COALESCER(SHARED_FB_COALESCER)
     ) rixef (
         .aclk(aclk),
         .resetn(rstq_rixef),

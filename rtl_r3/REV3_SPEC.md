@@ -127,8 +127,11 @@ Area check after every step (hierarchical yosys stat, same flow as JoyGPU.md). S
     value over the ACP -> after its B: IRQ_STATUS bit 0 -> IRQF2P[0] (GIC SPI 61). Driver: JOYGPU_UIO=/dev/uioN sleeps on the IRQ.
   - step 5 (memory system): the arbiter is JgMemSys (MMU + ID-class split, 4 MMU channels, one walker on the ACP) on the compute clock;
     the PS7 HP/ACP port FIFOs are the crossing into the DDR clock, a fabric mclk would only add two AXI CDCs. VSU master now goes
-    through the MMU (was physical). Shared colour/depth/stencil coalescer: NOT done yet (measured ~600 FF per Coalescer instance; needs
-    sticky AW/AR arbitration in front of a single coalescer because it coalesces reads too and returns rlast = 1 per beat).
+    through the MMU (was physical). Shared colour/depth/stencil write coalescer (SHARED_FB_COALESCER=1): the framebuffers keep their read coalescing, write
+    single beats; JgFbWriteMerge merges them in sticky runs (RUN = burst length, local B per transaction, its + the coalescer's
+    `active` OR'ed into all three writes-pending flags) into ONE Coalescer on the colour master's write channels. Unit test
+    tb/fbmerge: 3 clients x 4000 writes, random AW/W skew and memory stalls, memory exact, ~4 beats/burst (single client 5.4).
+    (A Coalescer is ~600 FF + 14 RAM32M + ~0.8k LUT; this removes two write AddrGen+FIFO halves.)
   - step 6 (unified memory): driver GpuVm (VsuUnified.hpp): ordinary mlocked pages, PAs from pagemap, written back out of L1 + PL310
     once, CPU access through an uncached /dev/mem alias, page tables in normal memory (walker reads them over the coherent ACP).
     GPU VA layout unchanged; texture pages backed on first use (TextureMemoryManager hook). Scanout colour buffers stay physical

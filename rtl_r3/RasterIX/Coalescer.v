@@ -3,7 +3,8 @@ module Coalescer #(
     parameter ADDR_WIDTH = 32,
     parameter DATA_WIDTH = 32,
     parameter STRB_WIDTH = DATA_WIDTH / 8,
-    parameter MAX_BEATS_TO_COALESCE = 8
+    parameter MAX_BEATS_TO_COALESCE = 8,
+    parameter COALESCE_WRITES = 1      // rev3 shared coalescer: 0 = only reads are coalesced here, writes pass (the shared write coalescer does them)
 ) 
 (
     input  wire                                 aclk,
@@ -151,6 +152,7 @@ module Coalescer #(
             );
 
              
+            if (COALESCE_WRITES) begin : g_wcoal
             CoalesceAddrGen #(
                 .ID_WIDTH(ID_WIDTH),
                 .ADDR_WIDTH(ADDR_WIDTH),
@@ -240,6 +242,20 @@ module Coalescer #(
                 .active(write_fifo_active)
             );
             assign active = write_addr_active | write_fifo_active;
+            end else begin : g_wpass
+            wire outstanding_write_active;
+            ValueTrack outstandingWriteTrack (.aclk(aclk), .resetn(resetn), .sigIncomingValue(m_mem_axi_awvalid && m_mem_axi_awready),
+                .sigOutgoingValue(m_mem_axi_bvalid && m_mem_axi_bready), .valueInPipeline(outstanding_write_active));
+            assign m_mem_axi_awid = s_mem_axi_awid; assign m_mem_axi_awaddr = s_mem_axi_awaddr; assign m_mem_axi_awlen = s_mem_axi_awlen;
+            assign m_mem_axi_awsize = s_mem_axi_awsize; assign m_mem_axi_awburst = s_mem_axi_awburst; assign m_mem_axi_awlock = s_mem_axi_awlock;
+            assign m_mem_axi_awcache = s_mem_axi_awcache; assign m_mem_axi_awprot = s_mem_axi_awprot; assign m_mem_axi_awvalid = s_mem_axi_awvalid;
+            assign s_mem_axi_awready = m_mem_axi_awready;
+            assign m_mem_axi_wdata = s_mem_axi_wdata; assign m_mem_axi_wstrb = s_mem_axi_wstrb; assign m_mem_axi_wlast = s_mem_axi_wlast;
+            assign m_mem_axi_wvalid = s_mem_axi_wvalid; assign s_mem_axi_wready = m_mem_axi_wready;
+            assign s_mem_axi_bid = m_mem_axi_bid; assign s_mem_axi_bresp = m_mem_axi_bresp; assign s_mem_axi_bvalid = m_mem_axi_bvalid;
+            assign m_mem_axi_bready = s_mem_axi_bready;
+            assign active = s_mem_axi_awvalid | s_mem_axi_wvalid | m_mem_axi_awvalid | m_mem_axi_wvalid | outstanding_write_active;
+            end
         end
         else
         begin : gen_bypass

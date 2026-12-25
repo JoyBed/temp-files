@@ -13,6 +13,7 @@ module StreamFramebuffer
     // 0 or 1 bypasses coalescing entirely. A value greater than 1 coalesces up to
     // that many beats into a single AXI transaction.
     parameter MAX_BEATS_TO_COALESCE = 0,
+    parameter COALESCE_WRITES = 1,       // rev3: 0 = writes leave uncoalesced (a shared write coalescer behind the three framebuffers merges them)
 
     // Size of the pixels
     parameter PIXEL_WIDTH = 16,
@@ -281,7 +282,8 @@ module StreamFramebuffer
         .ADDR_WIDTH(ADDR_WIDTH),
         .DATA_WIDTH(DATA_WIDTH),
         .STRB_WIDTH(STRB_WIDTH),
-        .MAX_BEATS_TO_COALESCE(MAX_BEATS_TO_COALESCE)
+        .MAX_BEATS_TO_COALESCE(MAX_BEATS_TO_COALESCE),
+        .COALESCE_WRITES(COALESCE_WRITES)
     ) coalescer (
         .aclk(aclk),
         .resetn(rstq_coal),
