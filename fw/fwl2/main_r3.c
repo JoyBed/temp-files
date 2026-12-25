@@ -1538,7 +1538,20 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
 #ifdef CMD_DIRECT
         for (uint32_t i = 0; i < words; i++) { fwd(ring_word(first + i), i == words - 1); }
 #else
-        for (uint32_t i = 0; i < words; i++) { cs_push(ring_word(first + i), i == words - 1); }
+        for (uint32_t i = 0; i < words; i++) {
+#ifdef CS_TRACE
+            const uint32_t st0 = CST[2];
+#endif
+            cs_push(ring_word(first + i), i == words - 1);
+#ifdef CS_TRACE
+            // a driver upload record holds exactly one STORE (chunked at 256 words): it must not end before the record does
+            if (!CST[4] && st0 == 2u && CST[2] == 0u && i + 1u < words) { CST[4] = 8u; CST[5] = CST[0]; CST[6] = i + 1u; CST[7] = words; }
+#endif
+        }
+#ifdef CS_TRACE
+        // a record shorter than a chunk must not end in the middle of a frame
+        if (!CST[4] && words < 256u && CST[2] != 0u) { CST[4] = 7u; CST[5] = CST[0]; CST[6] = CST[3]; CST[7] = words; }
+#endif
 #endif
         break;
     case C_LOAD_MATRIX:
