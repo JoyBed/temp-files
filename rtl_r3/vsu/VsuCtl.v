@@ -35,6 +35,7 @@ module VsuCtl #(
     output reg  [31:0] p_rdata,
     output wire        cs_src,
     // command stream to RasterIX
+    output wire [11:0] dbg_cs,              // JoyGPU debug: {pk_busy, pk_ph[1:0], pk_lane[0], pk_left[7:0]}
     output wire        cs_v,
     input  wire        cs_r,
     output wire        cs_last,
@@ -218,6 +219,7 @@ module VsuCtl #(
     reg [7:0]   pk_len, pk_left;
     reg         pk_go, pk_busy;
     reg [1:0]   pk_ph, pk_lane;
+    assign dbg_cs = { pk_busy, pk_ph, pk_lane[0], pk_left };
     reg [5:0]   pk_i;
     wire [11:0] pk_e = pk_tab[pk_i];
     wire [5:0]  pk_raddr = pk_e[9:4];

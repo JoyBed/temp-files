@@ -27,6 +27,7 @@ module FrameStreamingCore #(
 
      
     output wire                         idle,
+    output wire [15 : 0]                dbg,    // JoyGPU debug: {state[2:0], muxIn, muxOut, srcValid, srcReady, dstValid, dstReady, counter[4:0]}
 
      
     output wire                         m_st0_axis_tvalid,
@@ -621,4 +622,5 @@ module FrameStreamingCore #(
             enableAddressChannel <= 0;
         end
     end
+    assign dbg = { state[2:0], muxIn, muxOut, axisSourceValid, axisSourceReady, axisDestValid, axisDestReady, counter[4:0] };
 endmodule

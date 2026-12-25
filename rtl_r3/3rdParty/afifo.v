@@ -46,7 +46,8 @@ module afifo #(
 		input	wire			i_rclk, i_rd_reset_n, i_rd,
 		output	reg	[WIDTH-1:0]	o_rd_data,
 		output	reg			o_rd_empty,
-		output	reg	[LGFIFO+1:0]	o_rd_fill	// JoyGPU run7: words the reader can pop now (conservative)
+		output	reg	[LGFIFO+1:0]	o_rd_fill,	// JoyGPU run7: words the reader can pop now (conservative)
+		output	wire	[4*(LGFIFO+1)-1:0]	o_dbg	// JoyGPU debug: {wgray, wr_rgray (write domain), rgray, rd_wgray (read domain)}
 	
 		  		
 
@@ -778,5 +779,6 @@ module afifo #(
 	
 
  
+	assign o_dbg = { wgray, wr_rgray, rgray, rd_wgray };
 endmodule
 `default_nettype wire

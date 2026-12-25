@@ -30,6 +30,7 @@ module VsuCtlCdc #(
 
     // command stream into RasterIX (cclk)
     output wire        cs_sel,
+    output wire [31:0] dbg_c,     // JoyGPU debug (cclk, 2FF synced where from vclk): {csFifo wgray,wr_rgray,rgray,rd_wgray (20b), v cs_full, fifo_full, rd empty, pk_busy, pk_ph, pk_left[3:0]}
     output wire        cs_v,
     input  wire        cs_r,
     output wire        cs_last,
@@ -143,6 +144,8 @@ module VsuCtlCdc #(
     wire        v_cs_last;
     wire [31:0] v_cs_data;
     wire        fifo_full;
+    wire [11:0] v_dbg_cs;
+    wire [19:0] cs_fifo_dbg;
 
     wire [6:0]  v_rg_fill;
     wire [31:0] v_rg_q, v_fence_val; wire v_rg_empty, v_rg_pop, v_fence_we, rg_full, fn_full, fn_empty; wire [31:0] fn_q;
@@ -150,7 +153,7 @@ module VsuCtlCdc #(
     VsuCtl #(.ROM_FILE(ROM_FILE)) u_ctl (
         .clk(vclk), .rst(rst_v), .cpu_clk(cpu_clk),
         .p_addr(a), .p_we(p_new & we), .p_wdata(wd), .p_re((t_s[0] ^ t_s[1]) | p_new), .p_rdata(v_rdata), .cs_src(v_cs_src),   // rev2: p_re = the PS owns RAM port B (one cycle before the access and in it)
-        .cs_v(v_cs_v), .cs_r(!fifo_full), .cs_last(v_cs_last), .cs_data(v_cs_data),
+        .dbg_cs(v_dbg_cs), .cs_v(v_cs_v), .cs_r(!fifo_full), .cs_last(v_cs_last), .cs_data(v_cs_data),
         .m_araddr(m_araddr), .m_arlen(m_arlen), .m_arsize(m_arsize), .m_arburst(m_arburst), .m_arvalid(m_arvalid), .m_arready(m_arready),
         .m_rdata(m_rdata), .m_rresp(m_rresp), .m_rlast(m_rlast), .m_rvalid(m_rvalid), .m_rready(m_rready),
         .m_awaddr(m_awaddr), .m_awlen(m_awlen), .m_awsize(m_awsize), .m_awburst(m_awburst), .m_awvalid(m_awvalid), .m_awready(m_awready),
@@ -183,7 +186,7 @@ module VsuCtlCdc #(
         .WIDTH(33)
     ) csFifo (
         .i_wclk(vclk), .i_wr_reset_n(!rst_v), .i_wr(v_cs_v && !fifo_full), .i_wr_data({v_cs_last, v_cs_data}), .o_wr_full(fifo_full),
-        .i_rclk(cclk), .i_rd_reset_n(!rst_c), .i_rd(!fifo_empty && cs_r), .o_rd_data(fifo_q), .o_rd_empty(fifo_empty)
+        .i_rclk(cclk), .i_rd_reset_n(!rst_c), .i_rd(!fifo_empty && cs_r), .o_rd_data(fifo_q), .o_rd_empty(fifo_empty), .o_rd_fill(), .o_dbg(cs_fifo_dbg)
     );
     assign cs_v = !fifo_empty;
     assign {cs_last, cs_data} = fifo_q;
@@ -191,4 +194,11 @@ module VsuCtlCdc #(
     (* ASYNC_REG = "TRUE" *) reg [1:0] src_s = 2'b00;
     always @(posedge cclk) src_s <= {src_s[0], v_cs_src};
     assign cs_sel = src_s[1] || !fifo_empty;
+    // debug word: vclk side bits double-synchronized into cclk (quasi-static when wedged)
+    (* ASYNC_REG = "TRUE" *) reg [31:0] dbg_s0, dbg_s1;
+    always @(posedge cclk) begin
+        dbg_s0 <= { cs_fifo_dbg, v_cs_v, fifo_full, fifo_empty, v_dbg_cs[11:9], v_dbg_cs[3:0], 1'b0 };
+        dbg_s1 <= dbg_s0;
+    end
+    assign dbg_c = dbg_s1;
 endmodule

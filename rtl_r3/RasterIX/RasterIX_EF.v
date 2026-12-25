@@ -168,6 +168,7 @@ module RasterIX_EF #(
 
      
     output wire [15:0]                      dbgStatus,   // JoyGPU debug (RasterIXRenderCore)
+    output wire [31:0]                      dbgStatus2,  // JoyGPU debug: {dma dbg[15:0], s_cmd v/r, core cmd v/r, dmaIdle, renderCoreIdle, 10'd0}
     output reg                              idle,
 
      
@@ -525,6 +526,8 @@ module RasterIX_EF #(
     wire                             cmd_axis_tlast;
     wire [CMD_STREAM_WIDTH - 1 : 0]  cmd_axis_tdata;
     wire                             dmaIdle;
+    wire [15:0]                      dma_dbg;
+    assign dbgStatus2 = { dma_dbg, s_cmd_axis_tvalid, s_cmd_axis_tready, cmd_axis_tvalid, cmd_axis_tready, dmaIdle, renderCoreIdle, 10'd0 };
     wire                             renderCoreIdle;
 
     always @(posedge aclk)
@@ -548,6 +551,7 @@ module RasterIX_EF #(
         .aclk(aclk),
         .resetn(rstq_dma),
         .idle(dmaIdle),
+        .dbg(dma_dbg),
 
         .m_st1_axis_tvalid(cmd_axis_tvalid),
         .m_st1_axis_tready(cmd_axis_tready),
