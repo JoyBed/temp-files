@@ -34,11 +34,15 @@ static void axi_post() {   // sample handshakes before the rising edge
     if (t->m_axi_bvalid && t->m_axi_bready) bq.pop_front();
 }
 static uint64_t frames = 0;
+// fb_swapped is a level, 1 = idle (scan_swap.c_swapped): a swap request is taken while it is 1, then it drops for a few cycles
+static int swb = 0;
+static bool swap_pre() { return t->swap_fb && t->fb_swapped && swb == 0; }
+static void swap_post(bool sw) { if (sw) swb = 8; if (swb) { swb--; t->fb_swapped = 0; } else t->fb_swapped = 1; }
 static void tick() {
     t->aclk = 0; axi_pre(); t->eval(); axi_post();
-    bool sw = t->swap_fb;
+    bool sw = swap_pre();
     t->aclk = 1; t->eval(); cyc++;
-    t->fb_swapped = sw;   // acknowledge the swap the next cycle (no scanout)
+    swap_post(sw);
     if (sw) {
         uint32_t c = 0xFFFFFFFF, base = t->fb_addr;
         for (uint32_t i = 0; i < 1280u * 720u * 2u; i++) c = crc32(c, *pg(base + i));
@@ -50,7 +54,7 @@ int main(int argc, char** argv) {
     FILE* f = std::fopen(argv[1], "rb"); if (!f) { std::perror("cap"); return 1; }
     uint64_t maxChunks = argc > 2 ? std::strtoull(argv[2], nullptr, 10) : ~0ull;
     uint64_t stallLimit = argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 3000000ull;
-    t = new Vtop; t->m_cmd_resp_axis_tready = 1; t->fb_swapped = 0;
+    t = new Vtop; t->m_cmd_resp_axis_tready = 1; t->fb_swapped = 1;
     t->resetn = 0; for (int i = 0; i < 16; i++) tick(); t->resetn = 1; tick();
     std::vector<uint32_t> buf; uint32_t n; uint64_t chunk = 0;
     while (chunk < maxChunks && std::fread(&n, 4, 1, f) == 1) {
@@ -59,7 +63,7 @@ int main(int argc, char** argv) {
         while (i < n) {
             t->s_cmd_axis_tdata = buf[i]; t->s_cmd_axis_tvalid = 1; t->s_cmd_axis_tlast = (i == n - 1);
             t->aclk = 0; axi_pre(); t->eval(); bool rdy = t->s_cmd_axis_tready; axi_post();
-            bool sw = t->swap_fb; t->aclk = 1; t->eval(); cyc++; t->fb_swapped = sw;
+            bool sw = swap_pre(); t->aclk = 1; t->eval(); cyc++; swap_post(sw);
             if (sw) { uint32_t c = 0xFFFFFFFF, base = t->fb_addr; for (uint32_t k = 0; k < 1280u * 720u * 2u; k++) c = crc32(c, *pg(base + k));
                       std::printf("FRAME %llu addr %07x crc %08x cycle %llu\n", (unsigned long long)frames++, base, ~c, (unsigned long long)cyc); std::fflush(stdout); }
             if (rdy) { i++; idle = 0; } else if (++idle > stallLimit) { std::printf("STALL chunk %llu word %u\n", (unsigned long long)chunk, i); return 2; }
