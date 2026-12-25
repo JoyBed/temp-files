@@ -11,7 +11,7 @@ int main(int argc, char** argv)
     std::mt19937 r(seed); VFrameStreamingCore* m = new VFrameStreamingCore;
     std::deque<uint32_t> in, expect; uint32_t val = 1;
     auto rec = [&](int n) { in.push_back(0x90000000u | (n * 4)); in.push_back(0); for (int i = 0; i < n; i++) { in.push_back(val); expect.push_back(val); val++; } };
-    for (int k = 0; k < 20000; k++) { const int c = r() % 10; rec(c < 3 ? 1 + r() % 3 : c < 8 ? 1 + r() % 12 : 1 + r() % 80); if (r() % 7 == 0) { in.push_back(0); } }
+    for (int k = 0; k < 20000; k++) { const int c = r() % 10; rec(c < 3 ? 1 + r() % 3 : c < 8 ? 1 + r() % 12 : 1 + r() % 80); if (r() % 7 == 0) { in.push_back(0); } if (r() % 11 == 0) { in.push_back(0x90000000u); in.push_back(0); } }
     m->resetn = 0; m->aclk = 0; m->s_st0_axis_tvalid = 0; m->m_st1_axis_tready = 0; m->m_st0_axis_tready = 1;
     for (int i = 0; i < 10; i++) { m->aclk = 1; m->eval(); m->aclk = 0; m->eval(); }
     m->resetn = 1;

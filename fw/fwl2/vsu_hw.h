@@ -64,8 +64,12 @@ static inline void fs_track(uint32_t w)
     if (st == 0u) {
         const uint32_t in = (w >> 28) & 3u, out = (w >> 30) & 3u;
         if (in == 0u && out == 0u) { return; }
-        if (!(in == 1u && out == 2u)) { CST[4] = 1u; CST[5] = CST[0] - 1u; return; }
-        CST[3] = (w & 0x0FFFFFFFu) >> 2; CST[2] = 1u;
+        const uint32_t bytes = w & 0x0FFFFFFFu;
+        if (in == 3u && out != 3u) { CST[3] = 0u; CST[2] = 1u; CST[6]++; return; }      // LOAD: memory -> stream, no payload from the command stream
+        if (in != 1u || out == 1u || out == 0u) { CST[4] = 1u; CST[5] = CST[0] - 1u; return; }   // only ST0 -> core (STREAM) or ST0 -> memory (STORE)
+        if (out == 3u && (bytes & 63u)) { CST[4] = 3u; CST[5] = CST[0] - 1u; return; }  // STORE that is not a multiple of 64 bytes: malformed bursts
+        if (out == 3u) { CST[7]++; }
+        CST[3] = bytes >> 2; CST[2] = 1u;
     } else if (st == 1u) { CST[2] = CST[3] ? 2u : 0u; }
     else { const uint32_t c = CST[3] - 1u; CST[3] = c; if (!c) { CST[2] = 0u; } }
 }
