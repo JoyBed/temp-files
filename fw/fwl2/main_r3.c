@@ -1528,6 +1528,12 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
 #endif
         break;
     case C_TEXTURE_CMD:
+#ifdef CS_TRACE
+        if (words && !CST[4] && CST[2] != 0u) {                      // a driver record that opens with a frame header while the model is mid-frame
+            const uint32_t w0 = ring_word(first), op = w0 >> 28;
+            if (op == 0x9u || op == 0xDu) { CST[4] = 4u; CST[5] = CST[0]; CST[6] = CST[3]; CST[7] = w0; }
+        }
+#endif
 #ifdef CMD_DIRECT
         for (uint32_t i = 0; i < words; i++) { fwd(ring_word(first + i), i == words - 1); }
 #else
