@@ -33,7 +33,7 @@ int main(int argc, char** argv)
     ratio = argc > 1 ? atoi(argv[1]) : 2;
     m = new VVsuCtl;
     m->rst = 1; for (int i = 0; i < 10; i++) vtick(); m->rst = 0; vtick();
-    FILE* f = fopen("t.bin", "rb"); std::vector<uint8_t> b(65536); size_t n = fread(b.data(), 1, b.size(), f); fclose(f);
+    const char* fw = argc > 2 ? argv[2] : "t.bin"; FILE* f = fopen(fw, "rb"); std::vector<uint8_t> b(65536); size_t n = fread(b.data(), 1, b.size(), f); fclose(f);
     for (size_t i = 0; i < (n + 3) / 4; i++) pw(4 * i, b[4*i] | b[4*i+1] << 8 | b[4*i+2] << 16 | (uint32_t)b[4*i+3] << 24);
     pw(0x7000, 0);
     pw(0xC004, 1);          // command stream source = core
@@ -42,10 +42,21 @@ int main(int argc, char** argv)
     uint32_t res = 0;
     while (vcyc - t0 < 200000) { for (int i = 0; i < 200; i++) vtick(); res = pr(0x7000); if (res) break; }
     printf("ratio %d: result %08x after %ld clk cycles, checks %u, ring sum %x, cs words %zu:", ratio, res, vcyc - t0, pr(0x7004), pr(0x7008), cs.size());
-    for (auto w : cs) printf(" %08x", w);
+    if (argc <= 2) for (auto w : cs) printf(" %08x", w);
     printf("\n");
-    bool ok = res == 0x600D600Du && cs.size() == 6;
-    for (int i = 0; i < (int)cs.size(); i++) ok = ok && cs[i] == 0xC0DE0000u + i;
+    bool ok;
+    if (argc > 2) {   // t2: packer race test
+        std::vector<uint32_t> ex;
+        for (int r = 0; r < 64; r++) { ex.push_back(0x90000010u); ex.push_back(0); for (int k = 0; k < 4; k++) ex.push_back(0x4B000000u + k); for (int i = 0; i < 3; i++) ex.push_back(0xC0DE0000u | (r << 4) | i); }
+        int first = -1; for (size_t i = 0; i < ex.size() && i < cs.size(); i++) if (cs[i] != ex[i]) { first = (int)i; break; }
+        ok = res == 0x600D600Du && cs.size() == ex.size() && first < 0;
+        printf("race test: %zu words (want %zu), first mismatch at %d", cs.size(), ex.size(), first);
+        if (first >= 0) { printf(" got"); for (int i = first; i < first + 8 && i < (int)cs.size(); i++) printf(" %08x", cs[i]); printf(" want"); for (int i = first; i < first + 8; i++) printf(" %08x", ex[i]); }
+        printf("\n");
+    } else {
+        ok = res == 0x600D600Du && cs.size() == 6;
+        for (int i = 0; i < (int)cs.size(); i++) ok = ok && cs[i] == 0xC0DE0000u + i;
+    }
     for (int i = 0; i < 5; i++) printf(" rd%d=%x", i, pr(0x7010 + 4 * i));
     for (int i = 0; i < 5; i++) printf(" fill%d=%u", i, pr(0x7030 + 4 * i));
     printf("\n%s\n", ok ? "PASS" : "FAIL");

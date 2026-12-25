@@ -180,10 +180,10 @@ module jgpu_r3_top (
     assign l_awready = wfire; assign l_wready = wfire;
     assign l_bvalid = bv; assign l_bresp = 2'b00;
     always @(posedge cclk) if (rst_c) bv <= 0; else if (wfire) bv <= 1; else if (l_bready) bv <= 0;
-    reg rix_hold = 1'b1; wire rix_idle; wire [15:0] rix_dbg; wire [31:0] rix_dbg2, cdc_dbg;   // run7: the rev2 command DMA (0x20 CMD_ADDR / 0x24 CMD_LEN) is gone, the control core owns the stream
+    reg rix_hold = 1'b1; wire rix_idle; wire [15:0] rix_dbg; wire [31:0] rix_dbg2, cdc_dbg; reg [16:0] tr_wp; wire [31:0] tr_q;   // run7: the rev2 command DMA (0x20 CMD_ADDR / 0x24 CMD_LEN) is gone, the control core owns the stream
     reg [1:0] hpd_s; always @(posedge cclk) hpd_s <= {hpd_s[0], hdmi_hpd};   // read-back in the core domain
     reg [1:0] hpd_p; always @(posedge pclk) hpd_p <= {hpd_p[0], hdmi_hpd};   // LED
-    wire [31:0] rg_rdata = (l_araddr[12] && !wfire) ? mm_rdata : rg_addr[5] ? ((rg_addr[3:2] == 2'd0) ? rix_dbg2 : (rg_addr[3:2] == 2'd1) ? cdc_dbg : (rg_addr[3:2] == 2'd2) ? {rix_dbg, 13'd0, rix_idle, 1'b0, rix_hold} : (rg_addr[3:2] == 2'd3) ? {31'd0, rix_hold} : 32'd0) : (rg_addr[4:2] == 3'd5) ? {31'd0, hpd_s[1]} : (rg_addr[4:2] == 3'd6) ? {31'd0, out_en_r} : 32'd0;   // 0x14: HDMI hot-plug detect from the sink
+    wire [31:0] rg_rdata = (l_araddr[12] && !wfire) ? mm_rdata : rg_addr[5] ? (rg_addr[4] ? ((rg_addr[3:2] == 2'd0) ? {15'd0, tr_wp} : (rg_addr[3:2] == 2'd1) ? tr_q : 32'd0) : (rg_addr[3:2] == 2'd0) ? rix_dbg2 : (rg_addr[3:2] == 2'd1) ? cdc_dbg : (rg_addr[3:2] == 2'd2) ? {rix_dbg, 13'd0, rix_idle, 1'b0, rix_hold} : (rg_addr[3:2] == 2'd3) ? {31'd0, rix_hold} : 32'd0) : (rg_addr[4:2] == 3'd5) ? {31'd0, hpd_s[1]} : (rg_addr[4:2] == 3'd6) ? {31'd0, out_en_r} : 32'd0;   // 0x14: HDMI hot-plug detect from the sink
     assign l_rvalid = rv; assign l_rresp = 2'b00; assign l_rdata = rd;
     wire ctl_rd = l_araddr[16];
     wire fb_acc_r = !ctl_rd && !l_araddr[12] && !l_araddr[5] && (l_araddr[4:2] != 3'd5) && (l_araddr[4:2] != 3'd6);
@@ -266,7 +266,7 @@ module jgpu_r3_top (
     // ---------------- RasterIX_EF control
     always @(posedge cclk) begin
         if (rst_c) rix_hold <= 1'b1;
-        else if (wfire && l_awaddr[5] && !l_awaddr[16] && !l_awaddr[12] && l_awaddr[3:2] == 2'd3) rix_hold <= l_wdata[0];   // 0x2C: 1 = hold RasterIX in reset
+        else if (wfire && l_awaddr[5] && !l_awaddr[4] && !l_awaddr[16] && !l_awaddr[12] && l_awaddr[3:2] == 2'd3) rix_hold <= l_wdata[0];   // 0x2C: 1 = hold RasterIX in reset
     end
     wire [7:0] perf_ev; wire perf_frame, pf_busy, pf_tri, pf_stall, pf_t0, pf_t1;
     wire cs_valid, cs_ready, cs_last; wire [31:0] cs_data;      // to RasterIX_EF
@@ -310,6 +310,15 @@ module jgpu_r3_top (
     wire [7:0] x_arlen8, x_awlen8; wire [2:0] x_arsize3, x_awsize3; wire [7:0] x_arid8, x_awid8, x_rid8, x_bid8;
     wire [27:0] x_awaddr29, x_araddr29, fb_addr29; // 256 MB GRAM window; offsets inside it, GRAM_BASE is added here
     assign x_awaddr = GRAM_BASE | {4'b0000, x_awaddr29}; assign x_araddr = GRAM_BASE | {4'b0000, x_araddr29}; assign fb_addr = GRAM_BASE | {4'b0000, fb_addr29};
+    // debug trace: the last 64 command words RasterIX accepted (LUTRAM). GP0 0x30 R = words accepted (bit 16 wraps), W = read index; 0x34 R = word
+    // [index] (oldest = (count - 64) & 63).
+    reg [31:0] tr_mem [0:63]; reg [5:0] tr_sel;
+    always @(posedge cclk) begin
+        if (rst_c) tr_wp <= 17'd0;
+        else if (cs_valid && cs_ready) begin tr_mem[tr_wp[5:0]] <= cs_data; tr_wp <= tr_wp + 17'd1; end
+        if (wfire && l_awaddr[5] && l_awaddr[4] && !l_awaddr[16] && !l_awaddr[12] && l_awaddr[3:2] == 2'd0) tr_sel <= l_wdata[5:0];
+    end
+    assign tr_q = tr_mem[tr_sel];
     RasterIX_EF #(
         .DATA_WIDTH(64), .ADDR_WIDTH(28), .ID_WIDTH(6), .TMU_COUNT(2), .ENABLE_TEXTURE_CACHE(1), .TEXTURE_CACHE_SIZE(65536), .TEXTURE_PAGE_SIZE(16384), .ENABLE_TEXTURE_3D(1), .ENABLE_CUBE_MAP(1), .ENABLE_SEPARATE_SPECULAR(1), .ENABLE_VERTEX_FOG(1),
         .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(0)
