@@ -53,10 +53,28 @@ static inline void vsu_reg_read(uint32_t reg, uint32_t w[4])
 #define CST ((volatile uint32_t*)0xBD20u)
 #define RHT ((volatile uint32_t*)0xBC80u)   // last 32 ring record headers: RHT[0] count, RHT[4 + (n & 31)]
 #endif
+#ifdef CS_TRACE
+// software model of the RasterIX FrameStreamingCore framing: CST[2] = state (0 header, 1 address, 2 payload), CST[3] = payload words left,
+// CST[4] = 1 once a word in header position was not a valid header (NOP or ST0 -> core): the log then freezes with that word last,
+// CST[5] = index of the bad word. A packer start (VSU_PK_GO) must happen in header position too (fs_pk_check).
+static inline void fs_track(uint32_t w)
+{
+    if (CST[4]) { return; }
+    uint32_t st = CST[2];
+    if (st == 0u) {
+        const uint32_t in = (w >> 28) & 3u, out = (w >> 30) & 3u;
+        if (in == 0u && out == 0u) { return; }
+        if (!(in == 1u && out == 2u)) { CST[4] = 1u; CST[5] = CST[0] - 1u; return; }
+        CST[3] = (w & 0x0FFFFFFFu) >> 2; CST[2] = 1u;
+    } else if (st == 1u) { CST[2] = CST[3] ? 2u : 0u; }
+    else { const uint32_t c = CST[3] - 1u; CST[3] = c; if (!c) { CST[2] = 0u; } }
+}
+static inline void fs_pk_check(uint32_t len) { if (!CST[4] && CST[2] != 0u) { CST[4] = 2u; CST[5] = CST[0]; } else if (!CST[4]) { (void)len; } }
+#endif
 static inline void cs_push(uint32_t word, int last)
 {
 #ifdef CS_TRACE
-    { const uint32_t n = CST[0]; CST[8 + (n & 127u)] = word | 0u; CST[1] = last; CST[0] = n + 1u; }
+    if (!CST[4]) { const uint32_t n = CST[0]; CST[8 + (n & 127u)] = word | 0u; CST[1] = last; CST[0] = n + 1u; fs_track(word); }
 #endif
     while (!(CS_BASE[2] & 1)) { }
     CS_BASE[last ? 1 : 0] = word;

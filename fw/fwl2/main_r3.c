@@ -732,6 +732,9 @@ static void emit_triangle(void)
     LAP(6);
     STATS_BASE[STATS_TRI_PULSE] = 1;
     // the TriangleDesc (TriangleStreamTypes.hpp) is streamed from the VSU register file by the packer (table written by pk_init)
+#ifdef CS_TRACE
+    fs_pk_check(0);
+#endif
     VSU_BASE[VSU_PK_GO] = 1;
     LAP(7);
 }
@@ -1744,6 +1747,9 @@ int main(void)
 #endif
     for (uint32_t i = 0; i < UC_POOL_COUNT; i++) { vsu_reg_write(UC_POOL_REG + i, uc_pool[i]); }
     lights_init();
+#ifdef CS_TRACE
+    for (int i = 0; i < 8; i++) { CST[i] = 0; }
+#endif
     pk_init();
     for (int t = 0; t < TRI_TMU; t++) { cur_tex[t][3] = 0x3f800000; }
     for (int t = 0; t < TRI_TMU; t++) { for (int d = 0; d < TM_DEPTH; d++) { for (int i = 0; i < 4; i++) { tm_stack[t][d][5 * i] = 0x3f800000; } } }
