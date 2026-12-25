@@ -1529,9 +1529,10 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
         break;
     case C_TEXTURE_CMD:
 #ifdef CS_TRACE
-        if (words && !CST[4] && CST[2] != 0u) {                      // a driver record that opens with a frame header while the model is mid-frame
-            const uint32_t w0 = ring_word(first), op = w0 >> 28;
-            if (op == 0x9u || op == 0xDu) { CST[4] = 4u; CST[5] = CST[0]; CST[6] = CST[3]; CST[7] = w0; }
+        if (words && words < 256u && !CST[4] && CST[2] == 0u) {      // a whole driver frame record (< 256 words, model at a frame boundary):
+            const uint32_t w0 = ring_word(first), op = w0 >> 28;      // its header must announce exactly words - 2 payload words
+            const uint32_t need = ((w0 & 0x0FFFFFFFu) >> 2) + 2u;
+            if ((op == 0x9u || op == 0xDu) && need != words) { CST[4] = (op == 0x9u) ? 5u : 6u; CST[5] = CST[0]; CST[6] = need; CST[7] = words; }
         }
 #endif
 #ifdef CMD_DIRECT
