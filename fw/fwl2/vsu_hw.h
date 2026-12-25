@@ -116,7 +116,7 @@ __attribute__((section(".cold"), noinline)) static void fr_flush(void)
 {
     if (!fr_n) { return; }
     if (fr_n & 1u) { fr_bad++; dma_put(fr_n, 0); fr_n++; }   // STOREs are 64 byte multiples; an odd tail would pad
-    dma_store(GRAM_BASE + fr_addr, fr_n >> 1);
+    dma_store(GRAM_BASE | (fr_addr & 0x0FFFFFFFu), fr_n >> 1);   // the FSC OR-ed the window base: frame addresses may already hold it
     fr_addr += fr_n * 4u; fr_n = 0;
 }
 __attribute__((section(".cold"), noinline)) static void fr_load(uint32_t addr, uint32_t words)            // LOAD memory -> core
@@ -124,7 +124,7 @@ __attribute__((section(".cold"), noinline)) static void fr_load(uint32_t addr, u
     while (words)
     {
         const uint32_t n = words > 32u ? 32u : words, beats = (n + 1u) >> 1;
-        dma_fetch(GRAM_BASE + addr, beats);
+        dma_fetch(GRAM_BASE | (addr & 0x0FFFFFFFu), beats);
         for (uint32_t k = 0; k < n; k++) { cs_push(dma_word(k), 0); }
         addr += n * 4u; words -= n;
     }
