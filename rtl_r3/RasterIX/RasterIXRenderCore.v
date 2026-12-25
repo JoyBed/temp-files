@@ -87,6 +87,7 @@ localparam RR_CMD_POP = 6'b100000,
     // rev3 GL 1.4 fog coordinate: 3 more triangle stream words (FOG, FOG_X, FOG_Y, S7.24 fog factor) behind the R words,
     // one interpolation channel, and RENDER_CONFIG_FEATURE_ENABLE_VERTEX_FOG selects it instead of the depth LUT in the fog unit.
     parameter ENABLE_VERTEX_FOG = 0,
+    parameter ENABLE_F2X = 1,          // rev3: 0 = the triangle stream arrives in fixed point (SETUP record), no float -> fixed converter
     // Enables 3D textures (GL_TEXTURE_3D). It adds 3 words (R, R_X, R_Y) per TMU to the triangle stream (behind the texture and
     // secondary color words), an interpolation channel for R and slice addressing/filtering in the TMU. Must match
     // RenderConfig::ENABLE_TEXTURE_3D (RIX_CORE_ENABLE_TEXTURE_3D) in the driver. When disabled, it costs no logic.
@@ -1042,6 +1043,12 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             wire [31 : 0]   trianglex_axis_tdata;
 
             assign cmd_rasterizer_axis_tready = 1;
+            if (!ENABLE_F2X) begin : g_setup_fixed
+                // rev3: the control core streams the SETUP record already in fixed point (setup streamer converts, VsuCtl): no converter here
+                assign trianglex_axis_tvalid = cmd_rasterizer_axis_tvalid;
+                assign trianglex_axis_tlast  = cmd_xxx_axis_tlast;
+                assign trianglex_axis_tdata  = cmd_xxx_axis_tdata;
+            end else begin : g_f2x
             TriangleStreamF2XConverter #(
                 .ENABLE_SECOND_TMU(ENABLE_SECOND_TMU),
                 .ENABLE_SEPARATE_SPECULAR(ENABLE_SEPARATE_SPECULAR),
@@ -1059,6 +1066,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
                 .m_axis_tlast(trianglex_axis_tlast),
                 .m_axis_tdata(trianglex_axis_tdata)
             );
+            end
 
             ShiftRegisterBank triangleParameters (
                 .aclk(aclk),

@@ -1,0 +1,94 @@
+// Verilated -*- C++ -*-
+// DESCRIPTION: Verilator output: Design implementation internals
+// See VRasterIX_EF.h for the primary calling header
+
+#include "VRasterIX_EF__pch.h"
+#include "VRasterIX_EF__Syms.h"
+#include "VRasterIX_EF___024root.h"
+
+#ifdef VL_DEBUG
+VL_ATTR_COLD void VRasterIX_EF___024root___dump_triggers__stl(VRasterIX_EF___024root* vlSelf);
+#endif  // VL_DEBUG
+
+VL_ATTR_COLD void VRasterIX_EF___024root___eval_triggers__stl(VRasterIX_EF___024root* vlSelf) {
+    if (false && vlSelf) {}  // Prevent unused
+    VRasterIX_EF__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    VRasterIX_EF___024root___eval_triggers__stl\n"); );
+    // Body
+    vlSelf->__VstlTriggered.set(0U, (IData)(vlSelf->__VstlFirstIteration));
+    vlSelf->__VstlTriggered.set(1U, vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__genblk1__DOT__tex1MipmapQLeadingOneFinder__DOT__tmp.neq(vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__genblk1__DOT__tex1MipmapQLeadingOneFinder__DOT__tmp__0));
+    vlSelf->__VstlTriggered.set(2U, vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk1__DOT__tex0MipmapQLeadingOneFinder__DOT__tmp.neq(vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk1__DOT__tex0MipmapQLeadingOneFinder__DOT__tmp__0));
+    vlSelf->__VstlTriggered.set(3U, vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__tex0QLeadingOneFinder__DOT__tmp.neq(vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__tex0QLeadingOneFinder__DOT__tmp__0));
+    vlSelf->__VstlTriggered.set(4U, vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__tex1QLeadingOneFinder__DOT__tmp.neq(vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__tex1QLeadingOneFinder__DOT__tmp__0));
+    vlSelf->__VstlTriggered.set(5U, vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__step4_tdepth_w_i2f__DOT__leadingOneFinder__DOT__tmp.neq(vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__step4_tdepth_w_i2f__DOT__leadingOneFinder__DOT__tmp__0));
+    vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__genblk1__DOT__tex1MipmapQLeadingOneFinder__DOT__tmp__0.assign(vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__genblk1__DOT__tex1MipmapQLeadingOneFinder__DOT__tmp);
+    vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk1__DOT__tex0MipmapQLeadingOneFinder__DOT__tmp__0.assign(vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk1__DOT__tex0MipmapQLeadingOneFinder__DOT__tmp);
+    vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__tex0QLeadingOneFinder__DOT__tmp__0.assign(vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__tex0QLeadingOneFinder__DOT__tmp);
+    vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__tex1QLeadingOneFinder__DOT__tmp__0.assign(vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__genblk2__DOT__tex1QLeadingOneFinder__DOT__tmp);
+    vlSelf->__Vtrigprevexpr___TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__step4_tdepth_w_i2f__DOT__leadingOneFinder__DOT__tmp__0.assign(vlSelf->RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__genblk9__DOT__attributeInterpolator__DOT__interpolation__DOT__step4_tdepth_w_i2f__DOT__leadingOneFinder__DOT__tmp);
+    if (VL_UNLIKELY((1U & (~ (IData)(vlSelf->__VstlDidInit))))) {
+        vlSelf->__VstlDidInit = 1U;
+        vlSelf->__VstlTriggered.set(1U, 1U);
+        vlSelf->__VstlTriggered.set(2U, 1U);
+        vlSelf->__VstlTriggered.set(3U, 1U);
+        vlSelf->__VstlTriggered.set(4U, 1U);
+        vlSelf->__VstlTriggered.set(5U, 1U);
+    }
+#ifdef VL_DEBUG
+    if (VL_UNLIKELY(vlSymsp->_vm_contextp__->debug())) {
+        VRasterIX_EF___024root___dump_triggers__stl(vlSelf);
+    }
+#endif
+}
+
+VL_ATTR_COLD void VRasterIX_EF___024root___stl_sequent__TOP__0(VRasterIX_EF___024root* vlSelf);
+VL_ATTR_COLD void VRasterIX_EF___024root___stl_sequent__TOP__1(VRasterIX_EF___024root* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack00__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack01__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack10__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack11__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack00__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack01__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack10__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack11__0(VRasterIX_EF_TexelColorUnpack* vlSelf);
+void VRasterIX_EF___024root___nba_sequent__TOP__5(VRasterIX_EF___024root* vlSelf);
+void VRasterIX_EF___024root___act_sequent__TOP__0(VRasterIX_EF___024root* vlSelf);
+void VRasterIX_EF___024root___act_sequent__TOP__1(VRasterIX_EF___024root* vlSelf);
+void VRasterIX_EF___024root___act_sequent__TOP__2(VRasterIX_EF___024root* vlSelf);
+void VRasterIX_EF___024root___act_sequent__TOP__3(VRasterIX_EF___024root* vlSelf);
+void VRasterIX_EF___024root___act_sequent__TOP__4(VRasterIX_EF___024root* vlSelf);
+
+VL_ATTR_COLD void VRasterIX_EF___024root___eval_stl(VRasterIX_EF___024root* vlSelf) {
+    if (false && vlSelf) {}  // Prevent unused
+    VRasterIX_EF__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
+    VL_DEBUG_IF(VL_DBG_MSGF("+    VRasterIX_EF___024root___eval_stl\n"); );
+    // Body
+    if ((1ULL & vlSelf->__VstlTriggered.word(0U))) {
+        VRasterIX_EF___024root___stl_sequent__TOP__0(vlSelf);
+        VRasterIX_EF___024root___stl_sequent__TOP__1(vlSelf);
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack00__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack00));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack01__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack01));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack10__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack10));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack11__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__tmu0__DOT__texelColorUnpack11));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack00__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack00));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack01__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack01));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack10__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack10));
+        VRasterIX_EF_TexelColorUnpack___nba_sequent__TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack11__0((&vlSymsp->TOP__RasterIX_EF__DOT__rixef__DOT__graphicCore__DOT__pixelPipeline__DOT__genblk4__DOT__tmu1__DOT__texelColorUnpack11));
+        VRasterIX_EF___024root___nba_sequent__TOP__5(vlSelf);
+    }
+    if ((0x21ULL & vlSelf->__VstlTriggered.word(0U))) {
+        VRasterIX_EF___024root___act_sequent__TOP__0(vlSelf);
+    }
+    if ((9ULL & vlSelf->__VstlTriggered.word(0U))) {
+        VRasterIX_EF___024root___act_sequent__TOP__1(vlSelf);
+    }
+    if ((0x11ULL & vlSelf->__VstlTriggered.word(0U))) {
+        VRasterIX_EF___024root___act_sequent__TOP__2(vlSelf);
+    }
+    if ((5ULL & vlSelf->__VstlTriggered.word(0U))) {
+        VRasterIX_EF___024root___act_sequent__TOP__3(vlSelf);
+    }
+    if ((3ULL & vlSelf->__VstlTriggered.word(0U))) {
+        VRasterIX_EF___024root___act_sequent__TOP__4(vlSelf);
+    }
+}

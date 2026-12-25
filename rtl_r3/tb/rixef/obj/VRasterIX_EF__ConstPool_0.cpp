@@ -1,0 +1,98 @@
+// Verilated -*- C++ -*-
+// DESCRIPTION: Verilator output: Constant pool
+//
+
+#include "verilated.h"
+
+extern const VlWide<15>/*479:0*/ VRasterIX_EF__ConstPool__CONST_h4ba80d08_0 = {{
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000
+}};
+
+extern const VlWide<12>/*383:0*/ VRasterIX_EF__ConstPool__CONST_h5ba48564_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0x3fffffff
+}};
+
+extern const VlWide<12>/*383:0*/ VRasterIX_EF__ConstPool__CONST_h7ba48564_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0x1fffffff
+}};
+
+extern const VlWide<14>/*447:0*/ VRasterIX_EF__ConstPool__CONST_h862f0992_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0x000000ff
+}};
+
+extern const VlWide<16>/*511:0*/ VRasterIX_EF__ConstPool__CONST_h8b2d9e86_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0x0000007f
+}};
+
+extern const VlWide<11>/*351:0*/ VRasterIX_EF__ConstPool__CONST_h91719a2a_0 = {{
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000004
+}};
+
+extern const VlWide<15>/*479:0*/ VRasterIX_EF__ConstPool__CONST_h9eacdb66_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0x0000007f
+}};
+
+extern const VlWide<15>/*479:0*/ VRasterIX_EF__ConstPool__CONST_h9eacdbe6_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0x000000ff
+}};
+
+extern const VlWide<14>/*447:0*/ VRasterIX_EF__ConstPool__CONST_ha62f0a92_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0x1fffffff
+}};
+
+extern const VlWide<11>/*351:0*/ VRasterIX_EF__ConstPool__CONST_hbc3cede4_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0x3fffffff
+}};
+
+extern const VlWide<13>/*415:0*/ VRasterIX_EF__ConstPool__CONST_hdab950d3_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0x3fffffff
+}};
+
+extern const VlWide<16>/*511:0*/ VRasterIX_EF__ConstPool__CONST_hde35c9ef_0 = {{
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000
+}};
+
+extern const VlWide<13>/*415:0*/ VRasterIX_EF__ConstPool__CONST_hfab950d3_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0x1fffffff
+}};
+
+extern const VlWide<11>/*351:0*/ VRasterIX_EF__ConstPool__CONST_hfc3c8de4_0 = {{
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+    0xffffffff, 0xffffffff, 0x00001fff
+}};

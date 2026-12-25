@@ -744,6 +744,15 @@ static void emit_triangle(void)
 // ---- triangle packer table: same words, same order as the TriangleDesc of TriangleStreamTypes.hpp
 // entry: lanes = row << 4 | lane mask, pack16 = 1 << 10 | row << 4 | hi lane << 2 | lo lane, const = 2 << 10 | constant index
 static uint32_t pk_n, pk_words;
+#ifdef SETUP_FIXED
+#define PK_CVT_COL (1u << 12)
+#define PK_CVT_DEP (2u << 12)
+#define PK_CVT_TEX (3u << 12)
+#else
+#define PK_CVT_COL 0u
+#define PK_CVT_DEP 0u
+#define PK_CVT_TEX 0u
+#endif
 static void pk_entry(uint32_t e, uint32_t words) { VSU_BASE[VSU_PK_TAB] = (pk_n << 16) | e; pk_n++; pk_words += words; }
 static void pk_init(void)
 {
@@ -757,11 +766,13 @@ static void pk_init(void)
     pk_entry((1u << 10) | (26u << 4) | (1u << 2) | 0, 1);          // BBS: startX | startY << 16
     pk_entry((1u << 10) | (26u << 4) | (3u << 2) | 2, 1);          //      endX | endY << 16
     for (uint32_t r = 28; r <= 30; r++) { pk_entry((r << 4) | 0x7, 3); }     // wInit, wXInc, wYInc
-    for (uint32_t r = 43; r <= 45; r++) { pk_entry((r << 4) | 0xF, 4); }     // colour, xInc, yInc
-    for (uint32_t r = 40; r <= 42; r++) { pk_entry((r << 4) | 0x3, 2); }     // depth z, w
-    for (int t = 0; t < TRI_TMU; t++) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((49u + 3u * t + k) << 4) | 0x7, 3); } }
-    if (TRI_SPEC) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((46u + k) << 4) | 0x7, 3); } }
-    for (int t = 0; t < TRI_TMU; t++) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((55u + 3u * t + k) << 4) | 0x1, 1); } }   // texR (3D / cube): r, rXInc, rYInc
+    // rev3 step 2 (SETUP_FIXED): bits 13:12 = float -> fixed conversion done by the setup streamer, as TriangleStreamF2XConverter did
+    // (colour x 2^24, depth x 2^30, texture x 2^28); the bounding box / edge words are integers already
+    for (uint32_t r = 43; r <= 45; r++) { pk_entry(PK_CVT_COL | (r << 4) | 0xF, 4); }     // colour, xInc, yInc
+    for (uint32_t r = 40; r <= 42; r++) { pk_entry(PK_CVT_DEP | (r << 4) | 0x3, 2); }     // depth z, w
+    for (int t = 0; t < TRI_TMU; t++) { for (uint32_t k = 0; k < 3; k++) { pk_entry(PK_CVT_TEX | ((49u + 3u * t + k) << 4) | 0x7, 3); } }
+    if (TRI_SPEC) { for (uint32_t k = 0; k < 3; k++) { pk_entry(PK_CVT_COL | ((46u + k) << 4) | 0x7, 3); } }
+    for (int t = 0; t < TRI_TMU; t++) { for (uint32_t k = 0; k < 3; k++) { pk_entry(PK_CVT_TEX | ((55u + 3u * t + k) << 4) | 0x1, 1); } }   // texR (3D / cube): r, rXInc, rYInc
 #ifdef TRI_VFOG
     // rev3 vertex fog words behind texR (RTL ENABLE_VERTEX_FOG): constant fog factor 1.0 with zero increments until the VSU emits
     // a per-vertex factor; FEATURE_ENABLE bit 16 stays off, the fog unit keeps using LUT(depth)
@@ -771,8 +782,8 @@ static void pk_init(void)
     // run7 every NOP behind a triangle drained the pixel pipeline in the command parser
     // run7: FOG, FOG_X, FOG_Y = lane w of the interpolated specular rows (setup interpolates specular.w, the per vertex fog factor of the
     // fog coordinate source); FEATURE_ENABLE bit 16 decides whether the fog unit uses them
-    if (TRI_SPEC) { for (uint32_t k = 0; k < 3; k++) { pk_entry(((46u + k) << 4) | 0x8, 1); } }
-    else { pk_entry((2u << 10) | 2, 1); pk_entry((2u << 10) | 1, 1); pk_entry((2u << 10) | 1, 1); }
+    if (TRI_SPEC) { for (uint32_t k = 0; k < 3; k++) { pk_entry(PK_CVT_COL | ((46u + k) << 4) | 0x8, 1); } }
+    else { pk_entry(PK_CVT_COL | (2u << 10) | 2, 1); pk_entry(PK_CVT_COL | (2u << 10) | 1, 1); pk_entry(PK_CVT_COL | (2u << 10) | 1, 1); }
 #ifdef PK_PAD
     while (pk_words & 15u) { pk_entry((2u << 10) | 1, 1); }
 #endif

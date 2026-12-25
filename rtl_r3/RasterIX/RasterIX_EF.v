@@ -59,6 +59,7 @@ module RasterIX_EF #(
      
     parameter ENABLE_SEPARATE_SPECULAR = 0,
     parameter ENABLE_VERTEX_FOG = 0,
+    parameter ENABLE_F2X = 1,          // rev3: 0 = the triangle stream arrives in fixed point (SETUP record), no float -> fixed converter
      
     parameter ENABLE_TEXTURE_3D = 0,
      
@@ -659,6 +660,7 @@ module RasterIX_EF #(
         .ENABLE_RASTERIZER_FLOAT_INTERPOLATION(ENABLE_RASTERIZER_FLOAT_INTERPOLATION),
         .ENABLE_SEPARATE_SPECULAR(ENABLE_SEPARATE_SPECULAR),
         .ENABLE_VERTEX_FOG(ENABLE_VERTEX_FOG),
+        .ENABLE_F2X(ENABLE_F2X),
         .ENABLE_TEXTURE_3D(ENABLE_TEXTURE_3D),
         .ENABLE_CUBE_MAP(ENABLE_CUBE_MAP),
         .RASTERIZER_FLOAT_PRECISION(RASTERIZER_FLOAT_PRECISION),

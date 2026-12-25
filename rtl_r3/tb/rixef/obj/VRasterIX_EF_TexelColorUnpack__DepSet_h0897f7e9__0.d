@@ -1,0 +1,3 @@
+VRasterIX_EF_TexelColorUnpack__DepSet_h0897f7e9__0.o: \
+ VRasterIX_EF_TexelColorUnpack__DepSet_h0897f7e9__0.cpp \
+ VRasterIX_EF__pch.h VRasterIX_EF_TexelColorUnpack.h VRasterIX_EF__Syms.h

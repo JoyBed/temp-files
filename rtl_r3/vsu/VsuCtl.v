@@ -215,14 +215,21 @@ module VsuCtl #(
     // The core programs a table once: each 12 bit entry streams words of one VSU register row into the RasterIX command stream
     //   [11:10] kind: 0 lanes (row [9:4], lane mask [3:0], ascending lanes), 1 pack16 (row [9:4], {lane [1:0] low 16 bit} | {lane [3:2] low 16 bit} << 16), 2 constant ([1:0] = constant register)
     // PK_GO pushes the stream header (0x90000000 | len * 4), the (unused) address word 0, then len payload words, the last one with tlast.
-    reg [11:0]  pk_tab [0:63];
+    reg [13:0]  pk_tab [0:63];        // [13:12] rev3 SETUP conversion: 0 as is, 1 colour (x 2^24), 2 depth (x 2^30), 3 texture (x 2^28)
     reg [31:0]  pk_const [0:3];
     reg [7:0]   pk_len, pk_left;
     reg         pk_go, pk_busy;
     reg [1:0]   pk_ph, pk_lane;
     assign dbg_cs = { pk_busy, pk_ph, pk_lane[0], pk_left };
     reg [5:0]   pk_i;
-    wire [11:0] pk_e = pk_tab[pk_i];
+    wire [13:0] pk_e = pk_tab[pk_i];
+    // rev3 step 2: the setup streamer emits the SETUP record in fixed point (RasterIX ENABLE_F2X = 0): the float -> fixed conversion of
+    // TriangleStreamF2XConverter, per table entry, bit exact (VsuF2XC = FloatToInt with OVERFLOW_WRAP, combinational)
+    wire [31:0] pk_word = (pk_e[11:10] == 2'd0) ? h_rdata[32 * pk_lane +: 32] : pk_const[pk_e[1:0]];
+    wire signed [7:0] pk_off = (pk_e[13:12] == 2'd1) ? -8'sd24 : (pk_e[13:12] == 2'd2) ? -8'sd30 : -8'sd28;
+    wire [31:0] pk_fix;
+    VsuF2XC #(.MANTISSA_SIZE(23), .EXPONENT_SIZE(8), .INT_SIZE(32), .DELAY(0), .OVERFLOW_WRAP(1)) u_pkf2x (.clk(clk), .ce(1'b1), .offset(pk_off), .in(pk_word), .out(pk_fix));
+    wire [31:0] pk_out = (pk_e[13:12] != 2'd0) ? pk_fix : pk_word;
     wire [5:0]  pk_raddr = pk_e[9:4];
 
     // ------------------------------------------------------------ VFU (declared first: the VSU instance and the DMA read channel are shared with it)
@@ -425,13 +432,13 @@ module VsuCtl #(
                     default: begin
                         if (pk_e[11:10] == 2'd0) begin                                    // lanes
                             if (pk_e[pk_lane]) begin
-                                cs_full <= 1'b1; cs_d <= h_rdata[32 * pk_lane +: 32]; cs_l <= (pk_left == 8'd1); pk_left <= pk_left - 8'd1;
+                                cs_full <= 1'b1; cs_d <= pk_out; cs_l <= (pk_left == 8'd1); pk_left <= pk_left - 8'd1;
                                 if (pk_left == 8'd1) pk_busy <= 1'b0;
                             end
                             if (pk_lane == 2'd3) begin pk_lane <= 2'd0; pk_i <= pk_i + 6'd1; end else pk_lane <= pk_lane + 2'd1;
                         end else begin                                                    // pack16 / constant
                             cs_full <= 1'b1; cs_l <= (pk_left == 8'd1); pk_left <= pk_left - 8'd1;
-                            cs_d <= (pk_e[11:10] == 2'd1) ? {h_rdata[32 * pk_e[3:2] +: 16], h_rdata[32 * pk_e[1:0] +: 16]} : pk_const[pk_e[1:0]];
+                            cs_d <= (pk_e[11:10] == 2'd1) ? {h_rdata[32 * pk_e[3:2] +: 16], h_rdata[32 * pk_e[1:0] +: 16]} : pk_out;
                             if (pk_left == 8'd1) pk_busy <= 1'b0;
                             pk_i <= pk_i + 6'd1;
                         end
@@ -451,7 +458,7 @@ module VsuCtl #(
                         6'h12: begin rom_d <= {pa_dat, rom_lo}; rom_we <= 1'b1; end
                         6'h14: pk_len <= pa_dat[7:0];                       // triangle packer: payload words
                         6'h15: pk_go  <= 1'b1;
-                        6'h16: pk_tab[pa_dat[21:16]] <= pa_dat[11:0];
+                        6'h16: pk_tab[pa_dat[21:16]] <= pa_dat[13:0];
                         6'h18: pk_const[0] <= pa_dat;
                         6'h19: pk_const[1] <= pa_dat;
                         6'h1A: pk_const[2] <= pa_dat;
