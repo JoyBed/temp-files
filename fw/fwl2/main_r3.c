@@ -1761,6 +1761,9 @@ int main(void)
         if (!avail) { avail = 1; }
         const uint32_t h = RG[0];
         avail--;
+#ifdef CS_TRACE
+        { const uint32_t n = RHT[0]; RHT[4 + (n & 31u)] = h; RHT[0] = n + 1u; }
+#endif
         uint32_t words = h & 0xFFFFu;
         if (words > 270u) { STATS_BASE[STATS_SW_EVENT0 + 3] = 1; words = 270u; }   // oversized record: consume what fits, flag it
         for (uint32_t i = 0; i < words; i++)

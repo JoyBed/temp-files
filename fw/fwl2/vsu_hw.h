@@ -48,8 +48,16 @@ static inline void vsu_reg_read(uint32_t reg, uint32_t w[4])
 }
 
 // RasterIX command stream push (blocks while the push register is full)
+#ifdef CS_TRACE
+// debug: last 128 command words (logged before the wait, so the newest one is the word RasterIX did not take), PS readable at 0xBD20
+#define CST ((volatile uint32_t*)0xBD20u)
+#define RHT ((volatile uint32_t*)0xBC80u)   // last 32 ring record headers: RHT[0] count, RHT[4 + (n & 31)]
+#endif
 static inline void cs_push(uint32_t word, int last)
 {
+#ifdef CS_TRACE
+    { const uint32_t n = CST[0]; CST[8 + (n & 127u)] = word | 0u; CST[1] = last; CST[0] = n + 1u; }
+#endif
     while (!(CS_BASE[2] & 1)) { }
     CS_BASE[last ? 1 : 0] = word;
 }
