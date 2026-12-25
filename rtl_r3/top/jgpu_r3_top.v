@@ -180,10 +180,10 @@ module jgpu_r3_top (
     assign l_awready = wfire; assign l_wready = wfire;
     assign l_bvalid = bv; assign l_bresp = 2'b00;
     always @(posedge cclk) if (rst_c) bv <= 0; else if (wfire) bv <= 1; else if (l_bready) bv <= 0;
-    reg rix_hold = 1'b1; wire rix_idle;   // run7: the rev2 command DMA (0x20 CMD_ADDR / 0x24 CMD_LEN) is gone, the control core owns the stream
+    reg rix_hold = 1'b1; wire rix_idle; wire [15:0] rix_dbg;   // run7: the rev2 command DMA (0x20 CMD_ADDR / 0x24 CMD_LEN) is gone, the control core owns the stream
     reg [1:0] hpd_s; always @(posedge cclk) hpd_s <= {hpd_s[0], hdmi_hpd};   // read-back in the core domain
     reg [1:0] hpd_p; always @(posedge pclk) hpd_p <= {hpd_p[0], hdmi_hpd};   // LED
-    wire [31:0] rg_rdata = (l_araddr[12] && !wfire) ? mm_rdata : rg_addr[5] ? ((rg_addr[3:2] == 2'd2) ? {29'd0, rix_idle, 1'b0, rix_hold} : (rg_addr[3:2] == 2'd3) ? {31'd0, rix_hold} : 32'd0) : (rg_addr[4:2] == 3'd5) ? {31'd0, hpd_s[1]} : (rg_addr[4:2] == 3'd6) ? {31'd0, out_en_r} : 32'd0;   // 0x14: HDMI hot-plug detect from the sink
+    wire [31:0] rg_rdata = (l_araddr[12] && !wfire) ? mm_rdata : rg_addr[5] ? ((rg_addr[3:2] == 2'd2) ? {rix_dbg, 13'd0, rix_idle, 1'b0, rix_hold} : (rg_addr[3:2] == 2'd3) ? {31'd0, rix_hold} : 32'd0) : (rg_addr[4:2] == 3'd5) ? {31'd0, hpd_s[1]} : (rg_addr[4:2] == 3'd6) ? {31'd0, out_en_r} : 32'd0;   // 0x14: HDMI hot-plug detect from the sink
     assign l_rvalid = rv; assign l_rresp = 2'b00; assign l_rdata = rd;
     wire ctl_rd = l_araddr[16];
     wire fb_acc_r = !ctl_rd && !l_araddr[12] && !l_araddr[5] && (l_araddr[4:2] != 3'd5) && (l_araddr[4:2] != 3'd6);
@@ -325,7 +325,7 @@ module jgpu_r3_top (
         .m_axi_arid(x_arid), .m_axi_araddr(x_araddr29), .m_axi_arlen(x_arlen8), .m_axi_arsize(x_arsize3), .m_axi_arburst(x_arburst),
         .m_axi_arlock(x_arlock), .m_axi_arcache(), .m_axi_arprot(), .m_axi_arvalid(x_arvalid), .m_axi_arready(x_arready),
         .m_axi_rid(x_rid), .m_axi_rdata(x_rdata), .m_axi_rresp(x_rresp), .m_axi_rlast(x_rlast), .m_axi_rvalid(x_rvalid), .m_axi_rready(x_rready),
-        .idle(rix_idle), .perfBusy(pf_busy), .perfTriangleRendering(pf_tri), .perfRasterizerStall(pf_stall), .perfTmu0Active(pf_t0), .perfTmu1Active(pf_t1), .querySamplesPassed(q_samples), .queryId(q_id));
+        .idle(rix_idle), .dbgStatus(rix_dbg), .perfBusy(pf_busy), .perfTriangleRendering(pf_tri), .perfRasterizerStall(pf_stall), .perfTmu0Active(pf_t0), .perfTmu1Active(pf_t1), .querySamplesPassed(q_samples), .queryId(q_id));
     assign x_arlen = x_arlen8[3:0]; assign x_awlen = x_awlen8[3:0]; assign x_arsize = x_arsize3[1:0]; assign x_awsize = x_awsize3[1:0];
     // ---------------- rev3 memory system: GPU MMU (VA = GRAM_BASE | RasterIX offset) + ID-class split onto HP1 / HP2
     wire [15:0] ms_arlen8, ms_awlen8; wire [5:0] ms_arsize3, ms_awsize3;

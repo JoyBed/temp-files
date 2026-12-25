@@ -66,7 +66,8 @@ module CommandParser #(
 
      
     output wire                                 perfBusy,
-    output wire                                 perfTriangleRendering
+    output wire                                 perfTriangleRendering,
+    output wire [5 : 0]                         dbgState   // JoyGPU debug: [4:0] parser state, [5] framebuffer control busy
 );
  
  
@@ -637,6 +638,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     reg             rasterizerIsStarted;
     reg  [ 1 : 0]   fbControlState;
     reg  [ 1 : 0]   fbControlClearState;
+    assign dbgState = { framebufferCommandApply || (fbControlState != FB_CONTROL_WAITFORCOMMAND) || (fbControlClearState != FB_CONTROL_CLEAR_WAITFORCOMMAND) || framebufferClearApply, state };
 
      
     reg  [ 4 : 0]   state;

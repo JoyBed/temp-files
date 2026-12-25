@@ -167,6 +167,7 @@ module RasterIX_EF #(
     output wire                             m2_axi_rready,
 
      
+    output wire [15:0]                      dbgStatus,   // JoyGPU debug (RasterIXRenderCore)
     output reg                              idle,
 
      
@@ -805,6 +806,7 @@ module RasterIX_EF #(
         .m_tmu1_axi_rvalid(xbar_axi_rvalid[5 * 1 +: 1]),
         .m_tmu1_axi_rready(xbar_axi_rready[5 * 1 +: 1]),
 
+        .dbgStatus(dbgStatus),
         .idle(renderCoreIdle),
 
         .perfBusy(perfBusy),

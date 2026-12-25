@@ -257,6 +257,7 @@ module RasterIXCoreEF #(
     output wire                             m_tmu1_axi_rready,
 
      
+    output wire [15:0]                      dbgStatus,   // JoyGPU debug (RasterIXRenderCore)
     output wire                             idle,
 
      
@@ -1402,6 +1403,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
         .m_tmu1_axi_rvalid(m_tmu1_axi_rvalid),
         .m_tmu1_axi_rready(m_tmu1_axi_rready),
 
+        .dbgStatus(dbgStatus),
         .idle(idle),
 
         .perfBusy(perfBusy),

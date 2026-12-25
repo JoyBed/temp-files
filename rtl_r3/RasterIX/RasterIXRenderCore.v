@@ -239,6 +239,9 @@ localparam RR_CMD_POP = 6'b100000,
 
     // High when all commands are executed and no memory transaction is outstanding
     output wire                                 idle,
+    // JoyGPU debug: [4:0] parser state, 5 rasterizer running, 6 pixel in pipeline, 7 triangle interpolator busy,
+    // 8 color writes pending, 9 depth, 10 stencil, 11 tmu0 memory pending, 12 tmu1, 13 cmd tmu0 tready, 14 cmd tmu1 tready, 15 fb control busy
+    output wire [15 : 0]                        dbgStatus,
 
     // Performance signals
     output wire                                 perfBusy,
@@ -879,6 +882,8 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     wire             dataInTriangleInterpolator;
     wire             startRendering;
     wire             rasterizerRunning;
+    wire [5 : 0]     dbgParserState;
+
     CommandParser commandParser (
         .aclk(aclk),
         .resetn(rstq[0]),
@@ -915,6 +920,7 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
             | stencilBufferWritesPending),
         .textureMemoryTransactionsPending(tmu0MemoryTransactionsPending | tmu1MemoryTransactionsPending),
         .idle(idle),
+        .dbgState(dbgParserState),
 
         // applied
         .colorBufferApply(colorBufferApply),
@@ -2767,4 +2773,6 @@ localparam TRIANGLE_STREAM_TEX_R_WORDS_PER_TMU = 3;
     assign m_stencil_wdata = framebuffer_bc_stencil_wdata[0 * STENCIL_WIDTH +: STENCIL_WIDTH];
     assign m_stencil_wstrb = framebuffer_bc_stencil_wstrb[(0 * STENCIL_WIDTH) +: STENCIL_WIDTH];
     assign framebuffer_bc_wready[0] = m_stencil_wready;
+    assign dbgStatus = { dbgParserState[5], cmd_tmu1_axis_tready, cmd_tmu0_axis_tready, tmu1MemoryTransactionsPending, tmu0MemoryTransactionsPending,
+        stencilBufferWritesPending, depthBufferWritesPending, colorBufferWritesPending, dataInTriangleInterpolator, pixelInPipeline, rasterizerRunning, dbgParserState[4:0] };
 endmodule
