@@ -1,0 +1,25 @@
+--- rix/lib/gl/renderer/devicedatauploader/DeviceDataUploader.cpp (orig)
++++ rix/lib/gl/renderer/devicedatauploader/DeviceDataUploader.cpp (JoyGPU errata fix 2026-12-25)
+@@ -33,11 +33,19 @@
+ bool DeviceDataUploader::writeToDeviceMemory(tcb::span<const uint8_t> data, const uint32_t addr)
+ {
+     blockUntilDeviceIsIdle();
+-    const uint32_t commandSize = addDduStoreCommand(
+-        (std::max)(static_cast<uint32_t>(data.size()), DEVICE_MIN_TRANSFER_SIZE),
+-        addr + RenderConfig::GRAM_MEMORY_LOC);
++    // JoyGPU: the STORE header and the payload that follows must have the same size. The header always covered at least
++    // DEVICE_MIN_TRANSFER_SIZE bytes, but only data.size() bytes were sent: fine on a transport that pads every transfer to 64 bytes,
++    // fatal on the command ring (the stream unit then took the following commands as texture data and lost its framing).
++    // Payload is zero padded up to the header size (4 byte multiple, at least 64 bytes).
++    const uint32_t storeSize = (std::max)((static_cast<uint32_t>(data.size()) + 3u) & ~3u, DEVICE_MIN_TRANSFER_SIZE);
++    const uint32_t commandSize = addDduStoreCommand(storeSize, addr + RenderConfig::GRAM_MEMORY_LOC);
+     addDduStorePayload(commandSize, data);
+-    m_busConnector.writeData(getStoreBufferIndex(), commandSize + data.size());
++    {
++        tcb::span<uint8_t> s = m_busConnector.requestWriteBuffer(getStoreBufferIndex());
++        tcb::span<uint8_t> pad = s.subspan(commandSize + data.size(), storeSize - data.size());
++        std::fill(pad.begin(), pad.end(), 0);
++    }
++    m_busConnector.writeData(getStoreBufferIndex(), commandSize + storeSize);
+     return true;
+ }
