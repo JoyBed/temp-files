@@ -204,6 +204,25 @@ void __wrap_glVertexPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
     __real_glVertexPointer(sz, ty, st, p);
 }
 
+void __real_glNewList(GLuint l, GLenum m);
+void __real_glEndList(void);
+void __real_glDrawArrays(GLenum m, GLint f, GLsizei c);
+void __real_glCallLists(GLsizei n, GLenum t, const void* l);
+static GLuint g_curList = 0; static int g_listDraws = 0, g_listVerts = 0;
+void __wrap_glNewList(GLuint l, GLenum m) { g_curList = l; g_listDraws = g_listVerts = 0; __real_glNewList(l, m); }
+void __wrap_glEndList(void)
+{
+    static int n = 0;
+    if (trace() && n++ < 400) { std::fprintf(stderr, "trace: list %u draws %d verts %d\n", g_curList, g_listDraws, g_listVerts); }
+    g_curList = 0; __real_glEndList();
+}
+void __wrap_glDrawArrays(GLenum m, GLint f, GLsizei c) { if (g_curList) { g_listDraws++; g_listVerts += c; } __real_glDrawArrays(m, f, c); }
+void __wrap_glCallLists(GLsizei n, GLenum t, const void* l)
+{
+    static int k = 0;
+    if (trace() && k++ < 30 && t == GL_UNSIGNED_INT) { std::fprintf(stderr, "trace: CallLists %d:", n); for (int i = 0; i < n && i < 40; i++) { std::fprintf(stderr, " %u", static_cast<const GLuint*>(l)[i]); } std::fprintf(stderr, "\n"); }
+    __real_glCallLists(n, t, l);
+}
 typedef void (*GlxProc)(void);
 __attribute__((visibility("default"))) GlxProc glXGetProcAddressARB(const unsigned char* name)
 {
@@ -216,6 +235,10 @@ __attribute__((visibility("default"))) GlxProc glXGetProcAddressARB(const unsign
     if (!std::strcmp(n, "glColorPointer")) { return reinterpret_cast<GlxProc>(&__wrap_glColorPointer); }
     if (!std::strcmp(n, "glTexCoordPointer")) { return reinterpret_cast<GlxProc>(&__wrap_glTexCoordPointer); }
     if (!std::strcmp(n, "glVertexPointer")) { return reinterpret_cast<GlxProc>(&__wrap_glVertexPointer); }
+    if (!std::strcmp(n, "glNewList")) { return reinterpret_cast<GlxProc>(&__wrap_glNewList); }
+    if (!std::strcmp(n, "glEndList")) { return reinterpret_cast<GlxProc>(&__wrap_glEndList); }
+    if (!std::strcmp(n, "glDrawArrays")) { return reinterpret_cast<GlxProc>(&__wrap_glDrawArrays); }
+    if (!std::strcmp(n, "glCallLists")) { return reinterpret_cast<GlxProc>(&__wrap_glCallLists); }
     if (!g_self)
     {
         Dl_info di;
