@@ -2,7 +2,7 @@
 set(JOYGPU_DEMOS_SRC "/mnt/data/jgpu/bench/demos/src" CACHE PATH "mesa demos src directory")
 set(JOYGPU_GLU_SRC "/mnt/data/jgpu/bench/glu" CACHE PATH "mesa glu checkout")
 set(JOYGPU_KHR_INC "/mnt/data/jgpu/bench/khr" CACHE PATH "Khronos GL/glext.h + KHR/khrplatform.h")
-add_library(joyglut STATIC joyglut.cpp)
+add_library(joyglut STATIC joyglut.cpp joyglut_alias.c)
 target_link_libraries(joyglut PUBLIC gl spdlog::spdlog span threadrunner)
 target_include_directories(joyglut PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${JOYGPU_KHR_INC} ${JOYGPU_DEMOS_SRC}/util PRIVATE ${CMAKE_SOURCE_DIR}/lib/vsu ${CMAKE_SOURCE_DIR}/lib/utils)
 target_compile_definitions(joyglut PUBLIC JOYGLUT_RIX_GL_H="${CMAKE_SOURCE_DIR}/lib/gl/gl.h" JOYGLUT_SGI_GLU_H="${JOYGPU_GLU_SRC}/include/GL/glu.h"
