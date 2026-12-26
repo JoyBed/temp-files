@@ -37,7 +37,7 @@ add_custom_target(joygpu-bench DEPENDS ${JOYGPU_BENCH_TARGETS})
 
 # JoyGPU regression tests (bench/tests, next to this directory when copied into the rix tree: JOYGPU_TESTS_SRC)
 set(JOYGPU_TESTS_SRC "/mnt/data/jgpu/bench/tests" CACHE PATH "joygpu GL tests")
-foreach(t ubcolor texreuse)
+foreach(t ubcolor texreuse fontlists)
     if (EXISTS ${JOYGPU_TESTS_SRC}/${t}.c)
         add_executable(test-${t} ${JOYGPU_TESTS_SRC}/${t}.c)
         target_link_libraries(test-${t} PRIVATE joyglut m)
