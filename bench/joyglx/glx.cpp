@@ -193,12 +193,15 @@ void __wrap_glColorPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
 }
 void __wrap_glTexCoordPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
 {
+    if (ty == GL_FLOAT) { g_tp = static_cast<const float*>(p); g_tst = st ? st : sz * 4; }
     static int n = 0;
     if (trace() && n++ < 10) { std::fprintf(stderr, "trace: TexCoordPointer %d type %x stride %d\n", sz, ty, st); }
     __real_glTexCoordPointer(sz, ty, st, p);
 }
+static const float* g_vp = nullptr; static GLsizei g_vst = 0; static const float* g_tp = nullptr; static GLsizei g_tst = 0;
 void __wrap_glVertexPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
 {
+    if (ty == GL_FLOAT) { g_vp = static_cast<const float*>(p); g_vst = st ? st : sz * 4; }
     static int n = 0;
     if (trace() && n++ < 10) { std::fprintf(stderr, "trace: VertexPointer %d type %x stride %d\n", sz, ty, st); }
     __real_glVertexPointer(sz, ty, st, p);
@@ -216,10 +219,33 @@ void __wrap_glEndList(void)
     if (trace() && n++ < 400) { std::fprintf(stderr, "trace: list %u draws %d verts %d\n", g_curList, g_listDraws, g_listVerts); }
     g_curList = 0; __real_glEndList();
 }
-void __wrap_glDrawArrays(GLenum m, GLint f, GLsizei c) { if (g_curList) { g_listDraws++; g_listVerts += c; } __real_glDrawArrays(m, f, c); }
+void __wrap_glDrawArrays(GLenum m, GLint f, GLsizei c)
+{
+    if (g_curList) { g_listDraws++; g_listVerts += c; }
+    if (g_curList && trace() && (g_curList == 98 || g_curList == 122 || g_curList == 115) && g_vp)
+    {   // glyph lists 'a' (97+1), 'y' (121+1), 'r' (114+1): dump the vertices as compiled
+        std::fprintf(stderr, "trace: list %u mode %x:", g_curList, m);
+        for (int i = f; i < f + c; i++)
+        {
+            const float* v = reinterpret_cast<const float*>(reinterpret_cast<const char*>(g_vp) + i * g_vst);
+            const float* t = g_tp ? reinterpret_cast<const float*>(reinterpret_cast<const char*>(g_tp) + i * g_tst) : nullptr;
+            std::fprintf(stderr, " (%g %g %g | %g %g)", v[0], v[1], v[2], t ? t[0] : -1.f, t ? t[1] : -1.f);
+        }
+        std::fprintf(stderr, "\n");
+    }
+    __real_glDrawArrays(m, f, c);
+}
 void __wrap_glCallLists(GLsizei n, GLenum t, const void* l)
 {
     static int k = 0;
+    if (trace() && k < 30 && t == GL_UNSIGNED_INT)
+    {
+        GLfloat mv[16], pr[16]; GLint vp[4];
+        glGetFloatv(GL_MODELVIEW_MATRIX, mv); glGetFloatv(GL_PROJECTION_MATRIX, pr); glGetIntegerv(GL_VIEWPORT, vp);
+        std::fprintf(stderr, "trace: MV"); for (int i = 0; i < 16; i++) { std::fprintf(stderr, " %g", mv[i]); }
+        std::fprintf(stderr, " PR"); for (int i = 0; i < 16; i++) { std::fprintf(stderr, " %g", pr[i]); }
+        std::fprintf(stderr, " VP %d %d %d %d\n", vp[0], vp[1], vp[2], vp[3]);
+    }
     if (trace() && k++ < 30 && t == GL_UNSIGNED_INT) { std::fprintf(stderr, "trace: CallLists %d:", n); for (int i = 0; i < n && i < 40; i++) { std::fprintf(stderr, " %u", static_cast<const GLuint*>(l)[i]); } std::fprintf(stderr, "\n"); }
     // JOYGLX_CL="depth,alpha,blend,cull,tex" disables that state around every glCallLists (bisecting missing glyphs)
     static const char* cl = std::getenv("JOYGLX_CL");
