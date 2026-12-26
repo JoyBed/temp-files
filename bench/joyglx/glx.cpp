@@ -166,6 +166,44 @@ void __wrap_glScissor(GLint x, GLint y, GLsizei w, GLsizei h)
     __real_glScissor(x * (GLint)W / (GLint)b.winW, y * (GLint)H / (GLint)b.winH, w * (GLsizei)W / (GLsizei)b.winW, h * (GLsizei)H / (GLsizei)b.winH);
 }
 
+// JOYGLX_TRACE=1: log the formats of texture uploads and vertex arrays (first 40 of each kind)
+void __real_glTexImage2D(GLenum t, GLint l, GLint ifmt, GLsizei w, GLsizei h, GLint b, GLenum f, GLenum ty, const void* p);
+void __real_glTexSubImage2D(GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsizei h, GLenum f, GLenum ty, const void* p);
+void __real_glColorPointer(GLint sz, GLenum ty, GLsizei st, const void* p);
+void __real_glTexCoordPointer(GLint sz, GLenum ty, GLsizei st, const void* p);
+void __real_glVertexPointer(GLint sz, GLenum ty, GLsizei st, const void* p);
+static int trace() { static int t = std::getenv("JOYGLX_TRACE") ? 1 : 0; return t; }
+void __wrap_glTexImage2D(GLenum t, GLint l, GLint ifmt, GLsizei w, GLsizei h, GLint b, GLenum f, GLenum ty, const void* p)
+{
+    static int n = 0;
+    if (trace() && n++ < 40) { const uint8_t* d = static_cast<const uint8_t*>(p); std::fprintf(stderr, "trace: TexImage2D lvl %d ifmt %x %dx%d fmt %x type %x data %02x %02x %02x %02x %02x %02x %02x %02x\n", l, ifmt, w, h, f, ty, d ? d[0] : 0, d ? d[1] : 0, d ? d[2] : 0, d ? d[3] : 0, d ? d[4] : 0, d ? d[5] : 0, d ? d[6] : 0, d ? d[7] : 0); }
+    __real_glTexImage2D(t, l, ifmt, w, h, b, f, ty, p);
+}
+void __wrap_glTexSubImage2D(GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsizei h, GLenum f, GLenum ty, const void* p)
+{
+    static int n = 0;
+    if (trace() && n++ < 20) { std::fprintf(stderr, "trace: TexSubImage2D lvl %d at %d,%d %dx%d fmt %x type %x\n", l, x, y, w, h, f, ty); }
+    __real_glTexSubImage2D(t, l, x, y, w, h, f, ty, p);
+}
+void __wrap_glColorPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
+{
+    static int n = 0;
+    if (trace() && n++ < 10) { const uint8_t* d = static_cast<const uint8_t*>(p); std::fprintf(stderr, "trace: ColorPointer %d type %x stride %d data %02x %02x %02x %02x\n", sz, ty, st, d[0], d[1], d[2], d[3]); }
+    __real_glColorPointer(sz, ty, st, p);
+}
+void __wrap_glTexCoordPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
+{
+    static int n = 0;
+    if (trace() && n++ < 10) { std::fprintf(stderr, "trace: TexCoordPointer %d type %x stride %d\n", sz, ty, st); }
+    __real_glTexCoordPointer(sz, ty, st, p);
+}
+void __wrap_glVertexPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
+{
+    static int n = 0;
+    if (trace() && n++ < 10) { std::fprintf(stderr, "trace: VertexPointer %d type %x stride %d\n", sz, ty, st); }
+    __real_glVertexPointer(sz, ty, st, p);
+}
+
 typedef void (*GlxProc)(void);
 __attribute__((visibility("default"))) GlxProc glXGetProcAddressARB(const unsigned char* name)
 {
@@ -173,6 +211,11 @@ __attribute__((visibility("default"))) GlxProc glXGetProcAddressARB(const unsign
     const char* n = reinterpret_cast<const char*>(name);
     if (!std::strcmp(n, "glViewport")) { return reinterpret_cast<GlxProc>(&__wrap_glViewport); }
     if (!std::strcmp(n, "glScissor")) { return reinterpret_cast<GlxProc>(&__wrap_glScissor); }
+    if (!std::strcmp(n, "glTexImage2D")) { return reinterpret_cast<GlxProc>(&__wrap_glTexImage2D); }
+    if (!std::strcmp(n, "glTexSubImage2D")) { return reinterpret_cast<GlxProc>(&__wrap_glTexSubImage2D); }
+    if (!std::strcmp(n, "glColorPointer")) { return reinterpret_cast<GlxProc>(&__wrap_glColorPointer); }
+    if (!std::strcmp(n, "glTexCoordPointer")) { return reinterpret_cast<GlxProc>(&__wrap_glTexCoordPointer); }
+    if (!std::strcmp(n, "glVertexPointer")) { return reinterpret_cast<GlxProc>(&__wrap_glVertexPointer); }
     if (!g_self)
     {
         Dl_info di;
