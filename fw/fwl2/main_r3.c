@@ -12,6 +12,17 @@ volatile struct Prof g_prof __attribute__((section(".prof")));
 volatile uint32_t g_ps[24] __attribute__((section(".psv")));
 volatile uint32_t g_knob __attribute__((section(".knob")));
 volatile uint32_t g_vp2[24] __attribute__((section(".prof")));
+
+// per-frame record for the host (ringread.py): snapshot, then the 48 stats words into slot (n % 21) of the 1024-word frame ring.
+// Record: [0] stats ID, [1] cycles, [2] frames displayed, [3] frames rendered, [4..] counters (v4: POOL counters, then their selects).
+static uint32_t g_frame_rec;
+__attribute__((section(".cold"))) static void stats_frame_record(void)
+{
+    STATS_BASE[STATS_SNAPSHOT] = 1;
+    STATS_BASE[53] = (g_frame_rec % 21u) * 48u;
+    for (uint32_t i = 0; i < 48u; i++) STATS_BASE[54] = STATS_BASE[i];
+    g_frame_rec++;
+}
 static inline void vsu_run_dbg(uint32_t e) { vsu_run(e); }
 #define vsu_run vsu_run_dbg
 static uint32_t lap_t;
@@ -1748,6 +1759,7 @@ static void do_record(uint32_t op, uint32_t first, uint32_t words)
     case C_FENCE:
         fence_value = ring_word(first);
         PROF_COUNT(frm); STATS_BASE[STATS_FRAME_PULSE] = 1;      // a fence ends a frame in the call stream
+        stats_frame_record();
 #ifdef RING_ACP
         while (RG[4] & 2u) { }          // fence queue full
         RG[8] = fence_value;            // rev3: the memory system writes it coherently to FENCE_ADDR (ACP)
