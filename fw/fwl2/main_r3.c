@@ -9,7 +9,12 @@ volatile struct VProf g_vprof[64];
 #ifdef PROF
 volatile struct Prof g_prof __attribute__((section(".prof")));
 #endif
+#ifdef PROFC
+volatile uint32_t g_ps[256] __attribute__((section(".psv")));
+uint32_t ps_cur = P_OTHER, ps_t0;
+#else
 volatile uint32_t g_ps[24] __attribute__((section(".psv")));
+#endif
 volatile uint32_t g_knob __attribute__((section(".knob")));
 volatile uint32_t g_vp2[24] __attribute__((section(".prof")));
 
@@ -121,7 +126,7 @@ enum { GL_POINTS = 0, GL_LINES = 1, GL_LINE_LOOP = 2, GL_LINE_STRIP = 3, GL_TRIA
 
 static void load_transform_regs(void)
 {
-    PROF_SCOPE(P_FLUSH);
+    PROF_SCOPE(P_SPIN);
     upload_matrix(REG_MV, mv_stack[mv_sp]);
     upload_matrix(REG_PROJ, proj_stack[proj_sp]);
     vsu_reg_write(16, vp16);
@@ -711,9 +716,9 @@ static void emit_triangle(void)
         if (!culled_p) { ensure_lit(side); }
     }
     LAP(3);
-    upload_setup_inputs(side);
+    { PROF_SCOPE(P_UPLOAD); upload_setup_inputs(side); }
     LAP(4);
-    vsu_run(UC_SETUP);
+    { PROF_SCOPE(P_SETUP); vsu_run(UC_SETUP); }
     pool_owner = 0;                                    // setup uses r40..r63 as outputs
     if (vsu_status() & VSU_REJECTED) { return; }
     LAP(5);
@@ -731,8 +736,9 @@ static void emit_triangle(void)
         if (need != side || (lazy_tri && !tri_lit(need)))
         {
             if (lazy_tri) { ensure_lit(need); }
-            upload_setup_inputs(need);
-            vsu_run(UC_SETUP);
+            PROF_COUNT(setup2);
+            { PROF_SCOPE(P_UPLOAD); upload_setup_inputs(need); }
+            { PROF_SCOPE(P_SETUP); vsu_run(UC_SETUP); }
             if (vsu_status() & VSU_REJECTED) { return; }
         }
         if (st2_en)                                               // edge value <= 0 selects the front register (the rasterizer wants CW, OpenGL CCW)
@@ -939,6 +945,7 @@ static void clip_and_draw(uint32_t any)
 static uint32_t pre_oc[3];
 static void draw_prepared(void)
 {
+    PROF_SCOPE(P_PREP);
     if (shade_flat) { for (int k = 1; k < 3; k++) { for (int i = 0; i < 4; i++) { T[k]->col[i] = T[0]->col[i]; T[k]->colb[i] = T[0]->colb[i]; T[k]->spec[i] = T[0]->spec[i]; T[k]->specb[i] = T[0]->specb[i]; } } }   // the first vertex provokes (ShadeModelCalc)
     LAP(0);
     uint32_t oc[3] = { 0, 0, 0 };
@@ -1088,6 +1095,7 @@ static void xform(uint32_t v, Vtx* t) { if (vfu_defer) { vfu_pv[vfu_np] = v; vfu
 #endif
 static Vtx* acquire(uint32_t v)
 {
+    PROF_SCOPE(P_ACQUIRE);
     if (!vc_on) { Vtx* t = &cpriv[ch_np++]; xform(v, t); return t; }
     VCEnt* e = &vcache[v & (VC_N - 1)];
     if (e->tag == v + 1) { e->claim = ch_id; STATS_BASE[STATS_SW_EVENT0] = 1; return &e->v; }
@@ -1099,6 +1107,7 @@ static Vtx* acquire(uint32_t v)
 }
 static void light_batch(int side)                                           // lights every vertex of this chunk's triangles that still needs this side
 {
+    PROF_SCOPE(P_LIGHT);
     uint32_t n = 0;
     for (uint32_t i = 0; i < ch_n; i++)
     {
@@ -1183,6 +1192,7 @@ static int vfu_pass1(void)                                                   // 
     for (uint32_t i = 0; i < ch_n; i++) { for (int k = 0; k < 3; k++) { ct[i].v[k] = acquire(ct_idx[i][k]); } }
     vfu_defer = 0;
     if (!vfu_np) { return 1; }
+    PROF_SCOPE(P_VFU);
     out_rows_prep(vfu_off, vfu_outs, vfu_nout);                              // overlaps nothing yet, but keeps the push loop tight
     { PROF_SCOPE(P_WAIT_PK); while (VSU_BASE[VSU_CTL] & VSU_PK_BUSY) { } }
     VFU[VFU_STAT] = 0;
@@ -1534,9 +1544,17 @@ static void call_list(uint32_t addr, uint32_t total)
     in_list = 0;
 }
 
+#ifdef PROFC
+struct OpT { uint32_t op, t; };
+void op_end(struct OpT* o) { g_ps[64 + o->op] += ps_rdc() - o->t; g_ps[128 + o->op]++; }
+#endif
 static void do_record(uint32_t op, uint32_t first, uint32_t words)
 {
     PROF_SCOPE(P_RECORD);
+#ifdef PROFC
+    struct OpT op_t __attribute__((cleanup(op_end))) = { op & 63u, ps_rdc() };
+    PROF_COUNT(rec);
+#endif
     if (op == C_LOAD_MATRIX || op == C_MULT_MATRIX || op == C_PUSH_POP) { nm_valid = 0; }
     switch (op)
     {
@@ -1799,6 +1817,11 @@ int main(void)
       t0 = prof_now(); for (uint32_t i = 0; i < 256; i++) { s += ram[i & 15]; } g_cnt[2] = prof_now() - t0;
       ram[0] = s; for (;;) { } }
 #endif
+#ifdef PROFC
+    for (uint32_t i = 0; i < 256; i++) { g_ps[i] = 0; }
+    g_ps[48] = 0x43435046u;         // 'CCPF'
+    ps_cur = P_OTHER; ps_t0 = ps_rdc();
+#endif
 #ifdef PROF
     for (uint32_t i = 0; i < sizeof(g_prof) / 4; i++) { ((volatile uint32_t*)&g_prof)[i] = 0; }
     g_prof.magic = 0x504F5246u;     // 'PROF'
@@ -1832,6 +1855,7 @@ int main(void)
 #endif
         uint32_t words = h & 0xFFFFu;
         if (words > 270u) { STATS_BASE[STATS_SW_EVENT0 + 3] = 1; words = 270u; }   // oversized record: consume what fits, flag it
+        PROF_SCOPE(P_POP);
         for (uint32_t i = 0; i < words; i++)
         {
             if (!avail) { while (!((st = RG[4]) & 1u)) { } avail = (st >> 8) & 0x7Fu; if (!avail) { avail = 1; } }
