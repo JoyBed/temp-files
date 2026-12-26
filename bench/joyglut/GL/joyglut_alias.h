@@ -58,6 +58,7 @@ void glWindowPos2iARB(GLint x, GLint y);
 void glWindowPos2iMESA(GLint x, GLint y);
 void glGenerateMipmap(GLenum t);
 void glGenerateMipmapEXT(GLenum t);
+void glProgramParameteri(GLuint p, GLenum n, GLint v);
 #ifdef __cplusplus
 }
 #endif

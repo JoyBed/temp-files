@@ -53,3 +53,4 @@ void glWindowPos2iARB(GLint x, GLint y) { glWindowPos2i(x, y); }
 void glWindowPos2iMESA(GLint x, GLint y) { glWindowPos2i(x, y); }
 void glGenerateMipmap(GLenum t) { (void)0; }
 void glGenerateMipmapEXT(GLenum t) { (void)0; }
+void glProgramParameteri(GLuint p, GLenum n, GLint v) { (void)p; (void)n; (void)v; }

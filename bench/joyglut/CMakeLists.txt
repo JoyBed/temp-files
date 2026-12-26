@@ -21,7 +21,7 @@ target_link_libraries(demoutil PUBLIC joyglut)
 target_compile_options(demoutil PRIVATE -w)
 
 set(JOYGPU_BENCH_DEMOS
-    demos/gears demos/trispd demos/clearspd demos/gltestperf demos/isosurf demos/fire demos/gloss demos/texcyl demos/engine demos/geartrain demos/morph3d demos/tunnel demos/teapot demos/fogcoord demos/multiarb demos/arbfslight
+    demos/gears demos/trispd demos/clearspd demos/gltestperf demos/isosurf demos/fire demos/gloss demos/texcyl demos/geartrain demos/morph3d demos/tunnel demos/teapot demos/fogcoord demos/multiarb demos/arbfslight
     glsl/brick glsl/toyball glsl/bump glsl/mandelbrot glsl/twoside glsl/multitex glsl/noise glsl/simplex-noise glsl/fragcoord glsl/identity glsl/points glsl/texdemo1 glsl/array glsl/trirast)
 foreach(d ${JOYGPU_BENCH_DEMOS})
     get_filename_component(n ${d} NAME)
