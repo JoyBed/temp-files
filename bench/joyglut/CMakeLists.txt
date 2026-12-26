@@ -1,10 +1,20 @@
 # joygpu-bench: Mesa demos (fixed function + GLSL) on JoyGPU through joyglut. Demo sources: JOYGPU_DEMOS_SRC (mesa/demos/src).
 set(JOYGPU_DEMOS_SRC "/mnt/data/jgpu/bench/demos/src" CACHE PATH "mesa demos src directory")
+set(JOYGPU_GLU_SRC "/mnt/data/jgpu/bench/glu" CACHE PATH "mesa glu checkout")
+set(JOYGPU_KHR_INC "/mnt/data/jgpu/bench/khr" CACHE PATH "Khronos GL/glext.h + KHR/khrplatform.h")
 add_library(joyglut STATIC joyglut.cpp)
 target_link_libraries(joyglut PUBLIC gl spdlog::spdlog span threadrunner)
-target_include_directories(joyglut PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${JOYGPU_DEMOS_SRC}/util PRIVATE ${CMAKE_SOURCE_DIR}/lib/vsu ${CMAKE_SOURCE_DIR}/lib/utils)
-target_compile_definitions(joyglut PUBLIC JOYGLUT_RIX_GL_H="${CMAKE_SOURCE_DIR}/lib/gl/gl.h" JOYGLUT_RIX_GLU_H="${CMAKE_SOURCE_DIR}/lib/gl/glu.h"
-    DEMOS_DATA_DIR="/home/xilinx/bench/data/")
+target_include_directories(joyglut PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${JOYGPU_KHR_INC} ${JOYGPU_DEMOS_SRC}/util PRIVATE ${CMAKE_SOURCE_DIR}/lib/vsu ${CMAKE_SOURCE_DIR}/lib/utils)
+target_compile_definitions(joyglut PUBLIC JOYGLUT_RIX_GL_H="${CMAKE_SOURCE_DIR}/lib/gl/gl.h" JOYGLUT_SGI_GLU_H="${JOYGPU_GLU_SRC}/include/GL/glu.h"
+    DEMOS_DEFAULT_DATA_DIR="/home/xilinx/bench/data/")
+add_library(sgiglu STATIC ${JOYGPU_GLU_SRC}/src/libutil/error.c ${JOYGPU_GLU_SRC}/src/libutil/glue.c ${JOYGPU_GLU_SRC}/src/libutil/mipmap.c
+    ${JOYGPU_GLU_SRC}/src/libutil/project.c ${JOYGPU_GLU_SRC}/src/libutil/quad.c ${JOYGPU_GLU_SRC}/src/libutil/registry.c)
+target_include_directories(sgiglu PRIVATE ${JOYGPU_GLU_SRC}/include ${JOYGPU_GLU_SRC}/src/include)
+target_link_libraries(sgiglu PUBLIC gl)
+target_include_directories(sgiglu PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${JOYGPU_KHR_INC})
+target_compile_definitions(sgiglu PRIVATE JOYGLUT_RIX_GL_H="${CMAKE_SOURCE_DIR}/lib/gl/gl.h" JOYGLUT_SGI_GLU_H="${JOYGPU_GLU_SRC}/include/GL/glu.h")
+target_compile_options(sgiglu PRIVATE -w)
+target_link_libraries(joyglut PUBLIC sgiglu)
 
 add_library(demoutil STATIC ${JOYGPU_DEMOS_SRC}/util/readtex.c ${JOYGPU_DEMOS_SRC}/util/shaderutil.c ${JOYGPU_DEMOS_SRC}/util/trackball.c ${JOYGPU_DEMOS_SRC}/util/matrix.c)
 target_link_libraries(demoutil PUBLIC joyglut)
