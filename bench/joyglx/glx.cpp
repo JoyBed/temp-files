@@ -121,7 +121,7 @@ bool bringUp()
     b.conn = std::make_unique<vsu::VsuBusConnector>(b.inner, b.board->ring(), *b.mirror, b.board->idle());
     vsu::VsuBusConnector* c = b.conn.get();
     b.off = std::make_unique<vsu::VsuTexOffload>(b.board->ring(), b.board->texOffloadIo([c] { c->syncRing(); }));
-    TexOffload::active() = b.off.get();
+    if (!std::getenv("NO_TEXOFF")) { TexOffload::active() = b.off.get(); }   // as joygpu-doom: NO_TEXOFF=1 = host side texture conversion
     b.dev = std::make_unique<devicedatauploader::DeviceDataUploader>(*b.conn);
     RIXGL::createInstance(*b.dev);
     RIXGL::getInstance().pipeline().setVsuMirror(b.mirror.get());

@@ -163,7 +163,7 @@ int glutCreateWindow(const char* title)
     s.conn = std::make_unique<vsu::VsuBusConnector>(s.inner, s.board->ring(), *s.mirror, s.board->idle());
     vsu::VsuBusConnector* c = s.conn.get();
     s.off = std::make_unique<vsu::VsuTexOffload>(s.board->ring(), s.board->texOffloadIo([c] { c->syncRing(); }));
-    TexOffload::active() = s.off.get();
+    if (!std::getenv("NO_TEXOFF")) { TexOffload::active() = s.off.get(); }   // as joygpu-doom: NO_TEXOFF=1 = host side texture conversion
     s.dev = std::make_unique<devicedatauploader::DeviceDataUploader>(*s.conn);
     RIXGL::createInstance(*s.dev);
     RIXGL::getInstance().pipeline().setVsuMirror(s.mirror.get());
