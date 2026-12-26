@@ -40,8 +40,14 @@ static void display(void)
         }
         init = 1;
     }
-    glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT);
-    glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, getenv("FL_W") ? atof(getenv("FL_W")) : 320, getenv("FL_W") ? atof(getenv("FL_W")) * 9 / 16 : 180, 0, -1, 1); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
+    glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    /* Minecraft's GUI setup: ortho near 1000 far 3000, translate z -2000, depth test LEQUAL on */
+    glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, getenv("FL_W") ? atof(getenv("FL_W")) : 320, getenv("FL_W") ? atof(getenv("FL_W")) * 9 / 16 : 180, 0, 1000, 3000); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
+    glTranslatef(0, 0, -2000);
+    if (getenv("FL_DEPTH")) { glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); }
+    /* a "button" behind the text at the same z, drawn first */
+    glDisable(GL_TEXTURE_2D); glColor3f(0.4f, 0.4f, 0.4f);
+    glBegin(GL_QUADS); glVertex3f(2, 18, 0); glVertex3f(318, 18, 0); glVertex3f(318, 30, 0); glVertex3f(2, 30, 0); glEnd();
     glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, tex); glColor3f(1, 1, 1);
     GLuint ids[64]; int n = (int)strlen(S);
     for (int i = 0; i < n; i++) { ids[i] = base + (unsigned char)S[i]; }
@@ -51,7 +57,7 @@ static void display(void)
     glPushMatrix(); glTranslatef(5.0f + (getenv("FL_X") ? (float)atof(getenv("FL_X")) : 0), 21, 0); glCallLists(n, GL_UNSIGNED_INT, ids); glPopMatrix();
     glColor4f(1, 1, 1, 1);
     glPushMatrix(); glTranslatef(4.0f + (getenv("FL_X") ? (float)atof(getenv("FL_X")) : 0), 20, 0); glCallLists(n, GL_UNSIGNED_INT, ids); glPopMatrix();
-    glDisable(GL_BLEND); glDisable(GL_ALPHA_TEST);
+    glDisable(GL_BLEND); glDisable(GL_ALPHA_TEST); glDisable(GL_DEPTH_TEST);
     glutSwapBuffers();
 }
 int main(int argc, char** argv) { glutInit(&argc, argv); glutCreateWindow("fontlists"); glutDisplayFunc(display); glutMainLoop(); return 0; }
