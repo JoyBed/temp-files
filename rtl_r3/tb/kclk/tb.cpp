@@ -13,11 +13,11 @@ static void vtick()   // one clk period
     // phase 0: clk rises (+ cpu_clk rises)
     m->clk = 0; if (ratio == 2) m->cpu_clk = 0; else m->cpu_clk = 0; m->eval();
     // inputs driven at clk low
-    m->cs_r = (rand() % 3) != 0;
+    m->cs_r_o = (rand() % 3) != 0;
     m->rg_valid = rg_left > 0; m->rg_data = rg_next; m->rg_fill = rg_left > 3 ? 3 : rg_left;
     m->m_arready = 1; m->m_rvalid = 0; m->m_awready = 1; m->m_wready = 1; m->m_bvalid = 0; m->fence_busy = 0;
     m->eval();
-    bool cs_fire = m->cs_v && m->cs_r; uint32_t csd = m->cs_data;
+    bool cs_fire = m->cs_v && m->cs_r_o; uint32_t csd = m->cs_data;
     bool pop = m->rg_pop;
     m->clk = 1; m->cpu_clk = 1; m->eval();
     if (cs_fire) cs.push_back(csd);
