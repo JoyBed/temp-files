@@ -221,7 +221,20 @@ void __wrap_glCallLists(GLsizei n, GLenum t, const void* l)
 {
     static int k = 0;
     if (trace() && k++ < 30 && t == GL_UNSIGNED_INT) { std::fprintf(stderr, "trace: CallLists %d:", n); for (int i = 0; i < n && i < 40; i++) { std::fprintf(stderr, " %u", static_cast<const GLuint*>(l)[i]); } std::fprintf(stderr, "\n"); }
+    // JOYGLX_CL="depth,alpha,blend,cull,tex" disables that state around every glCallLists (bisecting missing glyphs)
+    static const char* cl = std::getenv("JOYGLX_CL");
+    if (!cl) { __real_glCallLists(n, t, l); return; }
+    struct S { const char* k; GLenum e; } st[] = { { "depth", GL_DEPTH_TEST }, { "alpha", GL_ALPHA_TEST }, { "blend", GL_BLEND }, { "cull", GL_CULL_FACE }, { "tex", GL_TEXTURE_2D }, { "fog", GL_FOG }, { "light", GL_LIGHTING } };
+    bool was[7];
+    for (int i = 0; i < 7; i++) { was[i] = std::strstr(cl, st[i].k) && glIsEnabled(st[i].e); if (was[i]) { glDisable(st[i].e); } }
+    if (k < 30 && trace())
+    {
+        GLint df = 0, af = 0; GLfloat ar = 0; GLboolean dm = 0;
+        glGetIntegerv(GL_DEPTH_FUNC, &df); glGetIntegerv(GL_ALPHA_TEST_FUNC, &af); glGetFloatv(GL_ALPHA_TEST_REF, &ar); glGetBooleanv(GL_DEPTH_WRITEMASK, &dm);
+        std::fprintf(stderr, "trace: state depth %d func %x mask %d alpha %d func %x ref %.2f blend %d cull %d tex %d\n", glIsEnabled(GL_DEPTH_TEST), df, dm, glIsEnabled(GL_ALPHA_TEST), af, ar, glIsEnabled(GL_BLEND), glIsEnabled(GL_CULL_FACE), glIsEnabled(GL_TEXTURE_2D));
+    }
     __real_glCallLists(n, t, l);
+    for (int i = 0; i < 7; i++) { if (was[i]) { glEnable(st[i].e); } }
 }
 typedef void (*GlxProc)(void);
 __attribute__((visibility("default"))) GlxProc glXGetProcAddressARB(const unsigned char* name)
