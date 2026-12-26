@@ -111,7 +111,7 @@ module VsuCtl #(
     wire [31:0] i_cmd_pc, d_cmd_addr;
     reg         d_rd_r;
     VexRiscv u_cpu (
-        .externalResetVector(32'd0), .timerInterrupt(1'b0), .softwareInterrupt(1'b0), .externalInterruptArray(32'd0),
+        .timerInterrupt(1'b0), .softwareInterrupt(1'b0), .externalInterrupt(1'b0),
         .iBus_cmd_valid(i_cmd_valid), .iBus_cmd_ready(i_cmd_ready), .iBus_cmd_payload_pc(i_cmd_pc),
         .iBus_rsp_valid(i_ack_r), .iBus_rsp_payload_error(1'b0), .iBus_rsp_payload_inst(ram_qa),
         .dBus_cmd_valid(d_cmd_valid), .dBus_cmd_ready(d_cmd_ready), .dBus_cmd_payload_wr(d_we), .dBus_cmd_payload_mask(d_sel),
@@ -121,7 +121,6 @@ module VsuCtl #(
     assign i_adr = i_cmd_pc[31:2];
     assign d_adr = d_cmd_addr[31:2];
     assign i_cyc = i_cmd_valid; assign i_stb = 1'b1; assign d_cyc = d_cmd_valid; assign d_stb = 1'b1;
-    assign d_cmd_ready = 1'b1;
 `else
     VexRiscv u_cpu (
         .externalResetVector(32'd0), .timerInterrupt(1'b0), .softwareInterrupt(1'b0), .externalInterruptArray(32'd0),
@@ -265,6 +264,9 @@ module VsuCtl #(
     reg  [31:0] per_q_v;                                 // clk: read data of the last access
     wire        pa_stb   = req_t != ack_t;               // clk view
     wire        per_done = pend && (req_t == ack_t);     // cpu_clk view
+`ifdef VEXPIPE
+    assign d_cmd_ready = !d_per || per_done;            // RAM: accepted at once, rsp next cycle; peripheral: held until the clk-side bridge has done it
+`endif
     always @(posedge cpu_clk) begin
         if (rst | hold) pend <= 1'b0;
         else if (!pend && d_per && !busy_a) begin pend <= 1'b1; req_t <= ~req_t; pa_adr <= d_adr; pa_dat <= d_dat_o; pa_we <= d_we; end
@@ -510,7 +512,7 @@ module VsuCtl #(
             d_ack_r <= g_d | per_done;
         end
 `ifdef VEXPIPE
-        d_rd_r <= (rst | hold) ? 1'b0 : ((g_d | g_p) && !d_we);
+        d_rd_r <= (rst | hold) ? 1'b0 : ((g_d && !d_we) || (per_done && !pa_we));
 `endif
         d_ram_r <= g_d;
     end
