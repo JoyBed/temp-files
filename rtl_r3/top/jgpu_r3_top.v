@@ -305,8 +305,9 @@ module jgpu_r3_top #(
     // ---------------- register read mux (everything here is vclk)
     wire [31:0] rg_rd_ring = (ra[4:2] == 3'd0) ? rg_base : (ra[4:2] == 3'd1) ? {27'd0, rg_lg} : (ra[4:2] == 3'd2) ? rg_head :
                              (ra[4:2] == 3'd3) ? rg_tail : (ra[4:2] == 3'd4) ? rg_faddr : 32'd0;
-    // capabilities: TMUs @3:0, 3D textures @4, cube maps @5, separate specular @6, vertex fog @7, MMU @8, fixed-point setup @9, fence IRQ @10
-    localparam [31:0] CAPS = {21'd0, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 4'd2};
+    // capabilities: TMUs @3:0, 3D textures @4, cube maps @5, separate specular @6, vertex fog @7, MMU @8, fixed-point setup @9, fence IRQ @10,
+    // MMU 4 MB sections @11
+    localparam [31:0] CAPS = {20'd0, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 4'd2};
     assign reg_rdata =
         (rblk == B_ID)   ? ((ra[3:2] == 2'd0) ? 32'h4A475055 : (ra[3:2] == 2'd1) ? 32'h0003_0000 : (ra[3:2] == 2'd2) ? CAPS : BUILD_ID) :
         (rblk == B_GLB)  ? ((ra[7:2] == 6'd0) ? {31'd0, rix_hold} : (ra[7:2] == 6'd1) ? {30'd0, irq_st} : (ra[7:2] == 6'd2) ? {30'd0, irq_mask} :
