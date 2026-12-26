@@ -54,6 +54,8 @@ struct State
     std::unique_ptr<vsu::VsuBusConnector> conn;
     std::unique_ptr<vsu::VsuTexOffload> off;
     std::unique_ptr<devicedatauploader::DeviceDataUploader> dev;
+    std::unique_ptr<vsu::JoyGpuStats> stats;
+    vsu::JoyGpuStats::Snapshot s0 {};
     HostBuffers inner;
     volatile uint32_t* gp0 { nullptr };
     void (*display)() { nullptr };
@@ -81,6 +83,16 @@ void report(const bool final)
     {
         const double dt = t - s.t0;
         std::printf("[joyglut] %s: %llu frames in %.2f s = %.2f fps (%ux%u)\n", s.name.c_str(), (unsigned long long)s.frames, dt, dt > 0 ? s.frames / dt : 0.0, W, H);
+        if (s.stats && s.stats->present())
+        {
+            using J = vsu::JoyGpuStats;
+            const auto s1 = s.stats->snapshot();
+            const double clk = (s1.cycles - s.s0.cycles) / dt;
+            const auto l = J::load(s.s0, s1, clk);
+            std::printf("[joyglut] %s: tri/s %.0f  CC %.0f%%  VSU %.0f%%  RasterIX %.0f%% (raster %.0f%%, stall %.0f%%)  mem rd %.0f%% wr %.0f%%  TMU0 %.0f%%\n", s.name.c_str(),
+                l.trianglesPerSecond, l.percent[J::EV_CC_BUSY], l.percent[J::EV_VSU_BUSY], l.percent[J::EV_CORE_BUSY], l.percent[J::EV_RASTERIZER],
+                l.percent[J::EV_RASTERIZER_STALL], l.percent[J::EV_MEM_READ_BEAT], l.percent[J::EV_MEM_WRITE_BEAT], l.percent[J::EV_TMU0]);
+        }
         std::fflush(stdout);
         return;
     }
@@ -157,6 +169,8 @@ int glutCreateWindow(const char* title)
     RIXGL::getInstance().pipeline().setVsuMirror(s.mirror.get());
     RIXGL::getInstance().setRenderResolution(W, H);
     glViewport(0, 0, W, H);
+    vsu::LinuxBoard* bp = s.board.get();
+    s.stats = std::make_unique<vsu::JoyGpuStats>(vsu::JoyGpuStats::Io { [bp](uint32_t i) { return bp->stats(i); }, [bp](uint32_t i, uint32_t v) { bp->statsWrite(i, v); } });
     std::printf("[joyglut] '%s' %ux%u, GL_VERSION %s, GLSL %s\n", title ? title : "", W, H, glGetString(GL_VERSION), glGetString(0x8B8C));
     std::fflush(stdout);
     s.created = true;
@@ -221,6 +235,7 @@ void glutMainLoop(void)
 {
     State& s = S();
     s.t0 = s.tLast = now();
+    if (s.stats && s.stats->present()) { s.s0 = s.stats->snapshot(); }
     if (s.visibility) { s.visibility(GLUT_VISIBLE); }
     if (s.reshape) { s.reshape(W, H); } else { glViewport(0, 0, W, H); }
     if (const char* k = std::getenv("JOYGLUT_KEYS")) { for (; *k; k++) { if (s.keyboard) { s.keyboard(static_cast<unsigned char>(*k), 0, 0); } } }
@@ -236,8 +251,14 @@ void glutMainLoop(void)
         // GLUT benchmarks redraw continuously: display every iteration (demos without an idle func would otherwise draw once)
         if (s.display) { s.redisplay = false; s.display(); }
     }
+    glFinish();
     report(true);
-    std::exit(0);
+    // tear down in order (the board destructor holds the CC / RasterIX and turns the MMU off), then skip the static destructors
+    RIXGL::destroy();
+    TexOffload::active() = nullptr;
+    s.stats.reset(); s.dev.reset(); s.off.reset(); s.conn.reset(); s.mirror.reset(); s.board.reset();
+    std::fflush(stdout);
+    _exit(0);
 }
 
 // --- GLUT geometry (sphere, cube, torus, cone: immediate mode, as freeglut)
