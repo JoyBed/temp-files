@@ -13,16 +13,20 @@ static void display(void)
     static int init = 0;
     if (!init)
     {
-        static unsigned char white[16 * 16 * 4];
-        memset(white, 255, sizeof(white));
+        /* font.png layout: 128x128, 16x16 cells of 8x8, glyph = opaque white in the cell's top left 6x7, transparent elsewhere */
+        static unsigned char font[128 * 128 * 4];
+        memset(font, 0, sizeof(font));
+        for (int c = 0; c < 256; c++) for (int y = 0; y < 7; y++) for (int x = 0; x < 6; x++)
+        { unsigned char* p = font + (((c / 16) * 8 + y) * 128 + (c % 16) * 8 + x) * 4; p[0] = p[1] = p[2] = p[3] = 255; }
         glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 16, 16, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 128, 128, 0, GL_RGBA, GL_UNSIGNED_BYTE, font);
         base = glGenLists(288);
         for (int i = 0; i < 256; i++)
         {
             glNewList(base + i, GL_COMPILE);
-            const float q[4][4] = { { 0, 8, 0, 1 }, { 7, 8, 1, 1 }, { 7, 0, 1, 0 }, { 0, 0, 0, 0 } };   /* x y u v, Minecraft order */
+            const float u0 = (i % 16) * 8 / 128.0f, v0 = (i / 16) * 8 / 128.0f, d = 7.99f / 128.0f;
+            const float q[4][4] = { { 0, 7.99f, u0, v0 + d }, { 7.99f, 7.99f, u0 + d, v0 + d }, { 7.99f, 0, u0 + d, v0 }, { 0, 0, u0, v0 } };   /* FontRenderer quad */
             for (int k = 0; k < 4; k++) { vb[k * 5 + 0] = q[k][0]; vb[k * 5 + 1] = q[k][1]; vb[k * 5 + 2] = 0; vb[k * 5 + 3] = q[k][2]; vb[k * 5 + 4] = q[k][3]; }
             glTexCoordPointer(2, GL_FLOAT, 20, vb + 3); glEnableClientState(GL_TEXTURE_COORD_ARRAY);
             glVertexPointer(3, GL_FLOAT, 20, vb); glEnableClientState(GL_VERTEX_ARRAY);
