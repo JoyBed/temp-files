@@ -29,7 +29,18 @@ static void display(void)
     glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, 427, 240, 0, 1000, 3000); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     glTranslatef(0, 0, -2000);
     if (getenv("QS_DEPTH")) { glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); }
-    glDisable(GL_TEXTURE_2D); glColor3f(1, 1, 1);
+    glDisable(GL_TEXTURE_2D);
+    if (getenv("QS_BG"))    /* a full-screen quad at the same z first (the menu background / button), written to depth */
+    {
+        glColor3f(0.3f, 0.3f, 0.3f);
+        glBegin(GL_QUADS); glVertex3f(0, 0, 0); glVertex3f(0, 240, 0); glVertex3f(427, 240, 0); glVertex3f(427, 0, 0); glEnd();
+    }
+    if (getenv("QS_SHADOW"))    /* the shadow pass: every cell once at +1 +1 in grey before the white pass */
+    {
+        glColor3f(0.25f, 0.25f, 0.25f);
+        for (int y = 0; y + 8 <= 240; y += 8) { for (int x = 0; x + 8 <= 427; x += 8) { glPushMatrix(); glTranslatef(x + ox + 1, y + oy + 1, 0); glCallList(list); glPopMatrix(); } }
+    }
+    glColor3f(1, 1, 1);
     for (int y = 0; y + 8 <= 240; y += 8)
     {
         for (int x = 0; x + 8 <= 427; x += 8)
