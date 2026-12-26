@@ -172,6 +172,7 @@ void __real_glTexSubImage2D(GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsi
 void __real_glColorPointer(GLint sz, GLenum ty, GLsizei st, const void* p);
 void __real_glTexCoordPointer(GLint sz, GLenum ty, GLsizei st, const void* p);
 void __real_glVertexPointer(GLint sz, GLenum ty, GLsizei st, const void* p);
+static const float* g_vp = nullptr; static GLsizei g_vst = 0; static const float* g_tp = nullptr; static GLsizei g_tst = 0;
 static int trace() { static int t = std::getenv("JOYGLX_TRACE") ? 1 : 0; return t; }
 void __wrap_glTexImage2D(GLenum t, GLint l, GLint ifmt, GLsizei w, GLsizei h, GLint b, GLenum f, GLenum ty, const void* p)
 {
@@ -198,7 +199,6 @@ void __wrap_glTexCoordPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
     if (trace() && n++ < 10) { std::fprintf(stderr, "trace: TexCoordPointer %d type %x stride %d\n", sz, ty, st); }
     __real_glTexCoordPointer(sz, ty, st, p);
 }
-static const float* g_vp = nullptr; static GLsizei g_vst = 0; static const float* g_tp = nullptr; static GLsizei g_tst = 0;
 void __wrap_glVertexPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
 {
     if (ty == GL_FLOAT) { g_vp = static_cast<const float*>(p); g_vst = st ? st : sz * 4; }
