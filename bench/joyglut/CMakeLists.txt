@@ -11,7 +11,7 @@ add_library(sgiglu STATIC ${JOYGPU_GLU_SRC}/src/libutil/error.c ${JOYGPU_GLU_SRC
     ${JOYGPU_GLU_SRC}/src/libutil/project.c ${JOYGPU_GLU_SRC}/src/libutil/quad.c ${JOYGPU_GLU_SRC}/src/libutil/registry.c)
 target_include_directories(sgiglu PRIVATE ${JOYGPU_GLU_SRC}/include ${JOYGPU_GLU_SRC}/src/include)
 target_link_libraries(sgiglu PUBLIC gl)
-target_include_directories(sgiglu PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${JOYGPU_KHR_INC})
+target_include_directories(sgiglu BEFORE PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${JOYGPU_KHR_INC})
 target_compile_definitions(sgiglu PRIVATE JOYGLUT_RIX_GL_H="${CMAKE_SOURCE_DIR}/lib/gl/gl.h" JOYGLUT_SGI_GLU_H="${JOYGPU_GLU_SRC}/include/GL/glu.h")
 target_compile_options(sgiglu PRIVATE -w)
 target_link_libraries(joyglut PUBLIC sgiglu)
