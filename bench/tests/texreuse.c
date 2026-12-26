@@ -26,7 +26,7 @@ static void display(void)
         glGenTextures(3, tex);
         if (getenv("TEX_IF")) IF = (int)strtol(getenv("TEX_IF"), 0, 0); if (getenv("TEX_SZ")) SZ = atoi(getenv("TEX_SZ"));
         fill(SZ, 0xFF0000, 0xFFFFFF); upload(tex[0], SZ);
-        fill(SZ, 0x00FF00, 0x0000FF); upload(tex[1], SZ);
+        if (!getenv("TEX_ONLY_A")) { fill(SZ, 0x00FF00, 0x0000FF); upload(tex[1], SZ); }
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { unsigned char* p = buf + (y * 16 + x) * 4; p[0] = 0xb9; p[1] = 0x85; p[2] = 0x5c; p[3] = 255; }
         upload(tex[2], 16);
         memset(buf, 0x77, sizeof(buf));
@@ -35,11 +35,13 @@ static void display(void)
     glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT);
     glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0, 3, 0, 1, -1, 1); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     glEnable(GL_TEXTURE_2D); glColor4f(1, 1, 1, 1);
-    for (int i = 0; i < 2; i++)
+    const int nq = getenv("TEX_ONLY_A") ? 1 : 2;
+    for (int i = 0; i < nq; i++)
     {
         glBindTexture(GL_TEXTURE_2D, tex[i]);
         glBegin(GL_QUADS); glTexCoord2f(0, 0); glVertex2f(i + 0.05f, 0.05f); glTexCoord2f(1, 0); glVertex2f(i + 0.95f, 0.05f); glTexCoord2f(1, 1); glVertex2f(i + 0.95f, 0.95f); glTexCoord2f(0, 1); glVertex2f(i + 0.05f, 0.95f); glEnd();
     }
+    if (getenv("TEX_ONLY_A")) { glutSwapBuffers(); return; }
     V v[4]; memset(v, 0, sizeof(v));
     float p[4][4] = { { 2.05f, 0.05f, 0, 0 }, { 2.95f, 0.05f, 4, 0 }, { 2.95f, 0.95f, 4, 4 }, { 2.05f, 0.95f, 0, 4 } };
     for (int k = 0; k < 4; k++) { v[k].x = p[k][0]; v[k].y = p[k][1]; v[k].u = p[k][2]; v[k].v = p[k][3]; v[k].c[0] = v[k].c[1] = v[k].c[2] = 0x40; v[k].c[3] = 255; }
