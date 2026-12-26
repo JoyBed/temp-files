@@ -28,7 +28,7 @@ static void display(void)
             glDrawArrays(GL_QUADS, 0, 4);
             glDisableClientState(GL_TEXTURE_COORD_ARRAY); glDisableClientState(GL_VERTEX_ARRAY);
             memset(vb, 0, sizeof(vb));   /* the Tessellator reuses its buffer: the list must have captured the data */
-            glTranslatef(8, 0, 0);
+            glTranslatef(8.0f, 0, 0);
             glEndList();
         }
         init = 1;
@@ -38,7 +38,13 @@ static void display(void)
     glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, tex); glColor3f(1, 1, 1);
     GLuint ids[64]; int n = (int)strlen(S);
     for (int i = 0; i < n; i++) { ids[i] = base + (unsigned char)S[i]; }
+    /* as FontRenderer.drawStringWithShadow: shadow pass (dark, +1 +1) then the white pass; blending + alpha test like the GUI */
+    glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GREATER, 0.1f);
+    glColor4f(0.25f, 0.25f, 0.25f, 1.0f);
+    glPushMatrix(); glTranslatef(5, 21, 0); glCallLists(n, GL_UNSIGNED_INT, ids); glPopMatrix();
+    glColor4f(1, 1, 1, 1);
     glPushMatrix(); glTranslatef(4, 20, 0); glCallLists(n, GL_UNSIGNED_INT, ids); glPopMatrix();
+    glDisable(GL_BLEND); glDisable(GL_ALPHA_TEST);
     glutSwapBuffers();
 }
 int main(int argc, char** argv) { glutInit(&argc, argv); glutCreateWindow("fontlists"); glutDisplayFunc(display); glutMainLoop(); return 0; }
