@@ -19,9 +19,15 @@ static inline void vp_mark(uint32_t id) { int i = 0; while (i < 63 && g_vprof[i]
 #endif
 static inline void vsu_run(uint32_t entry)
 {
+#ifdef PROFC
+    if (VSU_BASE[VSU_CTL] & VSU_PK_BUSY) { PROF_SCOPE(P_WAIT_PK); while (VSU_BASE[VSU_CTL] & VSU_PK_BUSY) { } }
+    VSU_BASE[VSU_CTL] = (1u << 16) | entry;
+    { PROF_SCOPE(P_COLLECT); while (VSU_BASE[VSU_CTL] & VSU_BUSY) { } }
+#else
     while (VSU_BASE[VSU_CTL] & VSU_PK_BUSY) { }               // the packer still streams the previous triangle out of the register file
     VSU_BASE[VSU_CTL] = (1u << 16) | entry;
     while (VSU_BASE[VSU_CTL] & VSU_BUSY) { }
+#endif
 #ifdef VPROF
     const uint32_t c = VSU_BASE[1];
     int i = 0;
@@ -90,6 +96,7 @@ static inline void dma_fetch(uint32_t addr, uint32_t len64)
 {
     DMA_BASE[0] = addr;
     DMA_BASE[1] = (1u << 8) | (len64 - 1);
+    PROF_SCOPE(P_PUSH);
     while (DMA_BASE[1] & 1) { }
 }
 static inline __attribute__((always_inline)) uint32_t dma_word(uint32_t k) { return DMA_BASE[0x20 + k]; }

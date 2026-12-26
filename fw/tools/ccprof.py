@@ -5,7 +5,7 @@ sys.path.insert(0, '.')
 import jgcc
 W, N, MHZ = float(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]) if len(sys.argv) > 3 else 130.9
 B = ['flush', 'f1_xform', 'f2_outcode', 'f3_light', 'f4_emitloop', 'xform_vtx', 'read_vertex', 'emit', 'texture', 'record', 'clip',
-     'wait_pk', 'idle', 'load_xf_regs', 'collect', 'push', 'upload_setup', 'setup_run', 'ring_pop', 'prepare', 'acquire', 'vfu', 'light', 'other']
+     'pk_wait(rix)', 'idle', 'load_xf_regs', 'vsu_exec', 'dma_wait', 'upload_setup', 'setup_run', 'ring_pop', 'prepare', 'acquire', 'vfu', 'light', 'other']
 C = ['vtx', 'ntri', 'tri', 'frm', 'vhit', 'rec', 'setup2']
 OPS = ['NOP', 'SET_STATE', 'LOAD_MATRIX', 'MULT_MATRIX', 'PUSH_POP', 'SET_VIEWPORT', 'SET_LIGHT', 'SET_MATERIAL', 'BIND_ARRAYS', 'DRAW_ARRAYS',
        'DRAW_ELEMENTS', 'CALL_LIST', 'TEXTURE_CMD', 'FENCE', 'LOAD_PAGES', 'SET_TEXGEN', 'SET_CULL', 'SET_SHADE', 'SET_LINE', 'SET_POINT',
