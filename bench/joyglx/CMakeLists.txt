@@ -1,0 +1,6 @@
+# libGL.so.1 for JoyGPU (RIXGL + GLX 1.2 front end). Needs a PIC build of the tree (-DCMAKE_POSITION_INDEPENDENT_CODE=ON).
+add_library(joyglx SHARED glx.cpp)
+set_target_properties(joyglx PROPERTIES OUTPUT_NAME GL PREFIX lib SUFFIX ".so.1")
+target_include_directories(joyglx PRIVATE ${CMAKE_SOURCE_DIR}/lib/vsu ${CMAKE_SOURCE_DIR}/lib/utils ${CMAKE_SOURCE_DIR}/lib/gl)
+target_link_libraries(joyglx PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,gl>" spdlog::spdlog span threadrunner dl
+    -static-libstdc++ -static-libgcc -Wl,--wrap=glViewport -Wl,--wrap=glScissor -Wl,-soname,libGL.so.1)
