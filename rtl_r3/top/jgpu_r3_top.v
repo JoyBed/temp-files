@@ -339,6 +339,7 @@ module jgpu_r3_top #(
         .rg_addr({br_a, 2'b00}), .rg_wdata(br_wd), .rg_we(br_new && br_we_p), .rg_rdata(rg_rdata_fb));
 
     // ---------------- control core + VFU + VSU + setup streamer (VsuCtl), command stream straight into RasterIX (same clock)
+    wire [11:0] perf_cl;   // RasterIX memory clients: {data beats[5:0], blocked[5:0]} (stats events 32..43)
     wire [7:0] perf_ev; wire perf_frame, pf_busy, pf_tri, pf_stall, pf_t0, pf_t1;
     wire cs_valid, cs_ready, cs_last; wire [31:0] cs_data;
     VsuCtlCdc #(.ROM_FILE("vsu_ucode.hex"), .PK_NOHDR(1), .CS_SYNC(1), .FENCE_GATE(1)) u_ctl (
@@ -350,7 +351,7 @@ module jgpu_r3_top #(
         .m_awaddr(v_awaddr), .m_awlen(v_awlen8), .m_awsize(v_awsize3), .m_awburst(v_awburst), .m_awvalid(v_awvalid), .m_awready(v_awready),
         .m_wdata(v_wdata), .m_wstrb(v_wstrb), .m_wlast(v_wlast), .m_wvalid(v_wvalid), .m_wready(v_wready),
         .m_bresp(v_bresp), .m_bvalid(v_bvalid), .m_bready(v_bready),
-        .perf_ev(perf_ev), .perf_cl(12'd0), .perf_frame(perf_frame),
+        .perf_ev(perf_ev), .perf_cl(perf_cl), .perf_frame(perf_frame),
         .c_rg_data(rg_word), .c_rg_valid(rg_word_v), .c_rg_ready(rg_word_r), .c_fence_val(rg_fence_val), .c_fence_v(rg_fence_v), .c_fence_busy(rg_fence_busy),
         .v_fence_done(rix_fence_done));
     JoyGpuPerfEvents u_perf (.clk(vclk), .rst(rst_v), .clk_p(pclk), .rst_p(rst_p), .frame_pclk_pulse(fpulse),
@@ -394,7 +395,7 @@ module jgpu_r3_top #(
         .m_axi_arlock(x_arlock), .m_axi_arcache(), .m_axi_arprot(), .m_axi_arvalid(x_arvalid), .m_axi_arready(x_arready),
         .m_axi_rid(x_rid), .m_axi_rdata(x_rdata), .m_axi_rresp(x_rresp), .m_axi_rlast(x_rlast), .m_axi_rvalid(x_rvalid), .m_axi_rready(x_rready),
         .idle(rix_idle), .dbgStatus(rix_dbg), .dbgStatus2(), .extWritesPending(writes_pending), .fenceDone(rix_fence_done),
-        .perfBusy(pf_busy), .perfTriangleRendering(pf_tri), .perfRasterizerStall(pf_stall), .perfTmu0Active(pf_t0), .perfTmu1Active(pf_t1), .querySamplesPassed(q_samples), .queryId(q_id));
+        .perfBusy(pf_busy), .perfTriangleRendering(pf_tri), .perfRasterizerStall(pf_stall), .perfTmu0Active(pf_t0), .perfTmu1Active(pf_t1), .querySamplesPassed(q_samples), .queryId(q_id), .perfClient(perf_cl));
 
     // ---------------- memory system: GPU MMU (RasterIX + VSU) + ID-class split of RasterIX onto HP1 / HP2, walker on the ACP
     wire [15:0] ms_arlen8, ms_awlen8; wire [5:0] ms_arsize3, ms_awsize3;

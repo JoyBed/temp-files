@@ -205,8 +205,20 @@ module VsuCtlCdc #(
     wire        fifo_empty;
     wire [32:0] fifo_q;
     generate if (CS_SYNC) begin : g_cs_sync
-        // same clock: the control core's push register drives RasterIX directly (VsuCtl holds cs_v until cs_r)
-        assign fifo_full = !cs_r; assign fifo_empty = !v_cs_v; assign fifo_q = {v_cs_last, v_cs_data}; assign cs_fifo_dbg = 20'd0;
+        // same clock: a 32-word synchronous FIFO (LUTRAM) between the setup streamer / control core and RasterIX, so a RasterIX
+        // hiccup does not stall the control core word by word (rev3 profile: CC blocked on the push 50-60 % of the time)
+        reg [32:0] sq [0:31]; reg [5:0] sw = 6'd0, sr = 6'd0;
+        wire [5:0] scnt = sw - sr;
+        assign fifo_full = scnt[5];
+        assign fifo_empty = (scnt == 6'd0);
+        always @(posedge vclk) begin
+            if (rst_v) begin sw <= 6'd0; sr <= 6'd0; end
+            else begin
+                if (v_cs_v && !fifo_full) begin sq[sw[4:0]] <= {v_cs_last, v_cs_data}; sw <= sw + 6'd1; end
+                if (!fifo_empty && cs_r) sr <= sr + 6'd1;
+            end
+        end
+        assign fifo_q = sq[sr[4:0]]; assign cs_fifo_dbg = 20'd0;
     end else begin : g_cs_afifo
     afifo #(
         .LGFIFO(CS_FIFO_LG),
