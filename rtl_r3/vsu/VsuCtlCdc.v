@@ -205,20 +205,27 @@ module VsuCtlCdc #(
     wire        fifo_empty;
     wire [32:0] fifo_q;
     generate if (CS_SYNC) begin : g_cs_sync
-        // same clock: a 32-word synchronous FIFO (LUTRAM) between the setup streamer / control core and RasterIX, so a RasterIX
-        // hiccup does not stall the control core word by word (rev3 profile: CC blocked on the push 50-60 % of the time)
-        reg [32:0] sq [0:31]; reg [5:0] sw = 6'd0, sr = 6'd0;
-        wire [5:0] scnt = sw - sr;
-        assign fifo_full = scnt[5];
-        assign fifo_empty = (scnt == 6'd0);
+        // same clock: a 512-word FWFT FIFO (one BRAM18, read register = output register) between the packer / control core and RasterIX.
+        // It holds ~8-16 triangles, so the packer drains the VSU register file right away and the CC sets up the next triangles while
+        // RasterIX is still rasterizing (r11/r12 profile: CC waited on the packer 29-38 % of the time in Doom with the 32-word FIFO)
+        (* ram_style = "block" *) reg [32:0] sq [0:511];
+        reg [9:0] sw = 10'd0, sr = 10'd0;
+        reg [32:0] so_d; reg so_v = 1'b0;
+        wire s_any = (sw != sr);
+        wire s_rd  = s_any && (!so_v || cs_r);
+        assign fifo_full = ((sw - sr) == 10'd512);
+        assign fifo_empty = !so_v;
         always @(posedge vclk) begin
-            if (rst_v) begin sw <= 6'd0; sr <= 6'd0; end
+            if (v_cs_v && !fifo_full) sq[sw[8:0]] <= {v_cs_last, v_cs_data};
+            if (s_rd) so_d <= sq[sr[8:0]];
+            if (rst_v) begin sw <= 10'd0; sr <= 10'd0; so_v <= 1'b0; end
             else begin
-                if (v_cs_v && !fifo_full) begin sq[sw[4:0]] <= {v_cs_last, v_cs_data}; sw <= sw + 6'd1; end
-                if (!fifo_empty && cs_r) sr <= sr + 6'd1;
+                if (v_cs_v && !fifo_full) sw <= sw + 10'd1;
+                if (s_rd) begin sr <= sr + 10'd1; so_v <= 1'b1; end
+                else if (cs_r) so_v <= 1'b0;
             end
         end
-        assign fifo_q = sq[sr[4:0]]; assign cs_fifo_dbg = 20'd0;
+        assign fifo_q = so_d; assign cs_fifo_dbg = {10'd0, sw - sr};
     end else begin : g_cs_afifo
     afifo #(
         .LGFIFO(CS_FIFO_LG),
