@@ -234,7 +234,10 @@ void __wrap_glCallLists(GLsizei n, GLenum t, const void* l)
         GLboolean dt = 0; glGetBooleanv(GL_DEPTH_TEST, &dt);
         std::fprintf(stderr, "trace: state depth %d/%d func %x mask %d alpha %d func %x ref %.2f blend %d cull %d tex %d\n", (int)dt, glIsEnabled(GL_DEPTH_TEST), df, dm, glIsEnabled(GL_ALPHA_TEST), af, ar, glIsEnabled(GL_BLEND), glIsEnabled(GL_CULL_FACE), glIsEnabled(GL_TEXTURE_2D));
     }
+    GLint dfun = 0; const bool always = std::strstr(cl, "always") != nullptr;
+    if (always) { glGetIntegerv(GL_DEPTH_FUNC, &dfun); glDepthFunc(GL_ALWAYS); }
     __real_glCallLists(n, t, l);
+    if (always) { glDepthFunc(dfun); }
     for (int i = 0; i < 7; i++) { if (was[i]) { glEnable(st[i].e); } }
 }
 typedef void (*GlxProc)(void);
