@@ -11,7 +11,9 @@ volatile struct Prof g_prof __attribute__((section(".prof")));
 #endif
 #ifdef PROFC
 volatile uint32_t g_ps[256] __attribute__((section(".psv")));
-uint32_t ps_cur = P_OTHER, ps_t0;
+uint32_t ps_cur = P_OTHER, ps_t0, ps_i0;
+__attribute__((section(".text2.prof"), noinline)) uint32_t ps_enter(uint32_t x) { const uint32_t n = ps_rdc(), i = ps_rdi(); g_ps[ps_cur] += n - ps_t0; g_ps[192 + ps_cur] += i - ps_i0; ps_t0 = n; ps_i0 = i; const uint32_t p = ps_cur; ps_cur = x; return p; }
+__attribute__((section(".text2.prof"), noinline)) void ps_end(ps_t* p) { const uint32_t n = ps_rdc(), i = ps_rdi(); g_ps[ps_cur] += n - ps_t0; g_ps[192 + ps_cur] += i - ps_i0; ps_t0 = n; ps_i0 = i; ps_cur = p->prev; }
 #else
 volatile uint32_t g_ps[24] __attribute__((section(".psv")));
 #endif
@@ -1820,7 +1822,7 @@ int main(void)
 #ifdef PROFC
     for (uint32_t i = 0; i < 256; i++) { g_ps[i] = 0; }
     g_ps[48] = 0x43435046u;         // 'CCPF'
-    ps_cur = P_OTHER; ps_t0 = ps_rdc();
+    ps_cur = P_OTHER; ps_t0 = ps_rdc(); ps_i0 = ps_rdi();
 #endif
 #ifdef PROF
     for (uint32_t i = 0; i < sizeof(g_prof) / 4; i++) { ((volatile uint32_t*)&g_prof)[i] = 0; }
