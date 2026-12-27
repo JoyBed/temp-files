@@ -98,7 +98,11 @@ export async function coach(agent, commandText, result) {
     }
     else if (/requires a crafting table/i.test(result)) hint = stepFor('crafting_table', c);
     else if (/Invalid block type/i.test(result)) hint = `!collectBlocks("oak_log", 3)` + ' (real block names: oak_log, stone, coal_ore, iron_ore, sand, dirt)';
-    else if (/Collected 0|Could not find any|Took to long/i.test(result)) hint = `!moveAway(20)` + ', then try again';
+    else if (/Collected 0|Could not find any|Took to long/i.test(result)) {
+        // follow the plan if its next step is something else (e.g. dig the hole instead of hunting trees he no longer needs)
+        const plan = planNext(agent);
+        hint = (plan.split('(')[0] !== cmd.split('(')[0] || plan !== cmd) && !cmd.startsWith(plan) ? plan : `!moveAway(20)` + ', then try again';
+    }
     else if (/Collected [1-9]/.test(result) && firstKey(c, /_log$/) && !c.crafting_table && sumBy(c, /_planks$/) < 4) hint = stepFor('oak_planks', c);
 
     if (!hint) hint = planNext(agent);
