@@ -117,6 +117,7 @@ export async function coach(agent, commandText, result) {
         recent.length = 0;
         let out = '';
         try { out = await executeCommand(agent, step); } catch (e) { out = String(e); }
+        if (/^!digDown/.test(step) && !/exception|error|Failed/i.test(out)) { const st = loadState(); st.hole = true; saveState(st); }
         return `${result}\nCOACH: you kept repeating ${cmd}. I did ${step} for you: ${out}\nCOACH: next step: ${planNext(agent)}`;
     }
     if (hint) return `${result}\nCOACH: next step: ${hint}`;
