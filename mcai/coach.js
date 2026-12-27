@@ -42,26 +42,50 @@ function stepFor(item, c) {
     return null;
 }
 
-// next step towards the goal from the current inventory (logs -> planks -> table -> sticks -> wooden pickaxe -> cobblestone -> stone pickaxe)
+// ---- the plan (JoyBed's own beta survival opening): small, checkable steps; progress lives in the inventory + a tiny state file ----
+import fs from 'fs';
+const STATE = './bots/andy/coach_state.json';
+function loadState() { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { return {}; } }
+function saveState(st) { try { fs.writeFileSync(STATE, JSON.stringify(st)); } catch (e) { /* ignore */ } }
+const FOOD = /^(porkchop|beef|chicken|mutton|cooked_porkchop|cooked_beef|cooked_chicken|cooked_mutton)$/;
+const ANIMALS = ['pig', 'cow', 'chicken', 'sheep'];
+let hunt = 0;
+
 export function planNext(agent) {
-    const c = inv(agent);
+    const c = inv(agent), st = loadState();
     const planks = sumBy(c, /_planks$/), logs = sumBy(c, /_log$/);
-    if (!c.crafting_table && planks < 4 && logs === 0) return `!collectBlocks("oak_log", 4)`;
-    if (!c.crafting_table && planks < 4) return stepFor('oak_planks', c);
-    if (!c.crafting_table) return `!craftRecipe("crafting_table", 1)`;
+    // step 1: a big stock of wood (16 logs worth)
+    if (!st.wood && logs + planks / 4 < 16) return `!collectBlocks("oak_log", 4)`;
+    if (!st.wood) { st.wood = true; saveState(st); }
+    // step 2: crafting table + wooden pickaxe
+    if (!c.crafting_table && !st.table && planks < 4) return stepFor('oak_planks', c);
+    if (!c.crafting_table && !st.table) return `!craftRecipe("crafting_table", 1)`;
+    if (!st.table) { st.table = true; saveState(st); }
     if (!c.wooden_pickaxe && !c.stone_pickaxe) return stepFor('wooden_pickaxe_chain', c);
+    // step 3: stone pickaxe
     if (!c.stone_pickaxe && (c.cobblestone || 0) < 3) return `!collectBlocks("stone", 3)`;
     if (!c.stone_pickaxe) return (c.stick || 0) < 2 ? stepFor('stick', c) : `!craftRecipe("stone_pickaxe", 1)`;
-    if ((c.cobblestone || 0) < 32) return `!collectBlocks("stone", 16)`;
+    // step 4: dirt
+    if ((c.dirt || 0) < 16) return `!collectBlocks("dirt", 8)`;
+    // step 5: dig the hole (the future basement)
+    if (!st.hole) return `!digDown(3)`;
+    // step 6: food from a few animals
+    if (sumBy(c, FOOD) < 4) return `!attack("${ANIMALS[hunt++ % ANIMALS.length]}")`;
+    // step 7: sand + gravel
+    if ((c.sand || 0) < 8) return `!collectBlocks("sand", 8)`;
+    if ((c.gravel || 0) < 4) return `!collectBlocks("gravel", 4)`;
+    // then: keep stocking up
+    if ((c.cobblestone || 0) < 32) return `!collectBlocks("stone", 8)`;
     return `!collectBlocks("oak_log", 8)`;
 }
 
 export async function coach(agent, commandText, result) {
     if (typeof result !== 'string') return result;
     const cmd = (commandText.match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [''])[0];
-    const failed = /do not have the resources|Invalid block type|Collected 0|Failed to|Could not find|requires a crafting table|Invalid|not found|right tools|can't|cannot|unable/i.test(result);
+    const failed = /do not have the resources|Invalid block type|Collected 0|Failed to|Could not find|requires a crafting table|Invalid|not found|right tools|can't|cannot|unable|stuck|path|no .* nearby|Couldn't/i.test(result);
     recent.push({ cmd, failed });
     if (recent.length > 6) recent.shift();
+    if (/^!digDown/.test(cmd) && !failed && /dug|Dug|dig/i.test(result)) { const st = loadState(); st.hole = true; saveState(st); }
     const c = inv(agent);
     let hint = null;
 
