@@ -51,8 +51,35 @@ const FOOD = /^(porkchop|beef|chicken|mutton|cooked_porkchop|cooked_beef|cooked_
 const ANIMALS = ['pig', 'cow', 'chicken', 'sheep'];
 let hunt = 0;
 
+// nearest huntable animal within `range` blocks, or null
+function nearestAnimal(agent, range) {
+    try {
+        const me = agent.bot.entity.position;
+        let best = null, bd = range;
+        for (const e of Object.values(agent.bot.entities)) {
+            if (!e || !e.name || !ANIMALS.includes(e.name)) continue;
+            const d = e.position.distanceTo(me);
+            if (d < bd) { bd = d; best = e.name; }
+        }
+        return best;
+    } catch (e) { return null; }
+}
+// food logic, like a human player: eat when hungry, hunt what is nearby, otherwise wander off and look for animals
+function foodStep(agent, c, urgentOnly) {
+    const hunger = agent.bot?.food ?? 20;
+    const food = Object.keys(c).find(k => FOOD.test(k) || /^(apple|bread|cooked_)/.test(k));
+    if (hunger <= 14 && food) return `!consume("${food}")`;
+    if (urgentOnly && hunger > 10) return null;
+    const prey = nearestAnimal(agent, 40);
+    if (prey) return `!attack("${prey}")`;
+    return `!moveAway(48)`;
+}
+
 export function planNext(agent) {
     const c = inv(agent), st = loadState();
+    // hunger overrides the plan: eat or go find food first
+    const urgent = foodStep(agent, c, true);
+    if (urgent) return urgent;
     const planks = sumBy(c, /_planks$/), logs = sumBy(c, /_log$/);
     // step 1: a big stock of wood (16 logs worth)
     if (!st.wood && logs + planks / 4 < 16) return `!collectBlocks("oak_log", 4)`;
@@ -70,7 +97,7 @@ export function planNext(agent) {
     // step 5: dig the hole (the future basement)
     if (!st.hole) return `!digDown(3)`;
     // step 6: food from a few animals
-    if (sumBy(c, FOOD) < 4) return `!attack("${ANIMALS[hunt++ % ANIMALS.length]}")`;
+    if (sumBy(c, FOOD) < 4) return foodStep(agent, c, false);
     // step 7: sand + gravel
     if ((c.sand || 0) < 8) return `!collectBlocks("sand", 8)`;
     if ((c.gravel || 0) < 4) return `!collectBlocks("gravel", 4)`;
