@@ -1,6 +1,7 @@
 // manual_craft.js - JoyBed Pi: crafting by raw window clicks, for beta 1.7.3 behind ViaProxy.
 // mineflayer's bot.craft() waits for a result-slot event that never arrives through ViaLegacy (timeout after 20 s);
 // plain clicks work: put the ingredients into the grid one by one, then shift-click the result slot.
+import prismarineItem from 'prismarine-item';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function manualCraft(bot, recipe, times, table) {
@@ -38,7 +39,7 @@ export async function manualCraft(bot, recipe, times, table) {
                 await bot.clickWindow(src, 0, 0); await sleep(300);                       // put the rest back
                 // resync the local copy (ViaLegacy does not echo the put-back)
                 const left = had - slots.length;
-                if (left > 0) win.updateSlot(src, new (win.slots[src]?.constructor ?? Object)(id, left)); else win.updateSlot(src, null);
+                win.updateSlot(src, left > 0 ? new (prismarineItem(bot.registry))(id, left) : null);
             }
             await sleep(500);
             await bot.clickWindow(0, 0, 1); await sleep(700);              // shift-click the result into the inventory
