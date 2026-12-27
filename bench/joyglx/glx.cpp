@@ -155,15 +155,23 @@ void* g_self = nullptr;
 extern "C" {
 void __real_glViewport(GLint x, GLint y, GLsizei w, GLsizei h);
 void __real_glScissor(GLint x, GLint y, GLsizei w, GLsizei h);
+// JOYGLX_SCALE=0.25..1 (default 1): the window maps to a centered W*k x H*k rectangle of the scanout (fewer pixels to fill)
+static void outRect(int& ox, int& oy, int& ow, int& oh)
+{
+    static const float k = [] { const char* e = std::getenv("JOYGLX_SCALE"); const float v = e ? std::strtof(e, nullptr) : 1.0f; return (v >= 0.25f && v <= 1.0f) ? v : 1.0f; }();
+    ow = (int)(W * k) & ~1; oh = (int)(H * k) & ~1; ox = ((int)W - ow) / 2; oy = ((int)H - oh) / 2;
+}
 void __wrap_glViewport(GLint x, GLint y, GLsizei w, GLsizei h)
 {
     const Board& b = B();
-    __real_glViewport(x * (GLint)W / (GLint)b.winW, y * (GLint)H / (GLint)b.winH, w * (GLsizei)W / (GLsizei)b.winW, h * (GLsizei)H / (GLsizei)b.winH);
+    int ox, oy, ow, oh; outRect(ox, oy, ow, oh);
+    __real_glViewport(ox + x * ow / (GLint)b.winW, oy + y * oh / (GLint)b.winH, w * ow / (GLsizei)b.winW, h * oh / (GLsizei)b.winH);
 }
 void __wrap_glScissor(GLint x, GLint y, GLsizei w, GLsizei h)
 {
     const Board& b = B();
-    __real_glScissor(x * (GLint)W / (GLint)b.winW, y * (GLint)H / (GLint)b.winH, w * (GLsizei)W / (GLsizei)b.winW, h * (GLsizei)H / (GLsizei)b.winH);
+    int ox, oy, ow, oh; outRect(ox, oy, ow, oh);
+    __real_glScissor(ox + x * ow / (GLint)b.winW, oy + y * oh / (GLint)b.winH, w * ow / (GLsizei)b.winW, h * oh / (GLsizei)b.winH);
 }
 
 // JOYGLX_TRACE=1: log the formats of texture uploads and vertex arrays (first 40 of each kind)
