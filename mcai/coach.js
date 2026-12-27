@@ -2,6 +2,8 @@
 // Reads the result of every executed command and appends one concrete next step ("COACH: ...") that the model can copy,
 // and breaks loops where the same failing command repeats. Pure text: the model still decides and acts.
 
+import { executeCommand } from './commands/index.js';
+
 const recent = [];   // last commands with their outcome
 
 function inv(agent) {
@@ -54,10 +56,10 @@ export function planNext(agent) {
     return `!collectBlocks("oak_log", 8)`;
 }
 
-export function coach(agent, commandText, result) {
+export async function coach(agent, commandText, result) {
     if (typeof result !== 'string') return result;
     const cmd = (commandText.match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [''])[0];
-    const failed = /do not have the resources|Invalid block type|Collected 0|Failed to|Could not find|requires a crafting table|Invalid|not found/i.test(result);
+    const failed = /do not have the resources|Invalid block type|Collected 0|Failed to|Could not find|requires a crafting table|Invalid|not found|right tools|can't|cannot|unable/i.test(result);
     recent.push({ cmd, failed });
     if (recent.length > 6) recent.shift();
     const c = inv(agent);
@@ -80,7 +82,15 @@ export function coach(agent, commandText, result) {
     // loop breaker: the same failing command 3x in a row
     const last3 = recent.slice(-3);
     const looping = last3.length === 3 && last3.every(r => r.failed && r.cmd === cmd);
-    if (looping && hint) return `${result}\nCOACH: STOP repeating ${cmd}, it keeps failing. Your inventory: ${JSON.stringify(c)}. Do exactly this next: ${hint}`;
+    if (looping && hint) {
+        // training wheels: run the correct step for him, show him the result
+        const step = hint.split(' ')[0];
+        console.log(`COACH auto-run: ${step} (Andy looped on ${cmd})`);
+        recent.length = 0;
+        let out = '';
+        try { out = await executeCommand(agent, step); } catch (e) { out = String(e); }
+        return `${result}\nCOACH: you kept repeating ${cmd}. I did ${step} for you: ${out}\nCOACH: next step: ${planNext(agent)}`;
+    }
     if (hint) return `${result}\nCOACH: next step: ${hint}`;
     return result;
 }
