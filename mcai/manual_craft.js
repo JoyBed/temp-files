@@ -20,17 +20,25 @@ export async function manualCraft(bot, recipe, times, table) {
     let made = 0;
     try {
         for (let t = 0; t < times; t++) {
-            for (const cell of cells) {
+            // group the cells by item: pick each stack up once, right-click one item into every cell that needs it, put it back once.
+            // (behind ViaLegacy the "put back" does not reach mineflayer's local slot copy, so re-scanning between cells finds nothing)
+            const byId = new Map();
+            for (const cell of cells) { if (!byId.has(cell.id)) byId.set(cell.id, []); byId.get(cell.id).push(cell.slot); }
+            for (const [id, slots] of byId) {
                 let src = -1;
-                for (let i = invStart; i < invEnd; i++) { const s = win.slots[i]; if (s && s.type === cell.id) { src = i; break; } }
+                for (let i = invStart; i < invEnd; i++) { const x = win.slots[i]; if (x && x.type === id && x.count >= slots.length) { src = i; break; } }
                 if (src < 0) {
                     const dump = win.slots.map((x, i) => x ? `${i}:${x.name}#${x.type}x${x.count}` : null).filter(Boolean).join(' ');
-                    console.log(`CRAFTDBG want #${cell.id} table=${!!table} type=${win.type} inv=${invStart}..${invEnd} n=${win.slots.length} slots: ${dump}`);
-                    throw new Error(`missing ingredient ${bot.registry.items[cell.id]?.name ?? cell.id}`);
+                    console.log(`CRAFTDBG want #${id} x${slots.length} table=${!!table} type=${win.type} inv=${invStart}..${invEnd} slots: ${dump}`);
+                    throw new Error(`missing ingredient ${bot.registry.items[id]?.name ?? id}`);
                 }
-                await bot.clickWindow(src, 0, 0); await sleep(250);         // pick up the stack
-                await bot.clickWindow(cell.slot, 1, 0); await sleep(250);   // right click: one item into the grid cell
-                await bot.clickWindow(src, 0, 0); await sleep(250);         // put the rest back
+                const had = win.slots[src].count;
+                await bot.clickWindow(src, 0, 0); await sleep(250);                       // pick up the stack
+                for (const g of slots) { await bot.clickWindow(g, 1, 0); await sleep(200); } // one item into each cell
+                await bot.clickWindow(src, 0, 0); await sleep(300);                       // put the rest back
+                // resync the local copy (ViaLegacy does not echo the put-back)
+                const left = had - slots.length;
+                if (left > 0) win.updateSlot(src, new (win.slots[src]?.constructor ?? Object)(id, left)); else win.updateSlot(src, null);
             }
             await sleep(500);
             await bot.clickWindow(0, 0, 1); await sleep(700);              // shift-click the result into the inventory
