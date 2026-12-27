@@ -196,7 +196,9 @@ void __wrap_glTexSubImage2D(GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsi
     static int n = 0;
     if (trace() && n++ < 20) { std::fprintf(stderr, "trace: TexSubImage2D lvl %d at %d,%d %dx%d fmt %x type %x\n", l, x, y, w, h, f, ty); }
     g_texSubCalls++;
-    static const bool skip = std::getenv("JOYGLX_NOTEXSUB") != nullptr;   // A/B: drop animated texture updates (water / lava / fire)
+    // A/B: drop animated texture updates (water / lava / fire) while /tmp/joyglx_notexsub exists (checked once per second)
+    static double tChk = 0; static bool skip = false;
+    { timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); const double tn = ts.tv_sec + ts.tv_nsec * 1e-9; if (tn - tChk > 1.0) { tChk = tn; skip = access("/tmp/joyglx_notexsub", F_OK) == 0; } }
     if (skip) { return; }
     __real_glTexSubImage2D(t, l, x, y, w, h, f, ty, p);
 }
