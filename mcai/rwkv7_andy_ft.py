@@ -12,10 +12,18 @@ SMOKE = os.environ.get("SMOKE", "0") == "1"
 MAXLEN = 3072
 OUT = "/kaggle/working"
 
+os.makedirs(OUT, exist_ok=True)
+_LOGF = open(f"{OUT}/run.log", "a", buffering=1)
 def log(*a):
-    print(f"[{(time.time() - T0) / 60:7.1f} min]", *a, flush=True)
+    line = f"[{(time.time() - T0) / 60:7.1f} min] " + " ".join(str(x) for x in a)
+    print(line, flush=True); _LOGF.write(line + "\n"); _LOGF.flush()
+import traceback, atexit
+def _excepthook(t, v, tb):
+    _LOGF.write("".join(traceback.format_exception(t, v, tb))); _LOGF.flush()
+    sys.__excepthook__(t, v, tb)
+sys.excepthook = _excepthook
 
-log("installing flash-linear-attention, peft")
+log("installing flash-linear-attention, datasets")
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "flash-linear-attention", "datasets"], check=True)
 
 import torch
@@ -51,8 +59,12 @@ def to_messages(conv):
 samples = []
 for name in ["Sweaterdog/Andy-4-FT", "DedeProGames/Andy-4.1-NanoAndy"]:
     ds = load_dataset(name, split="train")
+    if SMOKE:
+        ds = ds.select(range(min(200, len(ds))))
+    log(f"{name}: {len(ds)} rows loaded, tokenizing")
     n0 = len(samples)
-    for row in ds:
+    for ri, row in enumerate(ds):
+        if ri % 2000 == 0: log(f"  tokenized {ri}/{len(ds)}")
         msgs = to_messages(row["conversations"])
         if not msgs:
             continue
