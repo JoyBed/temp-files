@@ -15,6 +15,8 @@
 #include "gl.h"
 #include "renderer/devicedatauploader/DeviceDataUploader.hpp"
 #include "vertexpipeline/VertexPipeline.hpp"
+#include "vertexpipeline/VsuMirror.hpp"
+#include "renderer/TextureMemoryManager.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -188,10 +190,14 @@ void __wrap_glTexImage2D(GLenum t, GLint l, GLint ifmt, GLsizei w, GLsizei h, GL
     if (trace() && n++ < 40) { const uint8_t* d = static_cast<const uint8_t*>(p); std::fprintf(stderr, "trace: TexImage2D lvl %d ifmt %x %dx%d fmt %x type %x data %02x %02x %02x %02x %02x %02x %02x %02x\n", l, ifmt, w, h, f, ty, d ? d[0] : 0, d ? d[1] : 0, d ? d[2] : 0, d ? d[3] : 0, d ? d[4] : 0, d ? d[5] : 0, d ? d[6] : 0, d ? d[7] : 0); }
     __real_glTexImage2D(t, l, ifmt, w, h, b, f, ty, p);
 }
+static uint64_t g_texSubCalls = 0;   // perf counter
 void __wrap_glTexSubImage2D(GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsizei h, GLenum f, GLenum ty, const void* p)
 {
     static int n = 0;
     if (trace() && n++ < 20) { std::fprintf(stderr, "trace: TexSubImage2D lvl %d at %d,%d %dx%d fmt %x type %x\n", l, x, y, w, h, f, ty); }
+    g_texSubCalls++;
+    static const bool skip = std::getenv("JOYGLX_NOTEXSUB") != nullptr;   // A/B: drop animated texture updates (water / lava / fire)
+    if (skip) { return; }
     __real_glTexSubImage2D(t, l, x, y, w, h, f, ty, p);
 }
 void __wrap_glColorPointer(GLint sz, GLenum ty, GLsizei st, const void* p)
@@ -364,6 +370,12 @@ __attribute__((visibility("default"))) void glXSwapBuffers(void*, unsigned long)
         if (b.printStats)
         {
             std::fprintf(stderr, "joyglx: %.2f fps (window %ux%u)", (b.frames - b.framesLast) / (t - b.tLast), b.winW, b.winH);
+            {   // per second: draws turned into records, glTexSubImage2D calls, texture KB uploaded
+                static uint64_t d0 = 0, s0 = 0, u0 = 0;
+                const double dt = t - b.tLast;
+                std::fprintf(stderr, "  draws/s %.0f  texsub/s %.0f  texKB/s %.0f", (rr::g_mirrorDraws - d0) / dt, (g_texSubCalls - s0) / dt, (rr::g_texUploadBytesTM - u0) / 1024.0 / dt);
+                d0 = rr::g_mirrorDraws; s0 = g_texSubCalls; u0 = rr::g_texUploadBytesTM;
+            }
             if (b.stats && b.stats->present())
             {
                 using J = vsu::JoyGpuStats;
