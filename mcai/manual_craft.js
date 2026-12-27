@@ -14,6 +14,9 @@ export async function manualCraft(bot, recipe, times, table) {
     }
     const invStart = table ? win.inventoryStart : 9;
     const invEnd = table ? win.inventoryEnd : 45;   // 45 = off-hand: does not exist in beta, ViaLegacy leaves ghosts there
+    // a freshly opened table window fills in a moment later behind ViaProxy: wait for its inventory part (max 4 s)
+    for (let t = 0; t < 20 && table && !win.slots.slice(invStart, invEnd).some(Boolean); t++) await sleep(200);
+    await sleep(table ? 300 : 0);
     let made = 0;
     try {
         for (let t = 0; t < times; t++) {
