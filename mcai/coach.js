@@ -85,7 +85,7 @@ export async function coach(agent, commandText, result) {
     const failed = /do not have the resources|Invalid block type|Collected 0|Failed to|Could not find|requires a crafting table|Invalid|not found|right tools|can't|cannot|unable|stuck|path|no .* nearby|Couldn't/i.test(result);
     recent.push({ cmd, failed });
     if (recent.length > 6) recent.shift();
-    if (/^!digDown/.test(cmd) && !failed && /dug|Dug|dig/i.test(result)) { const st = loadState(); st.hole = true; saveState(st); }
+    if (/^!digDown/.test(cmd) && !failed && !/exception|error/i.test(result)) { const st = loadState(); st.hole = true; saveState(st); }
     const c = inv(agent);
     let hint = null;
 
