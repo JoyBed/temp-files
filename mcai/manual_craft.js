@@ -23,7 +23,11 @@ export async function manualCraft(bot, recipe, times, table) {
             for (const cell of cells) {
                 let src = -1;
                 for (let i = invStart; i < invEnd; i++) { const s = win.slots[i]; if (s && s.type === cell.id) { src = i; break; } }
-                if (src < 0) throw new Error(`missing ingredient ${bot.registry.items[cell.id]?.name ?? cell.id}`);
+                if (src < 0) {
+                    const dump = win.slots.map((x, i) => x ? `${i}:${x.name}#${x.type}x${x.count}` : null).filter(Boolean).join(' ');
+                    console.log(`CRAFTDBG want #${cell.id} table=${!!table} type=${win.type} inv=${invStart}..${invEnd} n=${win.slots.length} slots: ${dump}`);
+                    throw new Error(`missing ingredient ${bot.registry.items[cell.id]?.name ?? cell.id}`);
+                }
                 await bot.clickWindow(src, 0, 0); await sleep(250);         // pick up the stack
                 await bot.clickWindow(cell.slot, 1, 0); await sleep(250);   // right click: one item into the grid cell
                 await bot.clickWindow(src, 0, 0); await sleep(250);         // put the rest back
