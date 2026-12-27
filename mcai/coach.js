@@ -82,6 +82,17 @@ export function planNext(agent) {
 export async function coach(agent, commandText, result) {
     if (typeof result !== 'string') return result;
     const cmd = (commandText.match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [''])[0];
+    // regulation: placeholder targets ("playername", "target_player", ...) or players that are not online -> veto, do the plan step
+    const who = (cmd.match(/^!(?:goToPlayer|followPlayer|givePlayer|attackPlayer|startConversation)\("([^"]*)"/) || [])[1];
+    const online = who !== undefined && agent.bot && agent.bot.players && Object.keys(agent.bot.players).includes(who);
+    if (who !== undefined && (!online || /name|target|player_|territory|someone/i.test(who))) {
+        const step = (planNext(agent).match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [''])[0];
+        console.log(`COACH veto: ${cmd} (no such player), running ${step}`);
+        let out = '';
+        try { out = await executeCommand(agent, step); } catch (e) { out = String(e); }
+        if (/^!digDown/.test(step) && !/exception|error|Failed/i.test(out)) { const st = loadState(); st.hole = true; saveState(st); }
+        return `COACH: there is no player "${who}" here, so I ignored that. I did ${step} instead: ${out}\nCOACH: next step: ${planNext(agent)}`;
+    }
     const failed = /do not have the resources|Invalid block type|Collected 0|Failed to|Could not find|requires a crafting table|Invalid|not found|right tools|can't|cannot|unable|stuck|path|no .* nearby|Couldn't/i.test(result);
     recent.push({ cmd, failed });
     if (recent.length > 6) recent.shift();
@@ -108,8 +119,8 @@ export async function coach(agent, commandText, result) {
     if (!hint) hint = planNext(agent);
 
     // loop breaker: the same failing command 3x in a row
-    const last3 = recent.slice(-3);
-    const looping = last3.length === 3 && last3.every(r => r.failed && r.cmd === cmd);
+    const last3 = recent.slice(-2);
+    const looping = last3.length === 2 && last3.every(r => r.failed && r.cmd === cmd);
     if (looping && hint) {
         // training wheels: run the correct step for him, show him the result
         const step = (hint.match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [hint])[0];
