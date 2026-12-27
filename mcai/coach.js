@@ -84,7 +84,7 @@ export async function coach(agent, commandText, result) {
     const looping = last3.length === 3 && last3.every(r => r.failed && r.cmd === cmd);
     if (looping && hint) {
         // training wheels: run the correct step for him, show him the result
-        const step = hint.split(' ')[0];
+        const step = (hint.match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [hint])[0];
         console.log(`COACH auto-run: ${step} (Andy looped on ${cmd})`);
         recent.length = 0;
         let out = '';
