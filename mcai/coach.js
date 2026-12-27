@@ -40,6 +40,20 @@ function stepFor(item, c) {
     return null;
 }
 
+// next step towards the goal from the current inventory (logs -> planks -> table -> sticks -> wooden pickaxe -> cobblestone -> stone pickaxe)
+export function planNext(agent) {
+    const c = inv(agent);
+    const planks = sumBy(c, /_planks$/), logs = sumBy(c, /_log$/);
+    if (!c.crafting_table && planks < 4 && logs === 0) return `!collectBlocks("oak_log", 4)`;
+    if (!c.crafting_table && planks < 4) return stepFor('oak_planks', c);
+    if (!c.crafting_table) return `!craftRecipe("crafting_table", 1)`;
+    if (!c.wooden_pickaxe && !c.stone_pickaxe) return stepFor('wooden_pickaxe_chain', c);
+    if (!c.stone_pickaxe && (c.cobblestone || 0) < 3) return `!collectBlocks("stone", 3)`;
+    if (!c.stone_pickaxe) return (c.stick || 0) < 2 ? stepFor('stick', c) : `!craftRecipe("stone_pickaxe", 1)`;
+    if ((c.cobblestone || 0) < 32) return `!collectBlocks("stone", 16)`;
+    return `!collectBlocks("oak_log", 8)`;
+}
+
 export function coach(agent, commandText, result) {
     if (typeof result !== 'string') return result;
     const cmd = (commandText.match(/![a-zA-Z]+\([^)]*\)|![a-zA-Z]+/) || [''])[0];
@@ -60,6 +74,8 @@ export function coach(agent, commandText, result) {
     else if (/Invalid block type/i.test(result)) hint = `!collectBlocks("oak_log", 3)` + ' (real block names: oak_log, stone, coal_ore, iron_ore, sand, dirt)';
     else if (/Collected 0|Could not find any|Took to long/i.test(result)) hint = `!moveAway(20)` + ', then try again';
     else if (/Collected [1-9]/.test(result) && firstKey(c, /_log$/) && !c.crafting_table && sumBy(c, /_planks$/) < 4) hint = stepFor('oak_planks', c);
+
+    if (!hint) hint = planNext(agent);
 
     // loop breaker: the same failing command 3x in a row
     const last3 = recent.slice(-3);
